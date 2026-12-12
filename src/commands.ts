@@ -1,13 +1,17 @@
 import { normalizeLanguage } from "./languages";
+import { normalizeTone, type Tone } from "./tone";
 
 export type Command =
   | { kind: "help" }
   | { kind: "on" }
   | { kind: "off" }
   | { kind: "showLanguages" }
+  | { kind: "showTone" }
+  | { kind: "setTone"; tone: Tone }
+  | { kind: "unknownTone"; word: string }
   | { kind: "setLanguages"; langs: string[]; unknown: string[] };
 
-/** Parses "/help", "/on", "/off", "/lang", "/lang en zh", "/lang en,zh". Anything else is not a command. */
+/** Parses "/help", "/on", "/off", "/lang", "/lang en zh", "/tone", "/tone formal". Anything else is not a command. */
 export function parseCommand(text: string): Command | null {
   const trimmed = text.trim();
   const match = /^[/／](\w+)(?:\s+([\s\S]*))?$/u.exec(trimmed);
@@ -18,6 +22,11 @@ export function parseCommand(text: string): Command | null {
   if (name === "help" || name === "start") return { kind: "help" };
   if (name === "on") return { kind: "on" };
   if (name === "off") return { kind: "off" };
+  if (name === "tone") {
+    if (args.length === 0) return { kind: "showTone" };
+    const tone = normalizeTone(args[0]);
+    return tone ? { kind: "setTone", tone } : { kind: "unknownTone", word: args[0] };
+  }
   if (name === "lang" || name === "langs" || name === "language") {
     if (args.length === 0) return { kind: "showLanguages" };
     const langs: string[] = [];

@@ -49,6 +49,13 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     } else if (command.kind === "on") {
       await store.setPaused(chatId, false);
       await reply(replyToken, [{ text: say.RESUMED }]);
+    } else if (command.kind === "showTone") {
+      await reply(replyToken, [{ text: say.currentTone(await store.getTone(chatId)) }]);
+    } else if (command.kind === "setTone") {
+      await store.setTone(chatId, command.tone);
+      await reply(replyToken, [{ text: say.toneSet(command.tone) }]);
+    } else if (command.kind === "unknownTone") {
+      await reply(replyToken, [{ text: say.UNKNOWN_TONE }]);
     } else if (command.kind === "showLanguages") {
       await reply(replyToken, [{ text: say.currentLanguages(await store.getLanguages(chatId)) }]);
     } else if (command.unknown.length > 0 || command.langs.length === 0) {
@@ -78,8 +85,8 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     return;
   }
 
-  const langs = await store.getLanguages(chatId);
-  const result = await translator.translate(text, langs);
+  const [langs, tone] = await Promise.all([store.getLanguages(chatId), store.getTone(chatId)]);
+  const result = await translator.translate(text, langs, tone);
   if (!result || result.translations.length === 0) return; // nothing to translate: stay quiet
 
   await reply(replyToken, [{ text: say.formatTranslations(result.translations), quoteToken }]);

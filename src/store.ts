@@ -1,5 +1,6 @@
 import type { Plan } from "./plans";
 import { DEFAULT_LANGUAGES } from "./plans";
+import { DEFAULT_TONE, isTone, type Tone } from "./tone";
 
 /**
  * Everything Foxi keeps about a chat. Message text is never stored.
@@ -7,6 +8,7 @@ import { DEFAULT_LANGUAGES } from "./plans";
  *   langs:<chatId>             JSON array of language codes
  *   plan:<chatId>              "free" | "pro" (set by hand for now)
  *   off:<chatId>               "1" while translation is paused with /off
+ *   tone:<chatId>              "formal" | "casual" (absent means "auto")
  *   usage:<chatId>:<day>       translations used that day (expires after 2 days)
  *   notice:<chatId>:<day>      "1" once the daily-limit note was posted
  */
@@ -16,6 +18,8 @@ export interface Store {
   getPlan(chatId: string): Promise<Plan>;
   isPaused(chatId: string): Promise<boolean>;
   setPaused(chatId: string, paused: boolean): Promise<void>;
+  getTone(chatId: string): Promise<Tone>;
+  setTone(chatId: string, tone: Tone): Promise<void>;
   getUsage(chatId: string, day: string): Promise<number>;
   incrementUsage(chatId: string, day: string): Promise<void>;
   /** Returns true the first time it is called for this chat and day. */
@@ -53,6 +57,16 @@ export class KvStore implements Store {
   async setPaused(chatId: string, paused: boolean): Promise<void> {
     if (paused) await this.kv.put(`off:${chatId}`, "1");
     else await this.kv.delete(`off:${chatId}`);
+  }
+
+  async getTone(chatId: string): Promise<Tone> {
+    const raw = await this.kv.get(`tone:${chatId}`);
+    return isTone(raw) ? raw : DEFAULT_TONE;
+  }
+
+  async setTone(chatId: string, tone: Tone): Promise<void> {
+    if (tone === DEFAULT_TONE) await this.kv.delete(`tone:${chatId}`);
+    else await this.kv.put(`tone:${chatId}`, tone);
   }
 
   async getUsage(chatId: string, day: string): Promise<number> {

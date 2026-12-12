@@ -1,5 +1,6 @@
+import { TONE_RULES } from "../src/tone";
 import { describe, expect, it } from "vitest";
-import { BACKUP_MODEL, cleanResult, DEFAULT_MODEL, WorkersAiTranslator, type AiRunner } from "../src/translate";
+import { BACKUP_MODEL, cleanResult, DEFAULT_MODEL, WorkersAiTranslator, neutralThai, type AiRunner } from "../src/translate";
 import { guessLanguage, hasTranslatableText } from "../src/text";
 
 class FakeAi implements AiRunner {
@@ -66,6 +67,33 @@ describe("WorkersAiTranslator", () => {
       throw new Error("down");
     });
     expect(await new WorkersAiTranslator(ai).translate("สวัสดี", ["th", "en"])).toBeNull();
+  });
+});
+
+describe("tone", () => {
+  const llmJson = { source_language: "th", translations: [{ language: "en", text: "Hi" }] };
+  const userPrompt = (ai: FakeAi) =>
+    (ai.calls[0].inputs.messages as { role: string; content: string }[]).find((m) => m.role === "user")!.content;
+
+  it("adds the group's tone rule to the request", async () => {
+    const ai = new FakeAi(() => ({ response: JSON.stringify(llmJson) }));
+    await new WorkersAiTranslator(ai).translate("สวัสดี", ["en"], "formal");
+    expect(userPrompt(ai)).toContain(TONE_RULES.formal);
+  });
+
+  it("uses the auto rule when no tone is given", async () => {
+    const ai = new FakeAi(() => ({ response: JSON.stringify(llmJson) }));
+    await new WorkersAiTranslator(ai).translate("สวัสดี", ["en"]);
+    expect(userPrompt(ai)).toContain(TONE_RULES.auto);
+  });
+});
+
+describe("neutralThai", () => {
+  it("drops gendered endings, including both-forms, and leaves other words alone", () => {
+    expect(neutralThai("ขอรูปคอนโดอีกครั้งได้ไหมคะ/ครับ ต้องการดูห้องครัวค่ะ/ครับ")).toBe("ขอรูปคอนโดอีกครั้งได้ไหม ต้องการดูห้องครัว");
+    expect(neutralThai("ห้องพร้อมแล้วครับ เช็คอินได้เลยค่ะ")).toBe("ห้องพร้อมแล้ว เช็คอินได้เลย");
+    expect(neutralThai("อยากดูห้องครัวค่ะ!")).toBe("อยากดูห้องครัว!");
+    expect(neutralThai("คะแนนสอบดีมาก")).toBe("คะแนนสอบดีมาก");
   });
 });
 

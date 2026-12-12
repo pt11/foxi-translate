@@ -11,6 +11,7 @@ Website: **https://foxitranslate.com** (the landing page from the brand kit, plu
 - Translates every text message into the group's languages (default: Thai and English), quoting the original. Each line is a language tag, then the text: `[EN] Work starts at 8 am tomorrow.`
 - Stays quiet when there is nothing to translate (stickers, emoji-only messages, links, numbers). These never reach the AI.
 - `/lang` shows the group's languages, `/lang en zh` sets them, `/off` pauses Foxi in the group, `/on` turns it back on, `/help` lists commands.
+- `/tone formal`, `/tone casual`, `/tone auto` (default): how formal translations are. Auto matches each speaker but never gets more casual than they wrote. Thai translations leave out ครับ/ค่ะ, since Foxi can't know the speaker's gender.
 - Answers LINE at once, then translates in the background and replies with the free reply token.
 - A rich menu in the 1:1 chat: Add to group, How it works, Languages, Pricing, Upgrade, Help.
 - Free plan: 2 languages and 50 translations per group per day (resets at midnight Thailand time). Pro: 5 languages, unlimited.

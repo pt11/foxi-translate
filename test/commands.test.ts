@@ -25,6 +25,18 @@ describe("parseCommand", () => {
   });
 });
 
+describe("parseCommand /tone", () => {
+  it("reads tones in English and Thai", () => {
+    expect(parseCommand("/tone")).toEqual({ kind: "showTone" });
+    expect(parseCommand("/tone formal")).toEqual({ kind: "setTone", tone: "formal" });
+    expect(parseCommand("/tone Business")).toEqual({ kind: "setTone", tone: "formal" });
+    expect(parseCommand("/tone ทางการ")).toEqual({ kind: "setTone", tone: "formal" });
+    expect(parseCommand("/tone กันเอง")).toEqual({ kind: "setTone", tone: "casual" });
+    expect(parseCommand("／tone auto")).toEqual({ kind: "setTone", tone: "auto" });
+    expect(parseCommand("/tone fancy")).toEqual({ kind: "unknownTone", word: "fancy" });
+  });
+});
+
 describe("formatTranslations", () => {
   it("puts a tag before each translation", () => {
     expect(

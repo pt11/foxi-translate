@@ -1,3 +1,4 @@
+import type { Tone } from "../src/tone";
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleEvent, type BotDeps } from "../src/bot";
 import type { LineEvent, OutgoingText } from "../src/line";
@@ -11,6 +12,9 @@ class MemoryStore implements Store {
   usage = new Map<string, number>();
   notices = new Set<string>();
   paused = new Set<string>();
+  tones = new Map<string, Tone>();
+  async getTone(id: string) { return this.tones.get(id) ?? "auto"; }
+  async setTone(id: string, t: Tone) { this.tones.set(id, t); }
   async isPaused(id: string) { return this.paused.has(id); }
   async setPaused(id: string, p: boolean) { if (p) this.paused.add(id); else this.paused.delete(id); }
   async getLanguages(id: string) { return this.langs.get(id) ?? ["th", "en"]; }
@@ -27,13 +31,13 @@ class MemoryStore implements Store {
 }
 
 class FakeTranslator implements Translator {
-  calls: { text: string; targets: string[] }[] = [];
+  calls: { text: string; targets: string[]; tone?: Tone }[] = [];
   result: TranslationResult | null = {
     source_language: "th",
     translations: [{ language: "en", text: "Work starts at 8 am tomorrow." }],
   };
-  async translate(text: string, targets: string[]) {
-    this.calls.push({ text, targets });
+  async translate(text: string, targets: string[], tone?: Tone) {
+    this.calls.push({ text, targets, tone });
     return this.result;
   }
 }
@@ -65,7 +69,7 @@ describe("handleEvent", () => {
 
   it("translates a group message into the group's languages and quotes it", async () => {
     await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมงเช้านะครับ"), deps);
-    expect(translator.calls).toEqual([{ text: "พรุ่งนี้เข้างาน 8 โมงเช้านะครับ", targets: ["th", "en"] }]);
+    expect(translator.calls).toEqual([{ text: "พรุ่งนี้เข้างาน 8 โมงเช้านะครับ", targets: ["th", "en"], tone: "auto" }]);
     expect(replies).toEqual([[{ text: "[EN] Work starts at 8 am tomorrow.", quoteToken: "q1" }]]);
     expect(await store.getUsage("G1", DAY)).toBe(1);
   });
@@ -168,5 +172,29 @@ describe("handleEvent", () => {
     expect(replies[0][0].text).toContain("Invite");
     expect(replies[2][0].text).toContain("In your group, type:\n/lang en zh");
     expect(translator.calls).toEqual([]);
+  });
+
+  it("sets the group's tone with /tone and uses it for translations", async () => {
+    await handleEvent(groupMessage("/tone"), deps);
+    expect(replies[0][0].text).toContain("tone is auto");
+    await handleEvent(groupMessage("/tone formal"), deps);
+    expect(store.tones.get("G1")).toBe("formal");
+    expect(replies[1][0].text).toContain("Tone is now formal");
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
+    expect(translator.calls.at(-1)?.tone).toBe("formal");
+    await handleEvent(groupMessage("/tone ทางการ"), deps);
+    await handleEvent(groupMessage("/tone casual"), deps);
+    expect(store.tones.get("G1")).toBe("casual");
+  });
+
+  it("explains the choices for an unknown tone without changing it", async () => {
+    await handleEvent(groupMessage("/tone fancy"), deps);
+    expect(replies[0][0].text).toContain("/tone formal");
+    expect(store.tones.has("G1")).toBe(false);
+  });
+
+  it("translates with the auto tone by default", async () => {
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
+    expect(translator.calls[0].tone).toBe("auto");
   });
 });
