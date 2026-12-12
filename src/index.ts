@@ -5,6 +5,7 @@ import { replyText, verifySignature, type LineWebhookBody } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { getLineAccount, renderHome } from "./site";
 import { KvStore } from "./store";
+import { GROUP_TYPES, isGroupType } from "./groupType";
 import { isTone, type Tone } from "./tone";
 import richMenuImage from "../assets/line/richmenu.png";
 import { WorkersAiTranslator } from "./translate";
@@ -82,9 +83,10 @@ app.post("/webhook", (c) => {
 /** Local testing only: translate text without LINE. Off unless DEV_ROUTES=1 in .dev.vars. */
 app.post("/dev/translate", async (c) => {
   if (c.env.DEV_ROUTES !== "1") return c.notFound();
-  const { text, targets, tone } = await c.req.json<{ text: string; targets: string[]; tone?: Tone }>();
+  const { text, targets, tone, type } = await c.req.json<{ text: string; targets: string[]; tone?: Tone; type?: string }>();
+  const info = isGroupType(type) ? GROUP_TYPES[type] : undefined;
   const translator = new WorkersAiTranslator(c.env.AI, c.env.FOXI_MODEL);
-  return c.json(await translator.translateWithDetails(text, targets, isTone(tone) ? tone : undefined));
+  return c.json(await translator.translateWithDetails(text, targets, { tone: isTone(tone) ? tone : info?.tone, context: info?.context }));
 });
 
 // Everything else is a website file (site.css, /privacy, /terms, images) or a 404.

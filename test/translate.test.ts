@@ -77,8 +77,9 @@ describe("tone", () => {
 
   it("adds the group's tone rule to the request", async () => {
     const ai = new FakeAi(() => ({ response: JSON.stringify(llmJson) }));
-    await new WorkersAiTranslator(ai).translate("สวัสดี", ["en"], "formal");
+    await new WorkersAiTranslator(ai).translate("สวัสดี", ["en"], { tone: "formal", context: "Context: a hotel." });
     expect(userPrompt(ai)).toContain(TONE_RULES.formal);
+    expect(userPrompt(ai)).toContain("Context: a hotel.");
   });
 
   it("uses the auto rule when no tone is given", async () => {

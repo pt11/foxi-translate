@@ -1,5 +1,6 @@
 /** Everything Foxi says. Short, friendly, out of the way (see brand kit 03 "Type and voice"). */
 import { tag } from "./languages";
+import { GROUP_TYPES, GROUP_TYPE_LIST, type GroupType } from "./groupType";
 import type { Tone } from "./tone";
 
 /** Sent when someone adds Foxi as a friend. Its one job: get Foxi into a group. */
@@ -18,7 +19,7 @@ export function joined(langs: string[]): string {
   return (
     `Foxi has landed in this group. Translating: ${langs.map(tag).join(" · ")}. Just chat as usual.\n` +
     "Type /lang en zh to pick languages, or /help for more.\n" +
-    "Business group? Type /tone formal for polite, professional translations.\n\n" +
+    "What kind of group is this? Type /type hotel, /type factory, /type realestate, /type business or /type family for better translations.\n\n" +
     "Foxi มาถึงกลุ่มนี้แล้ว คุยกันตามปกติได้เลย"
   );
 }
@@ -29,7 +30,10 @@ export const HELP =
   "/off  pause Foxi in this group\n" +
   "/on  turn Foxi back on\n" +
   "/lang en zh  translate into English and Chinese\n" +
+  "/type hotel  tell Foxi what kind of group this is\n" +
+  "   (hotel, restaurant, realestate, factory, construction, business, tour, family, friends)\n" +
   "/tone formal  polite, professional translations\n" +
+  "/tone clear  short, plain instructions for workers\n" +
   "/tone casual  relaxed, friendly translations\n" +
   "/tone auto  match each person's tone (default)\n" +
   "/help  show this message\n\n" +
@@ -59,14 +63,15 @@ const TONE_NAMES: Record<Tone, string> = {
   auto: "auto: Foxi matches each person's tone, never more casual than they wrote",
   formal: "formal: polite, professional language for work",
   casual: "casual: relaxed, friendly language",
+  clear: "clear: short, plain, polite sentences that are easy to follow",
 };
 
-const TONE_NAMES_TH: Record<Tone, string> = { auto: "อัตโนมัติ", formal: "ทางการ", casual: "กันเอง" };
+const TONE_NAMES_TH: Record<Tone, string> = { auto: "อัตโนมัติ", formal: "ทางการ", casual: "กันเอง", clear: "เข้าใจง่าย" };
 
 export function currentTone(tone: Tone): string {
   return (
     `This group's tone is ${TONE_NAMES[tone]}.\n` +
-    "Change it with /tone formal, /tone casual or /tone auto.\n\n" +
+    "Change it with /tone formal, /tone clear, /tone casual or /tone auto.\n\n" +
     `โทนของกลุ่มนี้: ${TONE_NAMES_TH[tone]}`
   );
 }
@@ -76,7 +81,37 @@ export function toneSet(tone: Tone): string {
 }
 
 export const UNKNOWN_TONE =
-  "Pick a tone: /tone formal, /tone casual or /tone auto.\n\nเลือกโทน: /tone formal (ทางการ), /tone casual (กันเอง) หรือ /tone auto";
+  "Pick a tone: /tone formal, /tone clear, /tone casual or /tone auto.\n\nเลือกโทน: /tone formal (ทางการ), /tone clear (เข้าใจง่าย), /tone casual (กันเอง) หรือ /tone auto";
+
+export function currentType(type: GroupType | null): string {
+  if (!type) {
+    return (
+      "This group has no type yet. Tell Foxi what kind of group it is for better translations, for example /type hotel.\n" +
+      `Types: ${GROUP_TYPE_LIST}\n\n` +
+      "บอก Foxi ว่ากลุ่มนี้เป็นกลุ่มแบบไหน เช่น /type hotel"
+    );
+  }
+  const info = GROUP_TYPES[type];
+  return (
+    `This is a ${info.label} group. Tone: ${TONE_NAMES[info.tone]}.\n` +
+    "Change it with /type, or remove it with /type none.\n\n" +
+    `กลุ่มนี้เป็นกลุ่ม${info.labelTh}`
+  );
+}
+
+export function typeSet(type: GroupType | null): string {
+  if (!type) return "Done. This group has no type now; Foxi matches each person's tone.\n\nลบประเภทกลุ่มแล้ว";
+  const info = GROUP_TYPES[type];
+  return (
+    `Done. Foxi now translates for a ${info.label} group, with the ${TONE_NAMES[info.tone]} tone.\n` +
+    "Want a different tone? Type /tone formal, /tone clear or /tone casual.\n\n" +
+    `ตั้งเป็นกลุ่ม${info.labelTh}แล้ว โทน: ${TONE_NAMES_TH[info.tone]}`
+  );
+}
+
+export const UNKNOWN_TYPE =
+  `Pick a group type: /type hotel, for example.\nTypes: ${GROUP_TYPE_LIST}, or none.\n\n` +
+  "เลือกประเภทกลุ่ม เช่น /type hotel หรือ /type factory";
 
 export const DAILY_LIMIT =
   "Foxi has reached today's 50 free translations for this group. It starts again at midnight (Thailand time). Upgrade to Pro for unlimited translations.\n\n" +
@@ -102,7 +137,7 @@ export const MENU_HOW_IT_WORKS =
   "2. Invite Foxi to your group.\n" +
   "3. Chat as usual. Foxi detects each language and posts the translation right under it.\n\n" +
   "Type /lang en zh in the group to choose its languages.\n" +
-  "For work groups, type /tone formal for polite, professional translations.";
+  "Tell Foxi what kind of group it is, like /type hotel or /type factory, for translations that fit the job.";
 
 export const MENU_LANGUAGES =
   "Each group picks its own languages. In your group, type:\n" +

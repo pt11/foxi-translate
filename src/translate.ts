@@ -12,7 +12,14 @@ export interface TranslationResult {
 }
 
 export interface Translator {
-  translate(text: string, targets: string[], tone?: Tone): Promise<TranslationResult | null>;
+  translate(text: string, targets: string[], style?: Style): Promise<TranslationResult | null>;
+}
+
+/** How this group wants translations to sound. */
+export interface Style {
+  tone?: Tone;
+  /** What the chat is about, from the group type. */
+  context?: string;
 }
 
 /** The slice of the Workers AI binding Foxi uses; easy to fake in tests. */
@@ -34,7 +41,7 @@ Detect the language of the message, then translate it into every target language
 
 How to translate:
 - Translate the meaning the way a native speaker would say it in a chat message. Short stays short.
-- Follow the tone rule given with each message.
+- Follow the context and tone rules given with each message.
 - Thai sentence particles (ครับ, ค่ะ, นะ, จ้า) carry politeness and warmth. Carry that into the target language naturally; don't translate them word for word.
 - Some polite words depend on the speaker's gender: Thai ครับ/ค่ะ and ผม/ดิฉัน, Myanmar ခင်ဗျာ/ရှင်. Use them only when the original message shows the speaker's gender (for example, they wrote ครับ, ค่ะ, ผม or ดิฉัน). Otherwise leave them out and stay polite in other ways. Never write both forms, like "ครับ/ค่ะ".
 - Never add greetings, thanks, apologies or other words the original doesn't have.
@@ -127,13 +134,13 @@ export class WorkersAiTranslator implements Translator {
     if (!this.model) this.model = DEFAULT_MODEL;
   }
 
-  async translate(text: string, targets: string[], tone: Tone = DEFAULT_TONE): Promise<TranslationResult | null> {
-    return (await this.translateWithDetails(text, targets, tone)).result;
+  async translate(text: string, targets: string[], style: Style = {}): Promise<TranslationResult | null> {
+    return (await this.translateWithDetails(text, targets, style)).result;
   }
 
-  async translateWithDetails(text: string, targets: string[], tone: Tone = DEFAULT_TONE): Promise<TranslationDetails> {
+  async translateWithDetails(text: string, targets: string[], style: Style = {}): Promise<TranslationDetails> {
     try {
-      return { result: await this.translateWithLlm(text, targets, tone), engine: "llm" };
+      return { result: await this.translateWithLlm(text, targets, style), engine: "llm" };
     } catch (err) {
       const llmError = err instanceof Error ? err.message : "unknown error";
       console.error(`Main model failed, using backup: ${llmError}`);
@@ -146,7 +153,7 @@ export class WorkersAiTranslator implements Translator {
     }
   }
 
-  private async translateWithLlm(text: string, targets: string[], tone: Tone): Promise<TranslationResult> {
+  private async translateWithLlm(text: string, targets: string[], style: Style): Promise<TranslationResult> {
     const output = await this.ai.run(this.model, {
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
@@ -154,7 +161,8 @@ export class WorkersAiTranslator implements Translator {
           role: "user",
           content:
             `Target languages: ${codeList(targets)}\n` +
-            `${TONE_RULES[tone]}\n` +
+            (style.context ? `${style.context}\n` : "") +
+            `${TONE_RULES[style.tone ?? DEFAULT_TONE]}\n` +
             `Use one of these codes for source_language, or "other": ${Object.keys(LANGUAGES).join(", ")}\n\n` +
             `<message>\n${text}\n</message>`,
         },

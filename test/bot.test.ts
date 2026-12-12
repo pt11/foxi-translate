@@ -1,4 +1,6 @@
+import type { GroupType } from "../src/groupType";
 import type { Tone } from "../src/tone";
+import type { Style } from "../src/translate";
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleEvent, type BotDeps } from "../src/bot";
 import type { LineEvent, OutgoingText } from "../src/line";
@@ -13,8 +15,11 @@ class MemoryStore implements Store {
   notices = new Set<string>();
   paused = new Set<string>();
   tones = new Map<string, Tone>();
-  async getTone(id: string) { return this.tones.get(id) ?? "auto"; }
-  async setTone(id: string, t: Tone) { this.tones.set(id, t); }
+  types = new Map<string, GroupType>();
+  async getTone(id: string) { return this.tones.get(id) ?? null; }
+  async setTone(id: string, t: Tone | null) { if (t) this.tones.set(id, t); else this.tones.delete(id); }
+  async getGroupType(id: string) { return this.types.get(id) ?? null; }
+  async setGroupType(id: string, t: GroupType | null) { if (t) this.types.set(id, t); else this.types.delete(id); }
   async isPaused(id: string) { return this.paused.has(id); }
   async setPaused(id: string, p: boolean) { if (p) this.paused.add(id); else this.paused.delete(id); }
   async getLanguages(id: string) { return this.langs.get(id) ?? ["th", "en"]; }
@@ -31,13 +36,13 @@ class MemoryStore implements Store {
 }
 
 class FakeTranslator implements Translator {
-  calls: { text: string; targets: string[]; tone?: Tone }[] = [];
+  calls: { text: string; targets: string[]; style?: Style }[] = [];
   result: TranslationResult | null = {
     source_language: "th",
     translations: [{ language: "en", text: "Work starts at 8 am tomorrow." }],
   };
-  async translate(text: string, targets: string[], tone?: Tone) {
-    this.calls.push({ text, targets, tone });
+  async translate(text: string, targets: string[], style?: Style) {
+    this.calls.push({ text, targets, style });
     return this.result;
   }
 }
@@ -69,7 +74,7 @@ describe("handleEvent", () => {
 
   it("translates a group message into the group's languages and quotes it", async () => {
     await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมงเช้านะครับ"), deps);
-    expect(translator.calls).toEqual([{ text: "พรุ่งนี้เข้างาน 8 โมงเช้านะครับ", targets: ["th", "en"], tone: "auto" }]);
+    expect(translator.calls).toEqual([{ text: "พรุ่งนี้เข้างาน 8 โมงเช้านะครับ", targets: ["th", "en"], style: { tone: "auto", context: undefined } }]);
     expect(replies).toEqual([[{ text: "[EN] Work starts at 8 am tomorrow.", quoteToken: "q1" }]]);
     expect(await store.getUsage("G1", DAY)).toBe(1);
   });
@@ -181,7 +186,7 @@ describe("handleEvent", () => {
     expect(store.tones.get("G1")).toBe("formal");
     expect(replies[1][0].text).toContain("Tone is now formal");
     await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
-    expect(translator.calls.at(-1)?.tone).toBe("formal");
+    expect(translator.calls.at(-1)?.style?.tone).toBe("formal");
     await handleEvent(groupMessage("/tone ทางการ"), deps);
     await handleEvent(groupMessage("/tone casual"), deps);
     expect(store.tones.get("G1")).toBe("casual");
@@ -195,6 +200,33 @@ describe("handleEvent", () => {
 
   it("translates with the auto tone by default", async () => {
     await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
-    expect(translator.calls[0].tone).toBe("auto");
+    expect(translator.calls[0].style).toEqual({ tone: "auto", context: undefined });
+  });
+
+  it("uses a group type's tone and context, and /tone still overrides it", async () => {
+    await handleEvent(groupMessage("/type factory"), deps);
+    expect(store.types.get("G1")).toBe("factory");
+    expect(replies[0][0].text).toContain("factory group");
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
+    expect(translator.calls[0].style?.tone).toBe("clear");
+    expect(translator.calls[0].style?.context).toContain("factory");
+    await handleEvent(groupMessage("/tone formal"), deps);
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
+    expect(translator.calls[1].style).toMatchObject({ tone: "formal", context: expect.stringContaining("factory") });
+    // Choosing a new type resets the tone to that type's own.
+    await handleEvent(groupMessage("/type real estate"), deps);
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน 8 โมง"), deps);
+    expect(translator.calls[2].style?.tone).toBe("formal");
+    expect(translator.calls[2].style?.context).toContain("real-estate");
+    await handleEvent(groupMessage("/type none"), deps);
+    expect(store.types.has("G1")).toBe(false);
+  });
+
+  it("shows the type, and lists the choices for an unknown one", async () => {
+    await handleEvent(groupMessage("/type"), deps);
+    expect(replies[0][0].text).toContain("no type yet");
+    await handleEvent(groupMessage("/type spaceship"), deps);
+    expect(replies[1][0].text).toContain("Types: hotel");
+    expect(store.types.has("G1")).toBe(false);
   });
 });

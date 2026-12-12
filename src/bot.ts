@@ -1,8 +1,10 @@
 import { parseCommand } from "./commands";
+import { GROUP_TYPES } from "./groupType";
 import { chatIdOf, type LineEvent, type OutgoingText } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
 import { bangkokDay, type Store } from "./store";
+import { DEFAULT_TONE, type Tone } from "./tone";
 import { hasTranslatableText } from "./text";
 import type { Translator } from "./translate";
 
@@ -50,7 +52,16 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
       await store.setPaused(chatId, false);
       await reply(replyToken, [{ text: say.RESUMED }]);
     } else if (command.kind === "showTone") {
-      await reply(replyToken, [{ text: say.currentTone(await store.getTone(chatId)) }]);
+      await reply(replyToken, [{ text: say.currentTone((await styleOf(store, chatId)).tone) }]);
+    } else if (command.kind === "showType") {
+      await reply(replyToken, [{ text: say.currentType(await store.getGroupType(chatId)) }]);
+    } else if (command.kind === "setType") {
+      // A new type brings its own tone; /tone afterwards still overrides it.
+      await store.setGroupType(chatId, command.type);
+      await store.setTone(chatId, null);
+      await reply(replyToken, [{ text: say.typeSet(command.type) }]);
+    } else if (command.kind === "unknownType") {
+      await reply(replyToken, [{ text: say.UNKNOWN_TYPE }]);
     } else if (command.kind === "setTone") {
       await store.setTone(chatId, command.tone);
       await reply(replyToken, [{ text: say.toneSet(command.tone) }]);
@@ -85,12 +96,19 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     return;
   }
 
-  const [langs, tone] = await Promise.all([store.getLanguages(chatId), store.getTone(chatId)]);
-  const result = await translator.translate(text, langs, tone);
+  const [langs, style] = await Promise.all([store.getLanguages(chatId), styleOf(store, chatId)]);
+  const result = await translator.translate(text, langs, style);
   if (!result || result.translations.length === 0) return; // nothing to translate: stay quiet
 
   await reply(replyToken, [{ text: say.formatTranslations(result.translations), quoteToken }]);
   await store.incrementUsage(chatId, day);
+}
+
+/** The group's tone (its own, else its type's, else auto) and its type's context. */
+async function styleOf(store: Store, chatId: string): Promise<{ tone: Tone; context?: string }> {
+  const [tone, type] = await Promise.all([store.getTone(chatId), store.getGroupType(chatId)]);
+  const info = type ? GROUP_TYPES[type] : undefined;
+  return { tone: tone ?? info?.tone ?? DEFAULT_TONE, context: info?.context };
 }
 
 /** Rich menu taps arrive as postbacks with data "menu=<tile>". */

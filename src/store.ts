@@ -1,6 +1,7 @@
 import type { Plan } from "./plans";
 import { DEFAULT_LANGUAGES } from "./plans";
-import { DEFAULT_TONE, isTone, type Tone } from "./tone";
+import { isGroupType, type GroupType } from "./groupType";
+import { isTone, type Tone } from "./tone";
 
 /**
  * Everything Foxi keeps about a chat. Message text is never stored.
@@ -8,7 +9,8 @@ import { DEFAULT_TONE, isTone, type Tone } from "./tone";
  *   langs:<chatId>             JSON array of language codes
  *   plan:<chatId>              "free" | "pro" (set by hand for now)
  *   off:<chatId>               "1" while translation is paused with /off
- *   tone:<chatId>              "formal" | "casual" (absent means "auto")
+ *   tone:<chatId>              tone set with /tone (absent: the group type's tone, or "auto")
+ *   type:<chatId>              group type set with /type, e.g. "hotel"
  *   usage:<chatId>:<day>       translations used that day (expires after 2 days)
  *   notice:<chatId>:<day>      "1" once the daily-limit note was posted
  */
@@ -18,8 +20,11 @@ export interface Store {
   getPlan(chatId: string): Promise<Plan>;
   isPaused(chatId: string): Promise<boolean>;
   setPaused(chatId: string, paused: boolean): Promise<void>;
-  getTone(chatId: string): Promise<Tone>;
-  setTone(chatId: string, tone: Tone): Promise<void>;
+  /** The tone set with /tone, or null if the group never set one. */
+  getTone(chatId: string): Promise<Tone | null>;
+  setTone(chatId: string, tone: Tone | null): Promise<void>;
+  getGroupType(chatId: string): Promise<GroupType | null>;
+  setGroupType(chatId: string, type: GroupType | null): Promise<void>;
   getUsage(chatId: string, day: string): Promise<number>;
   incrementUsage(chatId: string, day: string): Promise<void>;
   /** Returns true the first time it is called for this chat and day. */
@@ -59,14 +64,24 @@ export class KvStore implements Store {
     else await this.kv.delete(`off:${chatId}`);
   }
 
-  async getTone(chatId: string): Promise<Tone> {
+  async getTone(chatId: string): Promise<Tone | null> {
     const raw = await this.kv.get(`tone:${chatId}`);
-    return isTone(raw) ? raw : DEFAULT_TONE;
+    return isTone(raw) ? raw : null;
   }
 
-  async setTone(chatId: string, tone: Tone): Promise<void> {
-    if (tone === DEFAULT_TONE) await this.kv.delete(`tone:${chatId}`);
+  async setTone(chatId: string, tone: Tone | null): Promise<void> {
+    if (tone === null) await this.kv.delete(`tone:${chatId}`);
     else await this.kv.put(`tone:${chatId}`, tone);
+  }
+
+  async getGroupType(chatId: string): Promise<GroupType | null> {
+    const raw = await this.kv.get(`type:${chatId}`);
+    return isGroupType(raw) ? raw : null;
+  }
+
+  async setGroupType(chatId: string, type: GroupType | null): Promise<void> {
+    if (type === null) await this.kv.delete(`type:${chatId}`);
+    else await this.kv.put(`type:${chatId}`, type);
   }
 
   async getUsage(chatId: string, day: string): Promise<number> {

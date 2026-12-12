@@ -37,6 +37,20 @@ describe("parseCommand /tone", () => {
   });
 });
 
+describe("parseCommand /type", () => {
+  it("reads group types in English and Thai, including two-word names", () => {
+    expect(parseCommand("/type")).toEqual({ kind: "showType" });
+    expect(parseCommand("/type hotel")).toEqual({ kind: "setType", type: "hotel" });
+    expect(parseCommand("/type real estate")).toEqual({ kind: "setType", type: "realestate" });
+    expect(parseCommand("/type Real-Estate")).toEqual({ kind: "setType", type: "realestate" });
+    expect(parseCommand("/type โรงงาน")).toEqual({ kind: "setType", type: "factory" });
+    expect(parseCommand("/type office")).toEqual({ kind: "setType", type: "business" });
+    expect(parseCommand("/type none")).toEqual({ kind: "setType", type: null });
+    expect(parseCommand("/type spaceship")).toEqual({ kind: "unknownType" });
+    expect(parseCommand("/tone clear")).toEqual({ kind: "setTone", tone: "clear" });
+  });
+});
+
 describe("formatTranslations", () => {
   it("puts a tag before each translation", () => {
     expect(

@@ -1,4 +1,5 @@
 import { normalizeLanguage } from "./languages";
+import { normalizeGroupType, type GroupType } from "./groupType";
 import { normalizeTone, type Tone } from "./tone";
 
 export type Command =
@@ -9,6 +10,9 @@ export type Command =
   | { kind: "showTone" }
   | { kind: "setTone"; tone: Tone }
   | { kind: "unknownTone"; word: string }
+  | { kind: "showType" }
+  | { kind: "setType"; type: GroupType | null }
+  | { kind: "unknownType" }
   | { kind: "setLanguages"; langs: string[]; unknown: string[] };
 
 /** Parses "/help", "/on", "/off", "/lang", "/lang en zh", "/tone", "/tone formal". Anything else is not a command. */
@@ -22,6 +26,12 @@ export function parseCommand(text: string): Command | null {
   if (name === "help" || name === "start") return { kind: "help" };
   if (name === "on") return { kind: "on" };
   if (name === "off") return { kind: "off" };
+  if (name === "type") {
+    if (args.length === 0) return { kind: "showType" };
+    const type = normalizeGroupType(args);
+    if (type === null) return { kind: "unknownType" };
+    return { kind: "setType", type: type === "none" ? null : type };
+  }
   if (name === "tone") {
     if (args.length === 0) return { kind: "showTone" };
     const tone = normalizeTone(args[0]);
