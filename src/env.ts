@@ -1,6 +1,10 @@
 export interface Env {
   /** KV namespace holding per-chat settings and daily usage counters. Never message text. */
   FOXI_KV: KVNamespace;
+  /** Static website files in public/. */
+  ASSETS: Fetcher;
+  /** Optional email for Business enquiries on the website (wrangler var). */
+  CONTACT_EMAIL?: string;
   /** Workers AI binding used for translation. */
   AI: Ai;
   /** LINE Messaging API channel secret (secret). */

@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { addFriendUrl, getLineAccount, renderHome } from "../src/site";
+
+class FakeKv {
+  data = new Map<string, string>();
+  async get(k: string) { return this.data.get(k) ?? null; }
+  async put(k: string, v: string) { this.data.set(k, v); }
+}
+
+const template = `<a href="%%LINE_ADD_URL%%">Add</a><p>%%LINE_HOWTO%%</p>%%LINE_QR%%|%%BUSINESS_BUTTON%%`;
+
+describe("getLineAccount", () => {
+  it("asks LINE once, prefers a premium ID, then serves from cache", async () => {
+    let calls = 0;
+    const f = (async () => {
+      calls++;
+      return Response.json({ basicId: "@123abcde", premiumId: "@foxi", displayName: "Foxi Translate" });
+    }) as unknown as typeof fetch;
+    const kv = new FakeKv();
+    expect(await getLineAccount(kv as never, "t", f)).toEqual({ id: "@foxi", displayName: "Foxi Translate" });
+    expect(await getLineAccount(kv as never, "t", f)).toEqual({ id: "@foxi", displayName: "Foxi Translate" });
+    expect(calls).toBe(1);
+  });
+
+  it("returns null when LINE refuses or there is no token", async () => {
+    const f = (async () => new Response("no", { status: 401 })) as unknown as typeof fetch;
+    expect(await getLineAccount(new FakeKv() as never, "t", f)).toBeNull();
+    expect(await getLineAccount(new FakeKv() as never, "", f)).toBeNull();
+  });
+});
+
+describe("renderHome", () => {
+  it("fills in the add-friend link, LINE ID and a QR code", () => {
+    const html = renderHome(template, { id: "@123abcde" }, "hi@example.com");
+    expect(addFriendUrl({ id: "@123abcde" })).toBe("https://line.me/R/ti/p/%40123abcde");
+    expect(html).toContain('href="https://line.me/R/ti/p/%40123abcde"');
+    expect(html).toContain("<strong>@123abcde</strong>");
+    expect(html).toContain('<div class="qr"');
+    expect(html).toContain("<svg");
+    expect(html).toContain('href="mailto:hi@example.com?subject=Foxi%20Business"');
+    expect(html).not.toContain("%%");
+  });
+
+  it("still makes a working page without LINE info or a contact email", () => {
+    const html = renderHome(template, null);
+    expect(html).toContain('href="#start"');
+    expect(html).toContain("Search for Foxi Translate in LINE.");
+    expect(html).not.toContain('class="qr"');
+    expect(html).toContain("Contact us soon");
+    expect(html).not.toContain("%%");
+  });
+});

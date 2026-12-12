@@ -4,6 +4,8 @@ A LINE bot that translates group chats. Add Foxi to a LINE group, everyone types
 
 It runs as a Cloudflare Worker (Hono) and translates with Workers AI: SEA-LION v4, a model tuned for Southeast Asian languages, with m2m100 as a backup if it fails.
 
+Website: **https://foxitranslate.com** (the landing page from the brand kit, plus `/privacy` and `/terms`). The same Worker serves the site and the bot.
+
 ## What it does
 
 - Translates every text message into the group's languages (default: Thai and English), quoting the original. Each line is a language tag, then the text: `[EN] Work starts at 8 am tomorrow.`
@@ -28,13 +30,21 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
    npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
    ```
 4. Deploy: `npm run deploy`
-5. In the LINE console, set the webhook URL to `https://<your-worker>.workers.dev/webhook`, turn on **Use webhook**, and press **Verify**. In the LINE Official Account Manager, turn on **Allow bot to join group chats** and turn off auto-reply messages.
+5. In the LINE console, set the webhook URL to `https://foxitranslate.com/webhook`, turn on **Use webhook**, and press **Verify**. In the LINE Official Account Manager, turn on **Allow bot to join group chats** and turn off auto-reply messages.
 
 6. Upload the brand images:
    - Rich menu: nothing to do. After the first signed webhook from LINE (press **Verify** in the LINE console), the Worker uploads `assets/line/richmenu.png` with its own token and makes it everyone's menu. After changing the image or tiles, bump `RICH_MENU_VERSION` in `src/richmenu.ts` and redeploy.
    - Profile image (`assets/line/profile.png`, 640×640) and cover (`assets/line/cover.png`, 1080×878): LINE has no API for these, so upload them in the LINE Official Account Manager under Settings > Account settings.
 
    The images are drawn from `brand/*.html` (brand kit board 07). After editing those, run `npm run render:brand` (needs Google Chrome).
+
+## Website
+
+- Files live in `public/`. `index.html` is a template: the Worker fills in `%%LINE_ADD_URL%%`, `%%LINE_HOWTO%%` and `%%LINE_QR%%` from LINE's own record of the bot's ID (cached 6 hours), so the add-friend link and QR code are always right.
+- `www.foxitranslate.com` redirects to `foxitranslate.com`. The old `*.workers.dev` address keeps working.
+- Set `CONTACT_EMAIL` under `vars` in `wrangler.jsonc` to turn on the Business "Contact us" button.
+- Pro shows "Coming soon" until payments exist. Prices (฿249 a month, ฿2,490 a year) come from the brand kit and live in `public/index.html`.
+- The privacy policy and terms describe what the code actually does. Have them reviewed before you start charging.
 
 ## Development
 
@@ -69,4 +79,5 @@ npx wrangler kv key put --binding FOXI_KV "plan:<groupId>" pro --remote
 | `src/store.ts` | KV settings and daily usage |
 | `src/plans.ts` | Free and Pro limits |
 | `src/richmenu.ts` | Installs the rich menu on LINE, once per version |
+| `src/site.ts`, `public/` | The website at foxitranslate.com |
 | `brand/`, `assets/line/` | LINE image sources and rendered PNGs |
