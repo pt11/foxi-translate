@@ -120,6 +120,8 @@ describe("handleEvent", () => {
     await handleEvent({ type: "follow", replyToken: "rt", source: { type: "user", userId: "U1" } }, deps);
     await handleEvent({ type: "join", replyToken: "rt", source: { type: "group", groupId: "G1" } }, deps);
     expect(replies[0][0].text).toContain("Hi, I'm Foxi!");
+    expect(replies[0][0].text).toContain("1. Open your group and tap ≡ > Invite");
+    expect(replies[0][0].text).toContain("In the group, type /lang en zh");
     expect(replies[1][0].text).toContain("Foxi has landed in this group");
   });
 

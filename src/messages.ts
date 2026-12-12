@@ -1,9 +1,17 @@
 /** Everything Foxi says. Short, friendly, out of the way (see brand kit 03 "Type and voice"). */
 import { tag } from "./languages";
 
+/** Sent when someone adds Foxi as a friend. Its one job: get Foxi into a group. */
 export const GREETING =
-  "Hi, I'm Foxi! Add me to a group and everyone can chat in their own language. Type /lang to choose languages.\n\n" +
-  "สวัสดี ฉันคือ Foxi! เพิ่มฉันเข้ากลุ่ม แล้วทุกคนคุยกันได้ด้วยภาษาของตัวเอง";
+  "Hi, I'm Foxi! I translate LINE group chats, so everyone can write in their own language.\n\n" +
+  "To start:\n" +
+  "1. Open your group and tap ≡ > Invite\n" +
+  "2. Pick Foxi Translate\n" +
+  "3. Chat as usual\n\n" +
+  "In the group, type /lang en zh to choose languages. Free for 50 translations a day. Tap Menu below for help.\n\n" +
+  "สวัสดี ฉันคือ Foxi! ฉันช่วยแปลแชทกลุ่มใน LINE ให้ทุกคนพิมพ์ภาษาของตัวเองได้\n" +
+  "เริ่มใช้: เปิดกลุ่ม แตะ ≡ > เชิญ แล้วเลือก Foxi Translate\n" +
+  "ในกลุ่ม พิมพ์ /lang en zh เพื่อเลือกภาษา ฟรีวันละ 50 ข้อความ";
 
 export function joined(langs: string[]): string {
   return (
