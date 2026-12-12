@@ -90,8 +90,8 @@ for name, p in PAGES.items():
     src = open(os.path.join(ROOT, f"design/{name}.dc.html"), encoding="utf-8").read()
     helmet = src[src.index("<helmet>") + 8: src.index("</helmet>")].strip()
     body = src[src.index("</helmet>") + 9: src.index('<script type="text/x-dc"')].replace("</x-dc>", "").strip()
-    # Page width: 1440px containers (the design uses 1200px).
-    body = once(body, "max-width: 1200px", "max-width: 1440px", count=4)
+    # Page width: 1280px containers (the design uses 1200px).
+    body = once(body, "max-width: 1200px", "max-width: 1280px", count=4)
     body = p["fn"](common(body, name))
     for left in ("[", ".dc.html", "{{"):
         hits = [m.start() for m in re.finditer(re.escape(left), body)]

@@ -13,7 +13,7 @@ a { color: var(--yellow); }
 a:hover { opacity: .85; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .thai { font-family: "Noto Sans Thai", sans-serif; }
-.wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
 .band { background: var(--carbon); }
 .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--yellow); }
 h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; }
