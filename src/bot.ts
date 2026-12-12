@@ -31,7 +31,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   }
 
   if (event.type === "postback") {
-    await handlePostback(event.postback?.data ?? "", chatId, replyToken, deps);
+    await handlePostback(event.postback?.data ?? "", replyToken, deps);
     return;
   }
 
@@ -87,16 +87,17 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
 }
 
 /** Rich menu taps arrive as postbacks with data "menu=<tile>". */
-async function handlePostback(data: string, chatId: string, replyToken: string, deps: BotDeps): Promise<void> {
+async function handlePostback(data: string, replyToken: string, deps: BotDeps): Promise<void> {
   const tile = new URLSearchParams(data).get("menu");
-  const answers: Record<string, () => Promise<string> | string> = {
+  const answers: Record<string, () => string> = {
     add: () => say.MENU_ADD_TO_GROUP,
     how: () => say.MENU_HOW_IT_WORKS,
-    lang: async () => say.currentLanguages(await deps.store.getLanguages(chatId)),
+    // The rich menu only shows in the 1:1 chat, so explain how to set a group's languages.
+    lang: () => say.MENU_LANGUAGES,
     pricing: () => say.MENU_PRICING,
     upgrade: () => say.MENU_UPGRADE,
     help: () => say.HELP,
   };
   const answer = tile ? answers[tile] : undefined;
-  if (answer) await deps.reply(replyToken, [{ text: await answer() }]);
+  if (answer) await deps.reply(replyToken, [{ text: answer() }]);
 }

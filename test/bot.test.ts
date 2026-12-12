@@ -164,7 +164,7 @@ describe("handleEvent", () => {
     }
     expect(replies).toHaveLength(6);
     expect(replies[0][0].text).toContain("Invite");
-    expect(replies[2][0].text).toContain("TH · EN");
+    expect(replies[2][0].text).toContain("In your group, type:\n/lang en zh");
     expect(translator.calls).toEqual([]);
   });
 });

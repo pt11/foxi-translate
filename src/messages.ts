@@ -67,6 +67,14 @@ export const MENU_HOW_IT_WORKS =
   "3. Chat as usual. Foxi detects each language and posts the translation right under it.\n\n" +
   "Type /lang en zh in the group to choose its languages.";
 
+export const MENU_LANGUAGES =
+  "Each group picks its own languages. In your group, type:\n" +
+  "/lang en zh\n" +
+  "Foxi then translates every message into English and Chinese.\n\n" +
+  "Type /lang in the group to see its current languages.\n" +
+  "Codes: th en zh my lo km ja ko vi id ms tl hi …\n\n" +
+  "ในกลุ่ม พิมพ์ /lang ตามด้วยรหัสภาษา เช่น /lang en zh";
+
 export const MENU_PRICING =
   "Free: ฿0. 1 group, 50 translations a day, 2 languages per group.\n" +
   "Pro: unlimited translations, up to 5 languages per group.\n" +
