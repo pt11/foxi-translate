@@ -1,12 +1,14 @@
 import { Hono, type Context } from "hono";
 import { handleEvent } from "./bot";
 import type { Env } from "./env";
-import { kvAlertOwner, LineAlerts } from "./alerts";
+import { alertOwner, kvAlertOwner, LineAlerts } from "./alerts";
+import { groupCode } from "./admin";
+import { feedbackText, type FeedbackNote } from "./feedback";
 import { pushText, replyText, verifySignature, type LineWebhookBody } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { getLineAccount, renderHome } from "./site";
 import { admin } from "./adminRoutes";
-import { cleanUpStats, D1Stats } from "./stats";
+import { chatHash, cleanUpStats, D1Stats } from "./stats";
 import { bangkokDay, KvStore } from "./store";
 import { GROUP_TYPES, isGroupType } from "./groupType";
 import { isTone, type Tone } from "./tone";
@@ -79,6 +81,14 @@ app.post("/webhook", (c) => {
     stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
     alerts,
     alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
+    feedback: {
+      async send(note: FeedbackNote) {
+        const owner = await alertOwner(env.FOXI_KV);
+        if (!owner) return false;
+        const code = groupCode(await chatHash(note.chatId, env.LINE_CHANNEL_SECRET));
+        return pushText(env.LINE_CHANNEL_ACCESS_TOKEN, owner, feedbackText(note, code, new Date()));
+      },
+    },
   };
 
   // A signed request proves LINE is set up, so make sure the rich menu is installed

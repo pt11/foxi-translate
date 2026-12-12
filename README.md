@@ -116,3 +116,9 @@ Alerts carry error codes only, never message text. Each alert uses one LINE push
 To link: admin dashboard → **Settings / LINE alerts** → **Connect LINE alerts**, then send the
 `/alerts 123456` it shows to Foxi in a one-to-one chat. `/alerts test` sends a test, `/alerts off` stops.
 
+## Feedback (/feedback)
+
+Anyone in a chat can type `/feedback` and a note. Foxi forwards it to the owner's LINE (the account
+linked for alerts) with the chat's dashboard code, group type and languages, never names. The note
+isn't stored or translated. Up to 3 notes per chat per day.
+

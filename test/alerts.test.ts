@@ -127,3 +127,14 @@ describe("/alerts command", () => {
     expect(replies.at(-1)).toContain("one-to-one chat");
   });
 });
+
+describe("feedback message", () => {
+  it("shows the chat code, type and languages, and trims long notes", async () => {
+    const { feedbackText } = await import("../src/feedback");
+    const text = feedbackText({ text: "x".repeat(1500), chatId: "Cabc", kind: "group", type: "Hotel", languages: "Thai ↔ English" }, "G-7F3A", new Date("2026-12-13T07:05:00Z"));
+    expect(text).toContain("From a group G-7F3A · Hotel · Thai ↔ English");
+    expect(text).toContain("14:05 (Bangkok)");
+    expect(text).not.toContain("Cabc");
+    expect(text.length).toBeLessThan(1200);
+  });
+});

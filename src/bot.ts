@@ -4,6 +4,8 @@ import { chatIdOf, type LineEvent, type OutgoingText } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
 import { noAlerts, type AlertOwner, type AlertSender } from "./alerts";
+import { langsLabel, typeLabel } from "./admin";
+import { FEEDBACK_PER_DAY, type FeedbackSender } from "./feedback";
 import { noStats, type ChatKind, type Stats } from "./stats";
 import { bangkokDay, SETTINGS_GRACE_SECONDS, type Store } from "./store";
 import { DEFAULT_TONE, type Tone } from "./tone";
@@ -21,6 +23,8 @@ export interface BotDeps {
   alerts?: AlertSender;
   /** The /alerts command (linking the owner's LINE). */
   alertOwner?: AlertOwner;
+  /** Delivers /feedback notes to the owner. */
+  feedback?: FeedbackSender;
 }
 
 /** Counting must never break the bot: failures are logged, alerted and ignored. */
@@ -76,7 +80,9 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
 
   const command = parseCommand(text);
   if (command) {
-    if (command.kind === "alerts") {
+    if (command.kind === "feedback") {
+      await handleFeedback(command.text, chatId, kind, replyToken, deps);
+    } else if (command.kind === "alerts") {
       await handleAlertsCommand(command.arg, event.source?.userId, kind, replyToken, deps);
     } else if (command.kind === "help") {
       await reply(replyToken, [{ text: say.HELP }]);
@@ -201,4 +207,28 @@ async function handleAlertsCommand(arg: string, userId: string | undefined, kind
   } else {
     await deps.reply(replyToken, [{ text: say.ALERTS_HELP }]);
   }
+}
+
+/** "/feedback <note>": forward to the owner, at most FEEDBACK_PER_DAY per chat per day. Not stored. */
+async function handleFeedback(text: string, chatId: string, kind: ChatKind, replyToken: string, deps: BotDeps): Promise<void> {
+  const { store, reply } = deps;
+  if (!text) {
+    await reply(replyToken, [{ text: say.FEEDBACK_HOW }]);
+    return;
+  }
+  const day = bangkokDay(deps.now?.() ?? new Date());
+  if (!deps.feedback || !(await store.claimFeedback(chatId, day, FEEDBACK_PER_DAY))) {
+    await reply(replyToken, [{ text: deps.feedback ? say.FEEDBACK_LIMIT : say.FEEDBACK_FAILED }]);
+    return;
+  }
+  const sent = await deps.feedback
+    .send({
+      text,
+      chatId,
+      kind,
+      type: typeLabel(await store.getGroupType(chatId)),
+      languages: langsLabel((await store.getLanguages(chatId)).join(",")),
+    })
+    .catch(() => false);
+  await reply(replyToken, [{ text: sent ? say.FEEDBACK_THANKS : say.FEEDBACK_FAILED }]);
 }

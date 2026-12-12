@@ -13,6 +13,7 @@ import { isTone, type Tone } from "./tone";
  *   type:<chatId>              group type set with /type, e.g. "hotel"
  *   usage:<chatId>:<day>       translations used that day (expires after 2 days)
  *   notice:<chatId>:<day>      "1" once the daily-limit note was posted
+ *   feedback:<chatId>:<day>    /feedback notes sent that day (expires after 2 days; the notes aren't stored)
  */
 export interface Store {
   getLanguages(chatId: string): Promise<string[]>;
@@ -34,6 +35,8 @@ export interface Store {
    * Pass null when Foxi comes back, to keep them again.
    */
   expireSettings(chatId: string, seconds: number | null): Promise<void>;
+  /** Returns true and counts one /feedback if the chat is under `max` today. */
+  claimFeedback(chatId: string, day: string, max: number): Promise<boolean>;
 }
 
 /** Chat settings are deleted this long after Foxi is removed (see the privacy policy). */
@@ -44,6 +47,14 @@ const TWO_DAYS = 2 * 24 * 60 * 60;
 
 export class KvStore implements Store {
   constructor(private kv: KVNamespace) {}
+
+  async claimFeedback(chatId: string, day: string, max: number): Promise<boolean> {
+    const key = `feedback:${chatId}:${day}`;
+    const used = Number(await this.kv.get(key)) || 0;
+    if (used >= max) return false;
+    await this.kv.put(key, String(used + 1), { expirationTtl: TWO_DAYS });
+    return true;
+  }
 
   async expireSettings(chatId: string, seconds: number | null): Promise<void> {
     await Promise.all(

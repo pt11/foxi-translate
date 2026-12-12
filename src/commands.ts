@@ -15,7 +15,9 @@ export type Command =
   | { kind: "unknownType" }
   | { kind: "setLanguages"; langs: string[]; unknown: string[] }
   /** Owner only, not in /help: "/alerts 123456" links problem alerts, "/alerts off", "/alerts test". */
-  | { kind: "alerts"; arg: string };
+  | { kind: "alerts"; arg: string }
+  /** "/feedback <note>": forwarded to the Foxi team. */
+  | { kind: "feedback"; text: string };
 
 /** Parses "/help", "/on", "/off", "/lang", "/lang en zh", "/tone", "/tone formal". Anything else is not a command. */
 export function parseCommand(text: string): Command | null {
@@ -27,6 +29,7 @@ export function parseCommand(text: string): Command | null {
 
   if (name === "help" || name === "start") return { kind: "help" };
   if (name === "on") return { kind: "on" };
+  if (name === "feedback" || name === "fb") return { kind: "feedback", text: (match[2] ?? "").trim() };
   if (name === "alerts") return { kind: "alerts", arg: (args[0] ?? "").toLowerCase() };
   if (name === "off") return { kind: "off" };
   if (name === "type") {

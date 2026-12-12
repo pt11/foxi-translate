@@ -36,6 +36,7 @@ export const HELP =
   "/tone clear  short, plain instructions for workers\n" +
   "/tone casual  relaxed, friendly translations\n" +
   "/tone auto  match each person's tone (default)\n" +
+  "/feedback …  send a note to the Foxi team\n" +
   "/help  show this message\n\n" +
   "Codes: th en zh my lo km ja ko vi id ms tl hi …";
 
@@ -164,3 +165,14 @@ export const ALERTS_OFF = "Alerts are off. Link again any time from the admin da
 export const ALERTS_TEST = "Sending a test alert…";
 export const ALERTS_HELP = "Alerts are on. Send /alerts test to try them, or /alerts off to stop.";
 export const ALERTS_PRIVATE_ONLY = "Send this to Foxi in a one-to-one chat, not in a group.";
+
+// /feedback replies (English and Thai, like the other group notices).
+export const FEEDBACK_HOW =
+  "Type /feedback and your note, for example:\n/feedback The Myanmar translation was too formal\n\n" +
+  "พิมพ์ /feedback ตามด้วยข้อความ เช่น\n/feedback คำแปลภาษาพม่าทางการเกินไป";
+export const FEEDBACK_THANKS =
+  "Thanks! Your note was sent to the Foxi team.\n\nขอบคุณ! ส่งข้อความถึงทีม Foxi แล้ว";
+export const FEEDBACK_LIMIT =
+  "This chat has sent 3 notes today. Please try again tomorrow.\n\nวันนี้แชทนี้ส่งข้อความครบ 3 ครั้งแล้ว ลองใหม่พรุ่งนี้นะ";
+export const FEEDBACK_FAILED =
+  "Sorry, Foxi couldn't send your note right now. Please try again later.\n\nขออภัย ตอนนี้ส่งข้อความไม่ได้ ลองใหม่ภายหลังนะ";

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { handleEvent, type BotDeps } from "../src/bot";
 import type { LineEvent, OutgoingText } from "../src/line";
 import type { Plan } from "../src/plans";
+import type { FeedbackNote } from "../src/feedback";
 import type { ChatKind, Stats } from "../src/stats";
 import type { Store } from "../src/store";
 import type { TranslationResult, Translator } from "../src/translate";
@@ -28,6 +29,14 @@ class MemoryStore implements Store {
   async getPlan(id: string) { return this.plans.get(id) ?? "free"; }
   async getUsage(id: string, day: string) { return this.usage.get(`${id}:${day}`) ?? 0; }
   async incrementUsage(id: string, day: string) { this.usage.set(`${id}:${day}`, (await this.getUsage(id, day)) + 1); }
+  feedbackUsed = new Map<string, number>();
+  async claimFeedback(id: string, day: string, max: number) {
+    const k = `${id}:${day}`;
+    const n = this.feedbackUsed.get(k) ?? 0;
+    if (n >= max) return false;
+    this.feedbackUsed.set(k, n + 1);
+    return true;
+  }
   expiring = new Map<string, number | null>();
   async expireSettings(id: string, s: number | null) { this.expiring.set(id, s); }
   async claimLimitNotice(id: string, day: string) {
@@ -301,4 +310,41 @@ describe("handleEvent", () => {
       expect(replies).toHaveLength(1);
     });
   });
+
+  describe("/feedback", () => {
+    let sent: FeedbackNote[];
+    beforeEach(() => {
+      sent = [];
+      deps.feedback = { send: async (n) => (sent.push(n), true) };
+    });
+
+    it("forwards the note with the chat's type and languages, without translating it", async () => {
+      store.types.set("G1", "factory");
+      store.langs.set("G1", ["th", "my"]);
+      await handleEvent(groupMessage("/feedback the Myanmar is too formal"), deps);
+      expect(sent).toEqual([{ text: "the Myanmar is too formal", chatId: "G1", kind: "group", type: "Factory", languages: "Thai ↔ Myanmar" }]);
+      expect(translator.calls).toEqual([]);
+      expect(store.usage.size).toBe(0);
+      expect(replies[0][0].text).toContain("Thanks!");
+    });
+
+    it("explains how to use it when the note is empty", async () => {
+      await handleEvent(groupMessage("/feedback"), deps);
+      expect(sent).toEqual([]);
+      expect(replies[0][0].text).toContain("/feedback The Myanmar translation");
+    });
+
+    it("allows 3 notes per chat per day", async () => {
+      for (let i = 0; i < 4; i++) await handleEvent(groupMessage(`/feedback note ${i}`), deps);
+      expect(sent).toHaveLength(3);
+      expect(replies[3][0].text).toContain("3 notes today");
+    });
+
+    it("says so when the note can't be delivered", async () => {
+      deps.feedback = { send: async () => false };
+      await handleEvent(groupMessage("/feedback hello"), deps);
+      expect(replies[0][0].text).toContain("couldn't send");
+    });
+  });
 });
+

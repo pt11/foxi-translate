@@ -63,6 +63,10 @@ def privacy(body):
                 f'{LI}how long translations took.</li>')
     body = once(body, "Chats are shown there by a shortened, scrambled ID, not by their name.",
                 "Chats are stored and shown there by a scrambled code made from their LINE ID, never by the ID itself or their name.")
+    # /feedback: the one case where message text leaves the chat, sent on to the owner.
+    body = once(body, f'{LI}Stickers, images and emoji-only messages are not translated.</li>',
+                f'{LI}Stickers, images and emoji-only messages are not translated.</li>'
+                f'{LI}If someone types <strong style="color: #FFFFFF">/feedback</strong> and a note, that note is sent to the Foxi team on LINE with the chat\'s scrambled code, group type and languages. It is not stored by Foxi and is never sent with anyone\'s name. Up to 3 notes a day per chat.</li>')
     # Pro isn't on sale yet: no payments, no payment provider.
     body = once(body, "If a chat upgrades to Pro, payment is handled by [PAYMENT PROVIDER] (PromptPay or card). We receive the payment's amount, date, status and the chat it is for. We never see or store card numbers.",
                 "Pro isn't on sale yet, so Foxi takes no payments and keeps no payment data. Before Pro opens, this section will name the payment provider and what it shares with us, and the date at the top will change.")
