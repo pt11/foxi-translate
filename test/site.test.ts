@@ -7,7 +7,9 @@ class FakeKv {
   async put(k: string, v: string) { this.data.set(k, v); }
 }
 
-const template = `<a href="%%LINE_ADD_URL%%">Add</a><p>%%LINE_HOWTO%%</p>%%LINE_QR%%|%%BUSINESS_BUTTON%%`;
+const template =
+  `<a href="%%LINE_ADD_URL%%">Add</a><p>Search %%LINE_ID%%</p>%%LINE_QR:QR โค้ดเพิ่มเพื่อน%%|` +
+  `%%IF_CONTACT%%<a href="%%CONTACT_HREF%%">Contact us</a>%%ELSE%%<span>Contact us soon</span>%%END_CONTACT%%`;
 
 describe("getLineAccount", () => {
   it("asks LINE once, prefers a premium ID, then serves from cache", async () => {
@@ -30,23 +32,25 @@ describe("getLineAccount", () => {
 });
 
 describe("renderHome", () => {
-  it("fills in the add-friend link, LINE ID and a QR code", () => {
+  it("fills in the add-friend link, LINE ID, QR code with its alt text, and the contact link", () => {
     const html = renderHome(template, { id: "@123abcde" }, "hi@example.com");
     expect(addFriendUrl({ id: "@123abcde" })).toBe("https://line.me/R/ti/p/%40123abcde");
     expect(html).toContain('href="https://line.me/R/ti/p/%40123abcde"');
-    expect(html).toContain("<strong>@123abcde</strong>");
-    expect(html).toContain('<div class="qr"');
+    expect(html).toContain("Search @123abcde");
+    expect(html).toContain('aria-label="QR โค้ดเพิ่มเพื่อน"');
     expect(html).toContain("<svg");
     expect(html).toContain('href="mailto:hi@example.com?subject=Foxi%20Business"');
+    expect(html).not.toContain("Contact us soon");
     expect(html).not.toContain("%%");
   });
 
   it("still makes a working page without LINE info or a contact email", () => {
     const html = renderHome(template, null);
     expect(html).toContain('href="#start"');
-    expect(html).toContain("Search for Foxi Translate in LINE.");
-    expect(html).not.toContain('class="qr"');
-    expect(html).toContain("Contact us soon");
+    expect(html).toContain("Search Foxi Translate");
+    expect(html).not.toContain("<svg");
+    expect(html).toContain("<span>Contact us soon</span>");
+    expect(html).not.toContain("mailto");
     expect(html).not.toContain("%%");
   });
 });

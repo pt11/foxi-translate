@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { handleEvent } from "./bot";
 import type { Env } from "./env";
 import { replyText, verifySignature, type LineWebhookBody } from "./line";
@@ -24,13 +24,16 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-/** Home page: the static template with the live LINE add-friend link and QR code filled in. */
-app.get("/", async (c) => {
-  const template = await (await c.env.ASSETS.fetch(new URL("/", c.req.url))).text();
+/** Landing pages (English, Thai, Myanmar), with the live LINE add-friend link and QR code filled in. */
+const landing = async (c: Context<AppEnv>) => {
+  const template = await (await c.env.ASSETS.fetch(new URL(c.req.path, c.req.url))).text();
   const account = await getLineAccount(c.env.FOXI_KV, c.env.LINE_CHANNEL_ACCESS_TOKEN).catch(() => null);
   c.header("Cache-Control", "public, max-age=300");
   return c.html(renderHome(template, account, c.env.CONTACT_EMAIL));
-});
+};
+app.get("/", landing);
+app.get("/th/", landing);
+app.get("/my/", landing);
 
 app.get("/health", (c) => c.text("Foxi Translate is running."));
 

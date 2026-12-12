@@ -38,20 +38,36 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-/** Fills the home page's %%PLACEHOLDERS%% with the live LINE link and QR code. */
+/**
+ * Fills a landing page's placeholders (see scripts/build-site.py):
+ *   %%LINE_ADD_URL%%   LINE add-friend link
+ *   %%LINE_ID%%        the bot's LINE ID, e.g. @786mqooe
+ *   %%LINE_QR:alt%%    QR code for the add-friend link, with its alt text
+ *   %%IF_CONTACT%%a%%ELSE%%b%%END_CONTACT%%  a when CONTACT_EMAIL is set, else b
+ *   %%CONTACT_HREF%%   mailto link for Business enquiries
+ */
 export function renderHome(template: string, account: LineAccount | null, contactEmail?: string): string {
   const url = account ? addFriendUrl(account) : "#start";
-  const values: Record<string, string> = {
-    LINE_ADD_URL: escapeHtml(url),
-    LINE_HOWTO: account
-      ? `Scan the code with LINE, or search <strong>${escapeHtml(account.id)}</strong>.`
-      : "Search for Foxi Translate in LINE.",
-    LINE_QR: account
-      ? `<div class="qr" role="img" aria-label="QR code to add Foxi Translate on LINE">${renderSVG(url, { border: 0 })}</div>`
-      : "",
-    BUSINESS_BUTTON: contactEmail
-      ? `<a href="mailto:${escapeHtml(contactEmail)}?subject=Foxi%20Business" class="btn btn-ghost">Contact us</a>`
-      : `<span class="btn btn-ghost" aria-disabled="true">Contact us soon</span>`,
-  };
-  return template.replace(/%%([A-Z_]+)%%/g, (m, key: string) => values[key] ?? m);
+  const withContact = template.replace(
+    /%%IF_CONTACT%%([\s\S]*?)%%ELSE%%([\s\S]*?)%%END_CONTACT%%/g,
+    (_m, yes: string, no: string) => (contactEmail ? yes : no),
+  );
+  return withContact.replace(/%%([A-Z_]+)(?::([^%]*))?%%/g, (m, key: string, arg?: string) => {
+    switch (key) {
+      case "LINE_ADD_URL":
+        return escapeHtml(url);
+      case "LINE_ID":
+        return escapeHtml(account?.id ?? "Foxi Translate");
+      case "LINE_QR":
+        return account
+          ? `<div role="img" aria-label="${escapeHtml(arg ?? "QR code")}" style="width: 170px; height: 170px; background: #FFFFFF; border-radius: 20px; padding: 14px; box-sizing: border-box; display: flex">` +
+              renderSVG(url, { border: 0 }).replace("<svg ", '<svg style="width: 100%; height: 100%" ') +
+              "</div>"
+          : "";
+      case "CONTACT_HREF":
+        return contactEmail ? `mailto:${escapeHtml(contactEmail)}?subject=Foxi%20Business` : "#";
+      default:
+        return m;
+    }
+  });
 }

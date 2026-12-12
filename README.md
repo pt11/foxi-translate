@@ -42,7 +42,10 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
 
 ## Website
 
-- Files live in `public/`. `index.html` is a template: the Worker fills in `%%LINE_ADD_URL%%`, `%%LINE_HOWTO%%` and `%%LINE_QR%%` from LINE's own record of the bot's ID (cached 6 hours), so the add-friend link and QR code are always right.
+- Three landing pages: English `/`, Thai `/th/`, Myanmar `/my/`. They are built from the brand kit designs in `design/` by `python3 -I scripts/build-site.py`, which adds SEO tags, hreflang and structured data, and corrects claims that aren't true yet (language count, Pro on sale). Re-export the designs from the canvas into `design/` and re-run it after design changes.
+- Share images `og-image{,-th,-my}.png` come from `brand/og*.html` via `scripts/render-brand.sh`.
+
+- Files live in `public/`. The landing pages are templates: the Worker fills in `%%LINE_ADD_URL%%`, `%%LINE_ID%%` and `%%LINE_QR%%` from LINE's own record of the bot's ID (cached 6 hours), so the add-friend link and QR code are always right.
 - `www.foxitranslate.com` redirects to `foxitranslate.com`. The old `*.workers.dev` address keeps working.
 - Set `CONTACT_EMAIL` under `vars` in `wrangler.jsonc` to turn on the Business "Contact us" button.
 - Pro shows "Coming soon" until payments exist. Prices (฿249 a month, ฿2,490 a year) come from the brand kit and live in `public/index.html`.
