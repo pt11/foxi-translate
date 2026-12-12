@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { alertOwner, createLinkCode } from "./alerts";
 import { verifyAccess } from "./access";
 import { groupList, overview, toCsv } from "./admin";
 import type { Env } from "./env";
@@ -66,6 +67,15 @@ admin.get("/api/groups.csv", async (c) => {
   const { rows } = await groupList(db, bangkokDay(), 5000);
   c.header("Content-Disposition", `attachment; filename="foxi-groups-${bangkokDay()}.csv"`);
   return c.body(toCsv(rows), 200, { "Content-Type": "text/csv; charset=utf-8" });
+});
+
+/** Whether problem alerts are linked to a LINE account. */
+admin.get("/api/alerts", async (c) => c.json({ linked: !!(await alertOwner(c.env.FOXI_KV)) }));
+
+/** A one-time code to link the owner's LINE. The custom header blocks cross-site form posts. */
+admin.post("/api/alerts/code", async (c) => {
+  if (c.req.header("X-Foxi-Admin") !== "1") return c.text("Forbidden", 403);
+  return c.json({ code: await createLinkCode(c.env.FOXI_KV) });
 });
 
 admin.notFound((c) => c.text("Not found", 404));

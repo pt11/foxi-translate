@@ -30,7 +30,9 @@ once('<main style="', '<main id="overview" style="')
 for name, anchor in [("Overview", "#overview"), ("Groups", "#groups"), ("Languages", "#languages"), ("Retention", "#retention")]:
     once(r'<a href="#"((?: aria-current="page")? style="[^"]*")>(<svg[\s\S]*?</svg>)' + name + "</a>",
          lambda m, a=anchor, n=name: f'<a href="{a}"{m.group(1)}>{m.group(2)}{n}</a>', regex=True)
-for name in ["Plans and payments", "Settings"]:
+once(r'<a href="#" style="([^"]*)">(<svg(?:(?!</svg>)[\s\S])*</svg>)Settings</a>',
+     lambda m: f'<a href="#alerts" style="{m.group(1)}">{m.group(2)}Settings</a>', regex=True)
+for name in ["Plans and payments"]:
     once(r'<a href="#" style="([^"]*)">(<svg[\s\S]*?</svg>)' + name + "</a>",
          lambda m, n=name: f'<span aria-disabled="true" title="Not built yet" style="{m.group(1)}; opacity: 0.5; cursor: default">{m.group(2)}{n}<span style="margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">SOON</span></span>', regex=True)
 once('font-size: 14px; flex-shrink: 0">A</div>', 'font-size: 14px; flex-shrink: 0">%%INITIAL%%</div>')
@@ -95,6 +97,19 @@ once('<div style="font-size: 13px; color: #9A9A9A">Showing 8 of 128 · most rece
 once('<a href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 600">View all</a>',
      '<button type="button" id="viewall" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: #FFEA00; font: 600 14px Inter, sans-serif; cursor: pointer">View all</button>')
 once(r'<tbody>\s*<tr><th scope="row" style="text-align: left; padding: 14px[\s\S]*?</tbody>', '<tbody id="group-rows"></tbody>', regex=True)
+
+# LINE alerts card (not in the design yet), before the privacy notes.
+CARD = 'background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px'
+once('<section class="r21" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px">',
+     f'''<section id="alerts" aria-labelledby="alerts-title" style="{CARD}">
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 640px">
+<h2 id="alerts-title" style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">LINE alerts <span id="alerts-state" style="margin-left: 8px; vertical-align: middle; padding: 3px 10px; border-radius: 999px; background: #2E2E2E; color: #D6D6D6; font: 600 12px Inter, sans-serif">Checking…</span></h2>
+<div style="font-size: 14px; line-height: 1.55; color: #D6D6D6">Foxi messages you on LINE when translations fail, LINE refuses replies, or something crashes. At most one alert per problem every 6 hours. Error codes only, never message text.</div>
+<div id="alerts-code" hidden style="font-size: 14px; line-height: 1.55; color: #FFFFFF">Send <strong style="font-family: ui-monospace, Menlo, monospace; font-size: 16px; color: #FFEA00" id="alerts-cmd"></strong> to Foxi in your one-to-one chat with it. The code works once, for 10 minutes.</div>
+</div>
+<button type="button" id="alerts-connect" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: #FFEA00; color: #0A0A0A; font: 600 14px Inter, sans-serif; cursor: pointer">Connect LINE alerts</button>
+</section>
+<section class="r21" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px">''')
 
 # Privacy notes: honest about what Foxi keeps.
 once("Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time",

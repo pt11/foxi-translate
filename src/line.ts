@@ -76,7 +76,7 @@ export async function replyText(
   accessToken: string,
   replyToken: string,
   messages: OutgoingText[],
-): Promise<void> {
+): Promise<number> {
   const body = {
     replyToken,
     messages: messages.slice(0, 5).map((m) => ({
@@ -94,4 +94,16 @@ export async function replyText(
     // Log status only: the response can echo message content.
     console.error(`LINE reply failed: ${res.status}`);
   }
+  return res.status;
+}
+
+/** Sends one text message to a user (used only for the owner's problem alerts). */
+export async function pushText(accessToken: string, to: string, text: string): Promise<boolean> {
+  const res = await fetch("https://api.line.me/v2/bot/message/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ to, messages: [{ type: "text", text: text.slice(0, MAX_TEXT) }] }),
+  });
+  if (!res.ok) console.error(`LINE push failed: ${res.status}`);
+  return res.ok;
 }

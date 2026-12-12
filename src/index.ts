@@ -1,7 +1,8 @@
 import { Hono, type Context } from "hono";
 import { handleEvent } from "./bot";
 import type { Env } from "./env";
-import { replyText, verifySignature, type LineWebhookBody } from "./line";
+import { kvAlertOwner, LineAlerts } from "./alerts";
+import { pushText, replyText, verifySignature, type LineWebhookBody } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { getLineAccount, renderHome } from "./site";
 import { admin } from "./adminRoutes";
@@ -67,19 +68,26 @@ app.post("/webhook", (c) => {
   }
 
   const env = c.env;
+  const alerts = lineAlerts(env);
   const deps = {
     store: new KvStore(env.FOXI_KV),
-    translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL),
-    reply: (token: string, messages: { text: string; quoteToken?: string }[]) =>
-      replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages),
+    translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
+    reply: async (token: string, messages: { text: string; quoteToken?: string }[]) => {
+      const status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages);
+      if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
+    },
     stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
+    alerts,
+    alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
   };
 
   // A signed request proves LINE is set up, so make sure the rich menu is installed
   // (a no-op once the current version is in place).
   c.executionCtx.waitUntil(
-    ensureRichMenu({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, image: richMenuImage }).catch((err: unknown) => {
-      console.error(`Rich menu setup failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    ensureRichMenu({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, image: richMenuImage }).catch(async (err: unknown) => {
+      const message = err instanceof Error ? err.message : "unknown error";
+      console.error(`Rich menu setup failed: ${message}`);
+      await alerts.notify("rich_menu", message);
     }),
   );
 
@@ -88,8 +96,10 @@ app.post("/webhook", (c) => {
   for (const event of body.events ?? []) {
     if (event.deliveryContext?.isRedelivery) continue; // the first delivery already handled it
     c.executionCtx.waitUntil(
-      handleEvent(event, deps).catch((err: unknown) => {
-        console.error(`Event ${event.type} failed: ${err instanceof Error ? `${err.name}: ${err.message}` : "unknown error"}`);
+      handleEvent(event, deps).catch(async (err: unknown) => {
+        const message = err instanceof Error ? `${err.name}: ${err.message}` : "unknown error";
+        console.error(`Event ${event.type} failed: ${message}`);
+        await alerts.notify("crash", `${event.type} event · ${message}`);
       }),
     );
   }
@@ -108,10 +118,21 @@ app.post("/dev/translate", async (c) => {
 // Everything else is a website file (site.css, /privacy, /terms, images) or a 404.
 app.notFound((c) => c.env.ASSETS.fetch(c.req.raw));
 
+function lineAlerts(env: Env): LineAlerts {
+  return new LineAlerts(env.FOXI_KV, (to, text) => pushText(env.LINE_CHANNEL_ACCESS_TOKEN, to, text));
+}
+
 export default {
   fetch: app.fetch,
   /** Daily clean-up (cron in wrangler.jsonc): deletes old usage counts, as the privacy policy says. */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    if (env.STATS) ctx.waitUntil(cleanUpStats(env.STATS, bangkokDay()));
+    if (!env.STATS) return;
+    ctx.waitUntil(
+      cleanUpStats(env.STATS, bangkokDay()).catch(async (err: unknown) => {
+        const message = err instanceof Error ? err.message : "unknown error";
+        console.error(`Clean-up failed: ${message}`);
+        await lineAlerts(env).notify("cleanup", message);
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;

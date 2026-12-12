@@ -106,3 +106,13 @@ business types, free-limit hits, week-one retention, and a groups table with CSV
 - **Local preview:** put `DEV_ROUTES=1` in `.dev.vars`, run
   `npx wrangler dev --local-upstream admin.localhost`, open http://admin.localhost:8787/.
 
+## Problem alerts (LINE)
+
+Foxi messages the owner on LINE when the main AI model fails (backup used), both models fail,
+LINE refuses a reply, an event crashes, or the rich menu, counting or nightly clean-up fails.
+At most one alert per kind every 6 hours (`src/alerts.ts`); the next one says how many were skipped.
+Alerts carry error codes only, never message text. Each alert uses one LINE push message.
+
+To link: admin dashboard → **Settings / LINE alerts** → **Connect LINE alerts**, then send the
+`/alerts 123456` it shows to Foxi in a one-to-one chat. `/alerts test` sends a test, `/alerts off` stops.
+

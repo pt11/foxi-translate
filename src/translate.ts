@@ -130,6 +130,8 @@ export class WorkersAiTranslator implements Translator {
   constructor(
     private ai: AiRunner,
     private model: string = DEFAULT_MODEL,
+    /** Told when a model fails (for the owner's alerts). Never given message text. */
+    private onProblem: (kind: "backup_model" | "translation_failed", detail: string) => Promise<void> = async () => {},
   ) {
     if (!this.model) this.model = DEFAULT_MODEL;
   }
@@ -145,9 +147,13 @@ export class WorkersAiTranslator implements Translator {
       const llmError = err instanceof Error ? err.message : "unknown error";
       console.error(`Main model failed, using backup: ${llmError}`);
       try {
-        return { result: await this.translateWithBackup(text, targets), engine: "backup", llmError };
+        const result = await this.translateWithBackup(text, targets);
+        await this.onProblem("backup_model", llmError).catch(() => {});
+        return { result, engine: "backup", llmError };
       } catch (err2) {
-        console.error(`Backup model failed: ${err2 instanceof Error ? err2.message : "unknown error"}`);
+        const backupError = err2 instanceof Error ? err2.message : "unknown error";
+        console.error(`Backup model failed: ${backupError}`);
+        await this.onProblem("translation_failed", `main: ${llmError} · backup: ${backupError}`).catch(() => {});
         return { result: null, engine: null, llmError };
       }
     }

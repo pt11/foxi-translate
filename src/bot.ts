@@ -3,6 +3,7 @@ import { GROUP_TYPES } from "./groupType";
 import { chatIdOf, type LineEvent, type OutgoingText } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
+import { noAlerts, type AlertOwner, type AlertSender } from "./alerts";
 import { noStats, type ChatKind, type Stats } from "./stats";
 import { bangkokDay, SETTINGS_GRACE_SECONDS, type Store } from "./store";
 import { DEFAULT_TONE, type Tone } from "./tone";
@@ -16,14 +17,20 @@ export interface BotDeps {
   now?: () => Date;
   /** Usage counts for the admin dashboard. */
   stats?: Stats;
+  /** Problem alerts to the owner on LINE. */
+  alerts?: AlertSender;
+  /** The /alerts command (linking the owner's LINE). */
+  alertOwner?: AlertOwner;
 }
 
-/** Counting must never break the bot: failures are logged and ignored. */
-async function track(p: Promise<void>): Promise<void> {
+/** Counting must never break the bot: failures are logged, alerted and ignored. */
+async function track(p: Promise<void>, alerts: AlertSender = noAlerts): Promise<void> {
   try {
     await p;
   } catch (err) {
-    console.error(`Stats failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    const message = err instanceof Error ? err.message : "unknown error";
+    console.error(`Stats failed: ${message}`);
+    await alerts.notify("stats", message);
   }
 }
 
@@ -39,7 +46,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   // Removed from a group, or blocked: LINE sends no reply token for these.
   if (event.type === "leave" || event.type === "unfollow") {
     await store.expireSettings(chatId, SETTINGS_GRACE_SECONDS);
-    await track(stats.left(chatId, kind));
+    await track(stats.left(chatId, kind), deps.alerts);
     return;
   }
   if (!replyToken) return;
@@ -47,14 +54,14 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   if (event.type === "follow") {
     await reply(replyToken, [{ text: say.GREETING }]);
     await store.expireSettings(chatId, null);
-    await track(stats.joined(chatId, kind));
+    await track(stats.joined(chatId, kind), deps.alerts);
     return;
   }
 
   if (event.type === "join") {
     await reply(replyToken, [{ text: say.joined(await store.getLanguages(chatId)) }]);
     await store.expireSettings(chatId, null);
-    await track(stats.joined(chatId, kind));
+    await track(stats.joined(chatId, kind), deps.alerts);
     return;
   }
 
@@ -69,7 +76,9 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
 
   const command = parseCommand(text);
   if (command) {
-    if (command.kind === "help") {
+    if (command.kind === "alerts") {
+      await handleAlertsCommand(command.arg, event.source?.userId, kind, replyToken, deps);
+    } else if (command.kind === "help") {
       await reply(replyToken, [{ text: say.HELP }]);
     } else if (command.kind === "off") {
       await store.setPaused(chatId, true);
@@ -86,7 +95,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
       await store.setGroupType(chatId, command.type);
       await store.setTone(chatId, null);
       await reply(replyToken, [{ text: say.typeSet(command.type) }]);
-      await track(stats.settings(chatId, kind, { type: command.type }));
+      await track(stats.settings(chatId, kind, { type: command.type }), deps.alerts);
     } else if (command.kind === "unknownType") {
       await reply(replyToken, [{ text: say.UNKNOWN_TYPE }]);
     } else if (command.kind === "setTone") {
@@ -105,7 +114,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
       } else {
         await store.setLanguages(chatId, command.langs);
         await reply(replyToken, [{ text: say.languagesSet(command.langs) }]);
-        await track(stats.settings(chatId, kind, { langs: command.langs }));
+        await track(stats.settings(chatId, kind, { langs: command.langs }), deps.alerts);
       }
     }
     return;
@@ -121,7 +130,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   if (dailyTranslations !== null && (await store.getUsage(chatId, day)) >= dailyTranslations) {
     if (await store.claimLimitNotice(chatId, day)) {
       await reply(replyToken, [{ text: say.DAILY_LIMIT }]);
-      await track(stats.limitHit(chatId, kind));
+      await track(stats.limitHit(chatId, kind), deps.alerts);
     }
     return;
   }
@@ -141,6 +150,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
       plan,
       ms: Date.now() - started,
     }),
+    deps.alerts,
   );
 }
 
@@ -165,4 +175,30 @@ async function handlePostback(data: string, replyToken: string, deps: BotDeps): 
   };
   const answer = tile ? answers[tile] : undefined;
   if (answer) await deps.reply(replyToken, [{ text: answer() }]);
+}
+
+/** "/alerts <code>" links the owner's LINE for problem alerts; "/alerts off" and "/alerts test" are owner only. */
+async function handleAlertsCommand(arg: string, userId: string | undefined, kind: ChatKind, replyToken: string, deps: BotDeps): Promise<void> {
+  const owner = deps.alertOwner;
+  if (!owner || kind !== "user" || !userId) {
+    await deps.reply(replyToken, [{ text: say.ALERTS_PRIVATE_ONLY }]);
+    return;
+  }
+  if (/^\d{6}$/.test(arg)) {
+    await deps.reply(replyToken, [{ text: (await owner.claim(arg, userId)) ? say.ALERTS_LINKED : say.ALERTS_BAD_CODE }]);
+    return;
+  }
+  if (!(await owner.isOwner(userId))) {
+    await deps.reply(replyToken, [{ text: say.ALERTS_BAD_CODE }]);
+    return;
+  }
+  if (arg === "off") {
+    await owner.unlink();
+    await deps.reply(replyToken, [{ text: say.ALERTS_OFF }]);
+  } else if (arg === "test") {
+    await deps.reply(replyToken, [{ text: say.ALERTS_TEST }]);
+    await owner.test();
+  } else {
+    await deps.reply(replyToken, [{ text: say.ALERTS_HELP }]);
+  }
 }

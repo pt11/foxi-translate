@@ -156,3 +156,11 @@ export const MENU_PRICING =
 export const MENU_UPGRADE =
   "Pro upgrades open soon. Until then, every group can use Foxi free: 50 translations a day.\n\n" +
   "อัปเกรดเป็น Pro ได้เร็วๆ นี้";
+
+// Owner-only problem alerts (/alerts). English only: this is for Foxi's owner, not groups.
+export const ALERTS_LINKED = "Alerts are on. Foxi will message you here when something breaks, at most once every 6 hours for each kind of problem.\n\nSend /alerts test to try it, or /alerts off to stop.";
+export const ALERTS_BAD_CODE = "That code is wrong or has expired. Get a new one from the Foxi admin dashboard.";
+export const ALERTS_OFF = "Alerts are off. Link again any time from the admin dashboard.";
+export const ALERTS_TEST = "Sending a test alert…";
+export const ALERTS_HELP = "Alerts are on. Send /alerts test to try them, or /alerts off to stop.";
+export const ALERTS_PRIVATE_ONLY = "Send this to Foxi in a one-to-one chat, not in a group.";

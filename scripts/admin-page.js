@@ -179,6 +179,27 @@
     searchTimer = setTimeout(async () => { if ($("gsearch").value.trim()) await loadAll().catch(() => {}); renderGroups(); }, 200);
   });
 
+  async function loadAlerts() {
+    try {
+      const { linked } = await api("/api/alerts");
+      const state = $("alerts-state");
+      state.textContent = linked ? "On" : "Off";
+      state.style.background = linked ? "#FFEA00" : "#2E2E2E";
+      state.style.color = linked ? "#0A0A0A" : "#D6D6D6";
+      $("alerts-connect").textContent = linked ? "Link a different LINE" : "Connect LINE alerts";
+    } catch {
+      setText("alerts-state", "Unknown");
+    }
+  }
+  $("alerts-connect").addEventListener("click", async () => {
+    const res = await fetch("/api/alerts/code", { method: "POST", credentials: "same-origin", headers: { "X-Foxi-Admin": "1" } });
+    if (!res.ok) return setText("alerts-state", "Couldn't get a code");
+    const { code } = await res.json();
+    setText("alerts-cmd", `/alerts ${code}`);
+    $("alerts-code").hidden = false;
+  });
+
   load();
+  loadAlerts();
   setInterval(load, 5 * 60 * 1000);
 })();

@@ -212,6 +212,8 @@ def build(lang, p):
     body = once(body, f'href="#top" style="color: #BDBDBD; text-decoration: none">{p["terms"]}<',
                 f'href="/terms" style="color: #BDBDBD; text-decoration: none">{p["terms"]}<')
 
+    # Page width: 1440px containers (the design uses 1200px).
+    body = once(body, "max-width: 1200px", "max-width: 1440px", count=10)
     # Free has no group limit: 50 translations a day in each group (src/plans.ts).
     for old, new in FREE_WORDING[lang]:
         body = once(body, old, new)
