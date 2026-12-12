@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Foxi Translate: translator bot for LINE groups</title>
-<meta name="description" content="Add Foxi to your LINE group. Everyone types in their own language, and Foxi replies with the translation for the rest of the group. Free to start.">
+<title>Foxi Translate – Translator Bot for LINE Groups</title>
+<meta name="description" content="Add Foxi to your LINE group and everyone chats in their own language. Auto-translates Thai, English, Chinese, Myanmar and 18 more. Free to start.">
 <link rel="canonical" href="https://foxitranslate.com/">
-<meta property="og:title" content="Foxi Translate: translator bot for LINE groups">
-<meta property="og:description" content="Add Foxi to your LINE group. Everyone types in their own language, and Foxi replies with the translation for the rest of the group. Free to start.">
+<meta property="og:title" content="Foxi Translate: Every language, one chat.">
+<meta property="og:description" content="A translator bot for LINE groups. Everyone types in their own language. Free to start.">
 <meta property="og:url" content="https://foxitranslate.com/">
 <meta property="og:image" content="https://foxitranslate.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foxi Translate: Every language, one chat.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Foxi Translate">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="/favicon-48.webp" type="image/webp" sizes="48x48">
@@ -20,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://foxitranslate.com/#org", "name": "Foxi Translate", "url": "https://foxitranslate.com/", "logo": "https://foxitranslate.com/icon-512.webp"}, {"@type": "WebSite", "name": "Foxi Translate", "url": "https://foxitranslate.com/", "inLanguage": "en", "publisher": {"@id": "https://foxitranslate.com/#org"}}, {"@type": "SoftwareApplication", "name": "Foxi Translate", "description": "A translator bot for LINE groups. Everyone types in their own language and Foxi posts the translation for the rest of the group.", "applicationCategory": "CommunicationApplication", "operatingSystem": "LINE", "url": "https://foxitranslate.com/", "publisher": {"@id": "https://foxitranslate.com/#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "THB", "description": "Free plan: 50 translations a day"}}]}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -118,7 +124,7 @@
 <g id="hdo"><path d="M-50 -20 L-46 -90 L-8 -44 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"></path><path d="M50 -20 L46 -90 L8 -44 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"></path><path d="M0 -50 C30 -50 52 -36 56 -12 L70 2 L52 8 C42 32 20 50 0 58 C-20 50 -42 32 -52 8 L-70 2 L-56 -12 C-52 -36 -30 -50 0 -50 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round"></path></g>
 </defs>
 </svg>
-<header class="wrap site-header"><a href="#top" class="logo " aria-label="Foxi Translate home"><svg width="36" height="36" aria-hidden="true"><use href="#sharp"></use></svg><span class="logo-text"><span class="wordmark">fox<span class="dotless">ı<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="0" y="0" width="28" height="19" rx="7" fill="#FFEA00"></rect><path d="M17 17 L24 24 L22 16 Z" fill="#FFEA00"></path></svg></span></span><span class="tagline">TRANSLATE</span></span></a><nav aria-label="Main"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="%%LINE_ADD_URL%%" class="btn btn-main btn-small">Add to LINE</a></nav></header>
+<header class="wrap site-header"><a href="#top" class="logo " aria-label="Foxi Translate logo"><svg width="36" height="36" aria-hidden="true"><use href="#sharp"></use></svg><span class="logo-text"><span class="wordmark">fox<span class="dotless">ı<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="0" y="0" width="28" height="19" rx="7" fill="#FFEA00"></rect><path d="M17 17 L24 24 L22 16 Z" fill="#FFEA00"></path></svg></span></span><span class="tagline">TRANSLATE</span></span></a><nav aria-label="Main"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="%%LINE_ADD_URL%%" class="btn btn-main btn-small">Add to LINE</a></nav></header>
 <main>
 <section id="top" class="wrap hero">
 <div class="hero-copy">
@@ -129,8 +135,8 @@
 <div class="note">Free to start. No app to install.</div>
 </div>
 <div class="chat-wrap">
-<svg class="chat-fox" width="130" height="130" viewBox="0 0 240 240" aria-hidden="true"><g transform="translate(120 130)"><use href="#hd"></use></g></svg>
-<div class="chat" role="img" aria-label="Example LINE group: Somchai writes in Thai, Foxi adds Chinese and English. Li Wei answers in Chinese, Foxi adds Thai and English.">
+<svg class="chat-fox" width="130" height="130" viewBox="0 0 240 240" role="img" aria-label="Foxi, the yellow fox mascot"><g transform="translate(120 130)"><use href="#hd"></use></g></svg>
+<div class="chat" role="img" aria-label="LINE group chat translated from Thai into Chinese and English by Foxi">
 <div class="chat-head">Site A team (12)<small>TH · ZH · EN</small></div>
 <div class="msg"><div class="avatar">S</div><div class="msg-body"><div class="who">Somchai</div><div class="bubble thai">พรุ่งนี้เข้างาน 8 โมงเช้านะครับ</div></div></div>
 <div class="msg"><div class="avatar fox"><svg width="24" height="24" aria-hidden="true"><use href="#sharp"></use></svg></div><div class="msg-body"><div class="who">Foxi Translate</div><div class="bubble bot"><div><span class="tag">ZH</span>明天早上8点上班。</div><div><span class="tag">EN</span>Work starts at 8 am tomorrow.</div></div></div></div>
@@ -198,7 +204,7 @@
 
 <section id="start" class="cta"><div class="wrap">
 <div class="cta-copy"><h2>Add Foxi to your group today.</h2><p>%%LINE_HOWTO%% Free to start.</p><div><a href="%%LINE_ADD_URL%%" class="btn btn-dark">Add Foxi to LINE</a></div></div>
-<div class="cta-art"><svg class="" width="150" height="150" viewBox="0 0 240 240" aria-hidden="true"><g transform="translate(120 130)"><use href="#hd"></use></g></svg>%%LINE_QR%%</div>
+<div class="cta-art"><svg class="" width="150" height="150" viewBox="0 0 240 240" role="img" aria-label="Foxi, the yellow fox mascot"><g transform="translate(120 130)"><use href="#hd"></use></g></svg>%%LINE_QR%%</div>
 </div></section>
 </main>
 <script>
@@ -213,6 +219,6 @@ for (const b of document.querySelectorAll("[data-period]")) {
   });
 }
 </script>
-<footer class="wrap site-footer"><a href="/" class="logo " aria-label="Foxi Translate home"><svg width="36" height="36" aria-hidden="true"><use href="#sharp"></use></svg><span class="logo-text"><span class="wordmark">fox<span class="dotless">ı<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="0" y="0" width="28" height="19" rx="7" fill="#FFEA00"></rect><path d="M17 17 L24 24 L22 16 Z" fill="#FFEA00"></path></svg></span></span><span class="tagline">TRANSLATE</span></span></a><nav aria-label="Footer"><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><small>© 2026 Foxi Translate. LINE is a trademark of LY Corporation.</small></footer>
+<footer class="wrap site-footer"><a href="/" class="logo " aria-label="Foxi Translate logo"><svg width="36" height="36" aria-hidden="true"><use href="#sharp"></use></svg><span class="logo-text"><span class="wordmark">fox<span class="dotless">ı<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="0" y="0" width="28" height="19" rx="7" fill="#FFEA00"></rect><path d="M17 17 L24 24 L22 16 Z" fill="#FFEA00"></path></svg></span></span><span class="tagline">TRANSLATE</span></span></a><nav aria-label="Footer"><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><small>© 2026 Foxi Translate. LINE is a trademark of LY Corporation.</small></footer>
 </body>
 </html>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /webhook
+
+Sitemap: https://foxitranslate.com/sitemap.xml
