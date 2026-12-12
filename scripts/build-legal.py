@@ -11,7 +11,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://foxitranslate.com"
 legal = json.load(open(os.path.join(ROOT, "scripts/legal.json"), encoding="utf-8"))
-missing = [k for k in ("owner", "address") if not legal.get(k)]
+missing = [k for k in ("owner",) if not legal.get(k)]
 if missing:
     sys.exit(f"scripts/legal.json: fill in {', '.join(missing)} first")
 email = legal.get("email")
@@ -43,7 +43,9 @@ def common(body, page):
     if 'href="#sharp"' in body and 'id="sharp"' not in body:
         body = re.sub(r'(<div)( style="[^"]*">\s*<div[^>]*>In short)', r'\1 id="sharp"\2', body, count=1)
     # Owner.
-    body = body.replace("[OWNER OR COMPANY NAME]", esc(legal["owner"])).replace("[ADDRESS]", esc(legal["address"]))
+    body = body.replace("[OWNER OR COMPANY NAME]", esc(legal["owner"]))
+    address = legal.get("address")
+    body = body.replace("[ADDRESS]", esc(address)) if address else body.replace(", [ADDRESS],", ",")
     # Contact email, or LINE only.
     mail = '<a href="mailto:contact@foxitranslate.com" style="color: #FFEA00">contact@foxitranslate.com</a>'
     if email:
@@ -70,7 +72,7 @@ def privacy(body):
 
 
 def terms(body):
-    body = once(body, ", or by paying for Pro, you agree", " you agree")
+    body = once(body, ", or by paying for Pro, you agree", ", you agree")
     body = once(body, "Pro is paid in advance and you can cancel any time.", "Pro is coming soon. Free needs no payment.")
     body = re.sub(
         r'(<h2 id="pro"[^>]*>Paying for Pro</h2>)<ul[\s\S]*?</ul>',
