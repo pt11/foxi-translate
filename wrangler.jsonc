@@ -20,6 +20,8 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
   // Keep the old *.workers.dev address working too (LINE webhooks may still point at it).
   "workers_dev": true,
+  // Daily clean-up at 03:00 Bangkok time (src/stats.ts cleanUpStats).
+  "triggers": { "crons": ["0 20 * * *"] },
   "routes": [
     { "pattern": "foxitranslate.com", "custom_domain": true },
     { "pattern": "www.foxitranslate.com", "custom_domain": true },

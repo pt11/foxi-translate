@@ -5,7 +5,7 @@ import { replyText, verifySignature, type LineWebhookBody } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { getLineAccount, renderHome } from "./site";
 import { admin } from "./adminRoutes";
-import { D1Stats } from "./stats";
+import { cleanUpStats, D1Stats } from "./stats";
 import { bangkokDay, KvStore } from "./store";
 import { GROUP_TYPES, isGroupType } from "./groupType";
 import { isTone, type Tone } from "./tone";
@@ -44,6 +44,8 @@ const landing = async (c: Context<AppEnv>) => {
 app.get("/", landing);
 app.get("/th/", landing);
 app.get("/my/", landing);
+app.get("/privacy", landing);
+app.get("/terms", landing);
 
 app.get("/health", (c) => c.text("Foxi Translate is running."));
 
@@ -106,4 +108,10 @@ app.post("/dev/translate", async (c) => {
 // Everything else is a website file (site.css, /privacy, /terms, images) or a 404.
 app.notFound((c) => c.env.ASSETS.fetch(c.req.raw));
 
-export default app;
+export default {
+  fetch: app.fetch,
+  /** Daily clean-up (cron in wrangler.jsonc): deletes old usage counts, as the privacy policy says. */
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    if (env.STATS) ctx.waitUntil(cleanUpStats(env.STATS, bangkokDay()));
+  },
+} satisfies ExportedHandler<Env>;

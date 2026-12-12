@@ -29,12 +29,32 @@ export interface Store {
   incrementUsage(chatId: string, day: string): Promise<void>;
   /** Returns true the first time it is called for this chat and day. */
   claimLimitNotice(chatId: string, day: string): Promise<boolean>;
+  /**
+   * Foxi was removed or blocked: delete the chat's settings after `seconds` (privacy policy: 30 days).
+   * Pass null when Foxi comes back, to keep them again.
+   */
+  expireSettings(chatId: string, seconds: number | null): Promise<void>;
 }
+
+/** Chat settings are deleted this long after Foxi is removed (see the privacy policy). */
+export const SETTINGS_GRACE_SECONDS = 30 * 24 * 60 * 60;
+const SETTING_KEYS = ["langs", "plan", "off", "tone", "type"];
 
 const TWO_DAYS = 2 * 24 * 60 * 60;
 
 export class KvStore implements Store {
   constructor(private kv: KVNamespace) {}
+
+  async expireSettings(chatId: string, seconds: number | null): Promise<void> {
+    await Promise.all(
+      SETTING_KEYS.map(async (prefix) => {
+        const key = `${prefix}:${chatId}`;
+        const value = await this.kv.get(key);
+        if (value === null) return;
+        await this.kv.put(key, value, seconds === null ? undefined : { expirationTtl: seconds });
+      }),
+    );
+  }
 
   async getLanguages(chatId: string): Promise<string[]> {
     const raw = await this.kv.get(`langs:${chatId}`);

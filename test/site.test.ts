@@ -46,7 +46,7 @@ describe("renderHome", () => {
 
   it("still makes a working page without LINE info or a contact email", () => {
     const html = renderHome(template, null);
-    expect(html).toContain('href="#start"');
+    expect(html).toContain('href="/#start"');
     expect(html).toContain("Search Foxi Translate");
     expect(html).not.toContain("<svg");
     expect(html).toContain("<span>Contact us soon</span>");

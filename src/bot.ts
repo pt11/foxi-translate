@@ -4,7 +4,7 @@ import { chatIdOf, type LineEvent, type OutgoingText } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
 import { noStats, type ChatKind, type Stats } from "./stats";
-import { bangkokDay, type Store } from "./store";
+import { bangkokDay, SETTINGS_GRACE_SECONDS, type Store } from "./store";
 import { DEFAULT_TONE, type Tone } from "./tone";
 import { hasTranslatableText } from "./text";
 import type { Translator } from "./translate";
@@ -38,6 +38,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
 
   // Removed from a group, or blocked: LINE sends no reply token for these.
   if (event.type === "leave" || event.type === "unfollow") {
+    await store.expireSettings(chatId, SETTINGS_GRACE_SECONDS);
     await track(stats.left(chatId, kind));
     return;
   }
@@ -45,12 +46,14 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
 
   if (event.type === "follow") {
     await reply(replyToken, [{ text: say.GREETING }]);
+    await store.expireSettings(chatId, null);
     await track(stats.joined(chatId, kind));
     return;
   }
 
   if (event.type === "join") {
     await reply(replyToken, [{ text: say.joined(await store.getLanguages(chatId)) }]);
+    await store.expireSettings(chatId, null);
     await track(stats.joined(chatId, kind));
     return;
   }

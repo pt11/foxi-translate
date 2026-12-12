@@ -47,7 +47,7 @@ function escapeHtml(s: string): string {
  *   %%CONTACT_HREF%%   mailto link for Business enquiries
  */
 export function renderHome(template: string, account: LineAccount | null, contactEmail?: string): string {
-  const url = account ? addFriendUrl(account) : "#start";
+  const url = account ? addFriendUrl(account) : "/#start";
   const withContact = template.replace(
     /%%IF_CONTACT%%([\s\S]*?)%%ELSE%%([\s\S]*?)%%END_CONTACT%%/g,
     (_m, yes: string, no: string) => (contactEmail ? yes : no),

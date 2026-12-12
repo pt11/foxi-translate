@@ -36,6 +36,25 @@ export function pairOf(source: string, targets: string[]): string {
   return [...new Set([source, ...targets])].sort().join("+");
 }
 
+/**
+ * Daily clean-up, run by the Worker's cron trigger (privacy policy):
+ *  - 30 days after Foxi is removed, a chat's settings copied here (type, languages) are cleared;
+ *  - daily counts older than 12 months are deleted, and so are chats not seen for 12 months.
+ */
+export async function cleanUpStats(db: D1Database, today: string): Promise<void> {
+  const day = (n: number) => new Date(new Date(`${today}T00:00:00Z`).getTime() - n * 86400000).toISOString().slice(0, 10);
+  const yearAgo = day(365);
+  await db.batch([
+    db.prepare("UPDATE chats SET type = NULL, langs = NULL WHERE left_day IS NOT NULL AND left_day < ?1").bind(day(30)),
+    db.prepare("DELETE FROM chat_days WHERE day < ?1").bind(yearAgo),
+    db.prepare("DELETE FROM pair_days WHERE day < ?1").bind(yearAgo),
+    db.prepare("DELETE FROM event_days WHERE day < ?1").bind(yearAgo),
+    db.prepare(
+      "DELETE FROM chats WHERE COALESCE(left_day, '9999') < ?1 OR (left_day IS NULL AND COALESCE(last_active, 0) < ?2 AND first_seen < ?1)",
+    ).bind(yearAgo, new Date(`${yearAgo}T00:00:00Z`).getTime()),
+  ]);
+}
+
 export class D1Stats implements Stats {
   constructor(
     private db: D1Database,

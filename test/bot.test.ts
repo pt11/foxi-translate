@@ -28,6 +28,8 @@ class MemoryStore implements Store {
   async getPlan(id: string) { return this.plans.get(id) ?? "free"; }
   async getUsage(id: string, day: string) { return this.usage.get(`${id}:${day}`) ?? 0; }
   async incrementUsage(id: string, day: string) { this.usage.set(`${id}:${day}`, (await this.getUsage(id, day)) + 1); }
+  expiring = new Map<string, number | null>();
+  async expireSettings(id: string, s: number | null) { this.expiring.set(id, s); }
   async claimLimitNotice(id: string, day: string) {
     const k = `${id}:${day}`;
     if (this.notices.has(k)) return false;
@@ -284,6 +286,13 @@ describe("handleEvent", () => {
         ["settings", "G1", "group", { type: "recruitment" }],
         ["settings", "G1", "group", { langs: ["th", "my"] }],
       ]);
+    });
+
+    it("schedules a chat's settings for deletion when Foxi is removed, and keeps them if it returns", async () => {
+      await handleEvent({ type: "leave", source: { type: "group", groupId: "G1" } }, deps);
+      expect(store.expiring.get("G1")).toBe(30 * 24 * 60 * 60);
+      await handleEvent({ type: "join", replyToken: "rt", source: { type: "group", groupId: "G1" } }, deps);
+      expect(store.expiring.get("G1")).toBeNull();
     });
 
     it("keeps translating when counting fails", async () => {
