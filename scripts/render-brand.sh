@@ -17,4 +17,4 @@ render cover 540 439 2
 render richmenu 1250 843 2
 # Website: social share image and home-screen icon.
 render og 600 315 2 && mv assets/line/og.png public/og.png && echo "  -> public/og.png"
-sips -z 180 180 assets/line/profile.png --out public/apple-touch-icon.png >/dev/null && echo "public/apple-touch-icon.png"
+sips -z 180 180 brand/icon.png --out public/apple-touch-icon.png >/dev/null && echo "public/apple-touch-icon.png"
