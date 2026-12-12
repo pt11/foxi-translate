@@ -97,6 +97,26 @@ PAGES = {
 }
 
 
+FREE_WORDING = {
+    "en": [
+        (">Try Foxi in one group.<", ">Try Foxi in any group.<"),
+        ("</svg>1 group</li>", "</svg>Any number of groups</li>"),
+        ("</svg>50 translations a day</li>", "</svg>50 translations a day per group</li>"),
+    ],
+    "th": [
+        (">เหมาะสำหรับลองใช้ 1 กลุ่ม<", ">ลองใช้ได้ทุกกลุ่ม<"),
+        ("</svg>1 กลุ่ม</li>", "</svg>ใช้ได้ไม่จำกัดจำนวนกลุ่ม</li>"),
+        ("</svg>แปลได้ 50 ข้อความต่อวัน</li>", "</svg>แปลได้ 50 ข้อความต่อวัน ต่อกลุ่ม</li>"),
+        ("แพ็กเกจฟรีแปลได้ 50 ข้อความต่อวันใน 1 กลุ่ม", "แพ็กเกจฟรีแปลได้ 50 ข้อความต่อวันในแต่ละกลุ่ม"),
+    ],
+    "my": [
+        (">Group တစ်ခုမှာ စမ်းသုံးကြည့်ပါ။<", ">ဘယ် Group မှာမဆို စမ်းသုံးကြည့်ပါ။<"),
+        ("</svg>Group ၁ ခု</li>", "</svg>Group အရေအတွက် အကန့်အသတ်မရှိ</li>"),
+        ("</svg>တစ်ရက် ဘာသာပြန် ၅၀ ကြိမ်</li>", "</svg>Group တစ်ခုလျှင် တစ်ရက် ဘာသာပြန် ၅၀ ကြိမ်</li>"),
+    ],
+}
+
+
 def once(s, old, new, count=1):
     n = s.count(old)
     if n != count:
@@ -192,6 +212,9 @@ def build(lang, p):
     body = once(body, f'href="#top" style="color: #BDBDBD; text-decoration: none">{p["terms"]}<',
                 f'href="/terms" style="color: #BDBDBD; text-decoration: none">{p["terms"]}<')
 
+    # Free has no group limit: 50 translations a day in each group (src/plans.ts).
+    for old, new in FREE_WORDING[lang]:
+        body = once(body, old, new)
     # Pro isn't on sale yet.
     body = once(body, f">{p['badge']}</span>", f">{p['badge_soon']}</span>")
     body = sub_once(body, r'<a href="#start" style="([^"]*)">' + re.escape(p["pro_button"]) + "</a>",
