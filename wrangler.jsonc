@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Bundle the rich menu PNG so the Worker can upload it to LINE itself.
+  "rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
   "ai": { "binding": "AI" },
   "kv_namespaces": [
     { "binding": "FOXI_KV", "id": "226bf4b0cfa84dc6aa3fbc07026274e4" }

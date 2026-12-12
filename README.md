@@ -31,7 +31,7 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
 5. In the LINE console, set the webhook URL to `https://<your-worker>.workers.dev/webhook`, turn on **Use webhook**, and press **Verify**. In the LINE Official Account Manager, turn on **Allow bot to join group chats** and turn off auto-reply messages.
 
 6. Upload the brand images:
-   - Rich menu: `LINE_CHANNEL_ACCESS_TOKEN=... npm run richmenu` uploads `assets/line/richmenu.png` and makes it everyone's menu.
+   - Rich menu: nothing to do. After the first signed webhook from LINE (press **Verify** in the LINE console), the Worker uploads `assets/line/richmenu.png` with its own token and makes it everyone's menu. After changing the image or tiles, bump `RICH_MENU_VERSION` in `src/richmenu.ts` and redeploy.
    - Profile image (`assets/line/profile.png`, 640×640) and cover (`assets/line/cover.png`, 1080×878): LINE has no API for these, so upload them in the LINE Official Account Manager under Settings > Account settings.
 
    The images are drawn from `brand/*.html` (brand kit board 07). After editing those, run `npm run render:brand` (needs Google Chrome).
@@ -68,5 +68,5 @@ npx wrangler kv key put --binding FOXI_KV "plan:<groupId>" pro --remote
 | `src/messages.ts` | Everything Foxi says |
 | `src/store.ts` | KV settings and daily usage |
 | `src/plans.ts` | Free and Pro limits |
-| `scripts/setup-richmenu.mjs` | Uploads the rich menu to LINE |
+| `src/richmenu.ts` | Installs the rich menu on LINE, once per version |
 | `brand/`, `assets/line/` | LINE image sources and rendered PNGs |

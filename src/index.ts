@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { handleEvent } from "./bot";
 import type { Env } from "./env";
 import { replyText, verifySignature, type LineWebhookBody } from "./line";
+import { ensureRichMenu } from "./richmenu";
 import { KvStore } from "./store";
+import richMenuImage from "../assets/line/richmenu.png";
 import { WorkersAiTranslator } from "./translate";
 
 type AppEnv = { Bindings: Env; Variables: { rawBody: string } };
@@ -35,6 +37,14 @@ app.post("/webhook", (c) => {
     reply: (token: string, messages: { text: string; quoteToken?: string }[]) =>
       replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages),
   };
+
+  // A signed request proves LINE is set up, so make sure the rich menu is installed
+  // (a no-op once the current version is in place).
+  c.executionCtx.waitUntil(
+    ensureRichMenu({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, image: richMenuImage }).catch((err: unknown) => {
+      console.error(`Rich menu setup failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    }),
+  );
 
   // Answer LINE right away; translate in the background and answer with the
   // (free) reply token, which stays valid for about a minute.

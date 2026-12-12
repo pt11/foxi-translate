@@ -9,7 +9,6 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "richmenu": "node scripts/setup-richmenu.mjs",
     "render:brand": "sh scripts/render-brand.sh"
   },
   "devDependencies": {
