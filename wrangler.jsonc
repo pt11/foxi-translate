@@ -31,7 +31,10 @@
   "vars": {
     // Workers AI model for translation and language detection. Change it here, then redeploy.
     // If it fails, Foxi falls back to @cf/meta/m2m100-1.2b.
-    "FOXI_MODEL": "@cf/aisingapore/gemma-sea-lion-v4-27b-it"
+    "FOXI_MODEL": "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+    // Cloudflare Access for admin.foxitranslate.com (not secrets: both are visible in Access's login redirect).
+    "ACCESS_TEAM_DOMAIN": "shiny-wind-fdb2.cloudflareaccess.com",
+    "ACCESS_AUD": "2f79409dc189feaf09d49bf4e7cd08481f67f0e0fd282977205bcf7ee8668163"
   }
   // Admin site (admin.foxitranslate.com) stays locked until these two are set as vars:
   //   ACCESS_TEAM_DOMAIN (e.g. "yourteam.cloudflareaccess.com") and ACCESS_AUD (the Access app's AUD tag).
