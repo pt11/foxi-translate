@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Foxi Translate · Superadmin</title>
+<link rel="icon" href="https://foxitranslate.com/favicon-48.webp" type="image/webp">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0A}
+a{color:#FFEA00}a:hover{color:#FFFFFF}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{border-bottom:1px solid #2E2E2E}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+@media (max-width: 1000px){.r4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.r3,.r21{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width: 1000px){aside{max-width:none !important;min-height:0 !important}}
+@media (max-width: 560px){.r4{grid-template-columns:minmax(0,1fr) !important}}
+</style>
+<style>
+#range button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#D6D6D6;font:500 14px Inter,sans-serif;cursor:pointer}
+#range button[aria-pressed=true]{background:#FFFFFF;color:#0A0A0A;font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA00;outline-offset:2px}
+.empty{color:#9A9A9A;font-size:14px;padding:12px 0}
+</style>
+</head>
+<body>
+<div style="width: 100%; min-height: 100vh; box-sizing: border-box; padding: 24px 24px 56px; background: #0A0A0A; color: #FFFFFF; font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif">
+<div style="max-width: 1640px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<aside style="flex: 1 1 240px; max-width: 280px; box-sizing: border-box; background: #121212; border: 1px solid #2E2E2E; border-radius: 24px; padding: 20px 16px; display: flex; flex-direction: column; gap: 24px; align-self: flex-start; min-height: 1080px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px"><svg width="36" height="36" viewBox="-75 -95 150 155" aria-hidden="true">
+<path d="M-50 -20 L-46 -90 L-8 -44 Z" fill="#FFEA00" stroke="#FFEA00" stroke-width="8" stroke-linejoin="round"></path>
+<path d="M50 -20 L46 -90 L8 -44 Z" fill="#FFEA00" stroke="#FFEA00" stroke-width="8" stroke-linejoin="round"></path>
+<path d="M-40 -32 L-39 -72 L-18 -46 Z" fill="#0A0A0A"></path>
+<path d="M40 -32 L39 -72 L18 -46 Z" fill="#0A0A0A"></path>
+<path d="M0 -50 C30 -50 52 -36 56 -12 L70 2 L52 8 C42 32 20 50 0 58 C-20 50 -42 32 -52 8 L-70 2 L-56 -12 C-52 -36 -30 -50 0 -50 Z" fill="#FFEA00"></path>
+<path d="M-66 3 L-50 8 C-36 8 -22 16 -14 26 L0 30 L14 26 C22 16 36 8 50 8 L66 3 C54 30 24 50 0 58 C-24 50 -54 30 -66 3 Z" fill="#FFFFFF"></path>
+<ellipse cx="-22" cy="-8" rx="7" ry="9" fill="#0A0A0A"></ellipse>
+<ellipse cx="22" cy="-8" rx="7" ry="9" fill="#0A0A0A"></ellipse>
+<path d="M-7 46 Q0 42 7 46 Q4 54 0 55 Q-4 54 -7 46 Z" fill="#0A0A0A"></path>
+</svg><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -0.03em">foxi</span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #FFEA00">SUPERADMIN</span></div></div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 4px"><a href="#overview" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 15px; background: #FFEA00; color: #0A0A0A; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Overview</a><a href="#groups" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 15px; background: transparent; color: #D6D6D6; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14c2.2.6 3.5 2.8 3.5 6"></path></svg>Groups</a><a href="#languages" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 15px; background: transparent; color: #D6D6D6; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9"></path><path d="M8.5 3v2c0 4-2.5 7-5 8.5"></path><path d="M6 9c1.5 2.5 3.5 4 6 5"></path><path d="M13 21l4-9 4 9"></path><path d="M14.5 18h5"></path></svg>Languages</a><a href="#retention" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 15px; background: transparent; color: #D6D6D6; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 6-6"></path></svg>Retention</a><span aria-disabled="true" title="Not built yet" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 15px; background: transparent; color: #D6D6D6; font-weight: 500; opacity: 0.5; cursor: default"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"></rect><path d="M2.5 10h19"></path><path d="M6.5 15h4"></path></svg>Plans and payments<span style="margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">SOON</span></span><span aria-disabled="true" title="Not built yet" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 15px; background: transparent; color: #D6D6D6; font-weight: 500; opacity: 0.5; cursor: default"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Settings<span style="margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">SOON</span></span></nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid #2E2E2E">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px"><div style="width: 36px; height: 36px; border-radius: 50%; background: #FFEA00; color: #0A0A0A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0">%%INITIAL%%</div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 600">Owner</span><span style="font-size: 12px; color: #9A9A9A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap" title="%%EMAIL%%">%%EMAIL%%</span></div></div>
+<a href="/cdn-cgi/access/logout" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid #2E2E2E; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>Log out</a>
+</div>
+</aside>
+<main id="overview" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: #FFEA00">FOXITRANSLATE.COM / ADMIN</div>
+<h1 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em">Usage dashboard</h1>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #FFEA00; color: #0A0A0A; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">SUPERADMIN</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="display: flex; padding: 4px; gap: 4px; background: #1C1C1C; border-radius: 14px" role="group" aria-label="Date range" id="range">
+<button type="button" data-days="1" aria-pressed="false">Today</button>
+<button type="button" data-days="7" aria-pressed="false">7 days</button>
+<button type="button" data-days="30" aria-pressed="false">30 days</button>
+<button type="button" data-days="90" aria-pressed="false">90 days</button>
+</div>
+<a href="/api/groups.csv" download style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 1px solid #2E2E2E; border-radius: 14px; background: #0A0A0A; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path></svg>Export CSV</a>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 1px solid #2E2E2E; border-radius: 16px; background: #121212">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFEA00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+<div style="font-size: 14px; line-height: 1.45; color: #D6D6D6"><strong style="color: #FFFFFF">Counts only.</strong> Message text, names and photos are never stored or shown here. Group IDs are hashed.</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #9A9A9A">
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private · Cloudflare Access</span>
+<span>·</span>
+<span id="updated">Loading…</span>
+
+</div>
+</div>
+
+<section class="r4" aria-label="Key numbers" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+<div style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Groups joined</div>
+<div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em" id="k-groups">–</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9A9A9A"><span style="padding: 2px 8px; border-radius: 8px; background: #FFEA00; color: #0A0A0A; font-weight: 600" id="k-week">–</span>joined this week</div>
+</div>
+<div style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Active groups · last 7 days</div>
+<div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em" id="k-active">–</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9A9A9A"><span style="padding: 2px 8px; border-radius: 8px; background: #2E2E2E; color: #FFFFFF; font-weight: 600" id="k-active-pct">–</span>of groups with Foxi</div>
+</div>
+<div style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Translations today</div>
+<div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em" id="k-today">–</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9A9A9A"><span style="padding: 2px 8px; border-radius: 8px; background: #FFEA00; color: #0A0A0A; font-weight: 600" id="k-today-delta">–</span>vs same day last week</div>
+</div>
+<div style="background: #FFEA00; color: #0A0A0A; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 600">Still active after a week</div>
+<div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em" id="k-retention">–</div>
+<div style="font-size: 13px; font-weight: 500" id="k-retention-note">Average of the last 4 join weeks</div>
+</div>
+</section>
+
+<section class="r21" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px">
+<div style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">Translations per day</h2>
+<div style="font-size: 13px; color: #9A9A9A" id="perday-note"></div>
+</div>
+<div style="display: flex; gap: 12px">
+<div style="display: flex; flex-direction: column; justify-content: space-between; height: 220px; font-size: 12px; color: #9A9A9A; text-align: right; width: 40px; flex-shrink: 0"><span id="y4"></span><span id="y3"></span><span id="y2"></span><span id="y1"></span><span>0</span></div>
+<div id="perday" role="img" aria-label="Bar chart: translations per day" style="flex: 1; min-width: 0; height: 220px; display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid #2E2E2E; background: linear-gradient(#2E2E2E, #2E2E2E) 0 0 / 100% 1px no-repeat, linear-gradient(#2E2E2E, #2E2E2E) 0 55px / 100% 1px no-repeat, linear-gradient(#2E2E2E, #2E2E2E) 0 110px / 100% 1px no-repeat, linear-gradient(#2E2E2E, #2E2E2E) 0 165px / 100% 1px no-repeat">
+
+</div>
+</div>
+<div id="xlabels" style="display: flex; justify-content: space-between; padding-left: 52px; font-size: 12px; color: #9A9A9A"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px; flex: 1">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">New groups per day</h2>
+<div style="font-size: 13px; color: #9A9A9A" id="joins-note"></div>
+</div>
+<div id="joins" role="img" aria-label="Bar chart: new groups per day" style="height: 84px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid #2E2E2E">
+
+</div>
+<div style="font-size: 13px; color: #9A9A9A" id="busiest"></div>
+</div>
+<div style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Hit the free limit today</div>
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 40px; line-height: 1" id="k-limit">–</span><span style="font-size: 14px; color: #9A9A9A">groups reached 50 translations</span></div>
+<div style="font-size: 13px; color: #FFEA00">Good candidates for Pro</div>
+</div>
+</div>
+</section>
+
+<section class="r3" id="languages" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<div style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">Languages</h2>
+<div style="font-size: 13px; color: #9A9A9A">Share of translations by language pair</div>
+</div>
+<div id="langs" style="display: contents"></div>
+</div>
+<div style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">Business types</h2>
+<div style="font-size: 13px; color: #9A9A9A">Groups by type, set in each group with /type</div>
+</div>
+<div id="types" style="display: contents"></div>
+</div>
+<div id="retention" style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">Still active after a week</h2>
+<div style="font-size: 13px; color: #9A9A9A">Groups that translated on day 7 or later</div>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; font-size: 14px">
+<thead>
+<tr>
+<th scope="col" style="width: 34%; text-align: left; padding: 10px 0; font-size: 12px; font-weight: 600; color: #9A9A9A">Join week</th>
+<th scope="col" style="width: 20%; text-align: right; padding: 10px 0; font-size: 12px; font-weight: 600; color: #9A9A9A">Joined</th>
+<th scope="col" style="width: 22%; text-align: right; padding: 10px 0; font-size: 12px; font-weight: 600; color: #9A9A9A">Active</th>
+<th scope="col" style="width: 24%; text-align: right; padding: 10px 0; font-size: 12px; font-weight: 600; color: #9A9A9A">Rate</th>
+</tr>
+</thead>
+<tbody id="weeks"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="groups" style="background: #1C1C1C; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">Groups</h2>
+<div style="font-size: 13px; color: #9A9A9A" id="groups-note"></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<label for="gsearch" style="font-size: 13px; color: #D6D6D6">Find group</label>
+<input id="gsearch" type="search" placeholder="Group ID, e.g. G-7F3A" style="min-height: 44px; width: 220px; box-sizing: border-box; padding: 0 14px; border: 1px solid #2E2E2E; border-radius: 12px; background: #0A0A0A; color: #FFFFFF; font: 400 14px Inter, sans-serif">
+<button type="button" id="viewall" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: #FFEA00; font: 600 14px Inter, sans-serif; cursor: pointer">View all</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 880px; font-size: 14px">
+<thead>
+<tr>
+<th scope="col" style="width: 11%; text-align: left; padding: 10px 12px 10px 0; font-size: 12px; font-weight: 600; color: #9A9A9A">Group</th>
+<th scope="col" style="width: 17%; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Business type</th>
+<th scope="col" style="width: 16%; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Languages</th>
+<th scope="col" style="width: 8%; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Plan</th>
+<th scope="col" style="width: 10%; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Joined</th>
+<th scope="col" style="width: 13%; text-align: right; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Translations · 7d</th>
+<th scope="col" style="width: 13%; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Last active</th>
+<th scope="col" style="width: 12%; text-align: left; padding: 10px 0 10px 12px; font-size: 12px; font-weight: 600; color: #9A9A9A">Status</th>
+</tr>
+</thead>
+<tbody id="group-rows"></tbody>
+</table>
+</div>
+</section>
+
+<section class="r21" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px">
+<div style="border: 1px solid #2E2E2E; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px; color: #FFEA00">What this page counts</h2>
+<div style="font-size: 14px; line-height: 1.6; color: #D6D6D6">Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time · average reply time</div>
+</div>
+<div style="border: 1px solid #2E2E2E; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px">Never stored or shown here</h2>
+<div style="font-size: 14px; line-height: 1.6; color: #D6D6D6">Message text · translations · member names · profile photos · group names. LINE IDs never appear here: each group is a code made from a keyed hash.</div>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+<script>
+// Fills the admin page from /api/overview. Built into src/admin-page/page.html by scripts/build-admin.py.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n) => Number(n ?? 0).toLocaleString("en-US");
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dayLabel = (d) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+  const short = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k`.replace(".0k", "k") : String(n));
+
+  let days = Number(localStorage.getItem("foxi-admin-days")) || 30;
+  let allGroups = null; // set once "View all" or a search loads every group
+  let data = null;
+
+  function niceStep(max) {
+    const raw = Math.max(1, max) / 4;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw && Number.isInteger(s)) ?? Math.ceil(raw);
+  }
+
+  function setText(id, text) { $(id).textContent = text; }
+
+  function renderKpis(o) {
+    setText("k-groups", fmt(o.groups.present));
+    setText("k-week", `+${fmt(o.groups.joinedThisWeek)}`);
+    setText("k-active", fmt(o.active7));
+    setText("k-active-pct", o.groups.present ? `${Math.round((o.active7 / o.groups.present) * 100)}%` : "–");
+    setText("k-today", fmt(o.translationsToday));
+    const last = o.translationsSameDayLastWeek;
+    setText("k-today-delta", last ? `${o.translationsToday >= last ? "+" : ""}${Math.round(((o.translationsToday - last) / last) * 100)}%` : "–");
+    setText("k-retention", o.retention === null ? "–" : `${o.retention}%`);
+    setText("k-retention-note", o.retention === null ? "Shows once groups have had Foxi for a week" : "Average of the last 4 join weeks");
+    setText("k-limit", fmt(o.limitHitToday));
+  }
+
+  function renderPerDay(o) {
+    const vals = o.perDay.map((d) => d.n);
+    const step = niceStep(Math.max(...vals));
+    const top = step * 4;
+    ["y1", "y2", "y3", "y4"].forEach((id, i) => setText(id, short(step * (i + 1))));
+    $("perday").innerHTML = o.perDay
+      .map((d, i) => {
+        const h = Math.round((d.n / top) * 220);
+        const c = i === o.perDay.length - 1 ? "#FFEA00" : "#FFFFFF";
+        return `<div title="${esc(dayLabel(d.day))}: ${fmt(d.n)}" style="flex: 1; min-width: 0; height: ${h}px; background: ${c}; border-radius: 4px 4px 0 0"></div>`;
+      })
+      .join("");
+    $("perday").setAttribute("aria-label", `Bar chart: translations per day, ${o.perDay.length} days, today ${fmt(vals.at(-1))}`);
+    const inPeriod = o.perDay.slice(-o.days).reduce((s, d) => s + d.n, 0);
+    setText("perday-note", o.days === 1 ? `Today · ${fmt(inPeriod)} so far` : `Last ${o.days} days · ${fmt(inPeriod)} total`);
+    const n = o.perDay.length;
+    const ticks = [0, Math.round((n - 1) / 4), Math.round((n - 1) / 2), Math.round(((n - 1) * 3) / 4)];
+    $("xlabels").innerHTML = ticks.map((i) => `<span>${esc(dayLabel(o.perDay[i].day))}</span>`).join("") + "<span>Today</span>";
+  }
+
+  function renderJoins(o) {
+    const max = Math.max(0, ...o.joinsPerDay.map((d) => d.n));
+    $("joins").innerHTML = o.joinsPerDay
+      .map((d) => `<div title="${esc(dayLabel(d.day))}: ${d.n}" style="flex: 1; min-width: 0; height: ${max ? Math.max(2, Math.round((d.n / max) * 80)) : 2}px; background: #FFFFFF; border-radius: 3px 3px 0 0"></div>`)
+      .join("");
+    setText("joins-note", `${o.joinsPerDay.length} days`);
+    const best = o.joinsPerDay.reduce((a, d) => (d.n > a.n ? d : a), { n: 0, day: "" });
+    setText("busiest", best.n ? `Busiest day: ${best.n} group${best.n === 1 ? "" : "s"} on ${dayLabel(best.day)}` : "No new groups in this period yet");
+  }
+
+  function bars(rows, color, suffix) {
+    if (!rows.length) return '<div class="empty">Nothing counted yet.</div>';
+    const top = Math.max(...rows.map((r) => r.v)) || 1;
+    return rows
+      .map((r) => `<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>${esc(r.name)}</span><span style="color: #D6D6D6; font-weight: 600">${fmt(r.v)}${suffix}</span></div>
+<div style="height: 8px; border-radius: 4px; background: #2E2E2E"><div style="height: 8px; width: ${Math.round((r.v / top) * 100)}%; border-radius: 4px; background: ${color}"></div></div>
+</div>`)
+      .join("");
+  }
+
+  function weekLabel(w) {
+    const a = dayLabel(w.start), b = dayLabel(w.end);
+    return a.split(" ")[1] === b.split(" ")[1] ? `${a.split(" ")[0]}–${b}` : `${a}–${b}`;
+  }
+
+  function renderWeeks(o) {
+    const rates = o.weeks.map((w) => (!w.tooEarly && w.joined ? Math.round((w.active / w.joined) * 100) : null));
+    const best = Math.max(-1, ...rates.filter((r) => r !== null));
+    const cell = "text-align: right; padding: 12px 0";
+    $("weeks").innerHTML = o.weeks
+      .map((w, i) => {
+        const head = `<tr><th scope="row" style="text-align: left; padding: 12px 0; font-weight: 500">${esc(weekLabel(w))}</th><td style="${cell}">${fmt(w.joined)}</td>`;
+        if (w.tooEarly) return `${head}<td style="${cell}; color: #9A9A9A">–</td><td style="${cell}; color: #9A9A9A">Too early</td></tr>`;
+        const r = rates[i];
+        return `${head}<td style="${cell}">${w.joined ? fmt(w.active) : "–"}</td><td style="${cell}; font-weight: 600${r !== null && r === best && best > 0 ? "; color: #FFEA00" : ""}">${r === null ? "–" : `${r}%`}</td></tr>`;
+      })
+      .join("");
+  }
+
+  function ago(ms) {
+    if (!ms) return "Never";
+    const m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return "Just now";
+    if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} h ago`;
+    const d = Math.round(h / 24);
+    return `${d} day${d === 1 ? "" : "s"} ago`;
+  }
+
+  const STATUS = {
+    Active: "background: #FFEA00; color: #0A0A0A",
+    "Hit limit": "background: #FFEA00; color: #0A0A0A",
+    Quiet: "border: 1px solid #9A9A9A; color: #FFFFFF",
+    "Bot removed": "background: #2E2E2E; color: #D6D6D6",
+  };
+
+  function groupRow(g) {
+    const gone = g.status === "Bot removed";
+    const dim = gone ? "; color: #9A9A9A" : "";
+    const td = "padding: 14px 12px";
+    const plan = g.plan === "Pro"
+      ? '<span style="padding: 2px 8px; border-radius: 6px; background: #FFFFFF; color: #0A0A0A; font-size: 12px; font-weight: 600">Pro</span>'
+      : `<span style="padding: 2px 8px; border-radius: 6px; border: 1px solid #2E2E2E; color: ${gone ? "#9A9A9A" : "#D6D6D6"}; font-size: 12px; font-weight: 600">Free</span>`;
+    return `<tr><th scope="row" style="text-align: left; padding: 14px 12px 14px 0; font-family: ui-monospace, Menlo, monospace; font-weight: 500${dim}">${esc(g.code)}</th><td style="${td}${dim}">${esc(g.type)}</td><td style="${td}${dim}">${esc(g.languages)}</td><td style="${td}">${plan}</td><td style="${td}; color: ${gone ? "#9A9A9A" : "#D6D6D6"}">${g.joined ? esc(dayLabel(g.joined)) : "Before tracking"}</td><td style="text-align: right; ${td}; ${gone ? "color: #9A9A9A" : "font-weight: 600"}">${fmt(g.translations7d)}</td><td style="${td}; color: ${gone ? "#9A9A9A" : "#D6D6D6"}">${esc(ago(g.lastActive))}</td><td style="padding: 14px 0 14px 12px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; ${STATUS[g.status]}; font-size: 12px; font-weight: 600">${esc(g.status)}</span></td></tr>`;
+  }
+
+  function renderGroups() {
+    const q = $("gsearch").value.trim().toUpperCase().replace(/^G-?/, "");
+    const source = allGroups ?? data.groups.rows;
+    const rows = q ? source.filter((g) => g.code.slice(2).includes(q)) : source;
+    $("group-rows").innerHTML = rows.length
+      ? rows.map(groupRow).join("")
+      : `<tr><td colspan="8" class="empty">${q ? "No group with that code." : "No groups yet. Groups show up here once Foxi joins or translates in them."}</td></tr>`;
+    const total = data.groups.total;
+    setText("groups-note", q ? `${rows.length} match${rows.length === 1 ? "" : "es"} · searching ${allGroups ? "all" : "recent"} groups` : `Showing ${fmt(rows.length)} of ${fmt(total)} · most recent activity first`);
+    $("viewall").hidden = !!allGroups || total <= data.groups.rows.length;
+  }
+
+  async function api(path) {
+    const res = await fetch(path, { credentials: "same-origin", headers: { accept: "application/json" } });
+    if (res.status === 401 || res.status === 403) throw new Error("signed-out");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function loadAll() {
+    if (allGroups) return;
+    allGroups = (await api("/api/groups?limit=2000")).rows;
+  }
+
+  async function load() {
+    try {
+      data = await api(`/api/overview?days=${days}`);
+      const o = data.overview;
+      renderKpis(o);
+      renderPerDay(o);
+      renderJoins(o);
+      $("langs").innerHTML = bars(o.languages.map((l) => ({ name: l.name, v: l.pct })), "#FFEA00", "%");
+      $("types").innerHTML = bars(o.types.map((t) => ({ name: t.name, v: t.n })), "#FFFFFF", "");
+      renderWeeks(o);
+      if (allGroups) allGroups = null;
+      renderGroups();
+      const t = new Date(data.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
+      setText("updated", `Updated ${t} (Bangkok)`);
+    } catch (err) {
+      setText("updated", err.message === "signed-out" ? "Signed out. Reload the page to sign in." : "Couldn't load the numbers. Retrying soon.");
+    }
+  }
+
+  for (const b of document.querySelectorAll("#range button")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.days) === days));
+    b.addEventListener("click", () => {
+      days = Number(b.dataset.days);
+      localStorage.setItem("foxi-admin-days", String(days));
+      for (const o of document.querySelectorAll("#range button")) o.setAttribute("aria-pressed", String(o === b));
+      load();
+    });
+  }
+  $("viewall").addEventListener("click", async () => { await loadAll(); renderGroups(); });
+  let searchTimer;
+  $("gsearch").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(async () => { if ($("gsearch").value.trim()) await loadAll().catch(() => {}); renderGroups(); }, 200);
+  });
+
+  load();
+  setInterval(load, 5 * 60 * 1000);
+})();
+
+</script>
+</body>
+</html>

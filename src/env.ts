@@ -3,6 +3,12 @@ export interface Env {
   FOXI_KV: KVNamespace;
   /** Static website files in public/. */
   ASSETS: Fetcher;
+  /** Usage counts for the admin dashboard (D1). */
+  STATS?: D1Database;
+  /** Cloudflare Access team domain, e.g. "foxi.cloudflareaccess.com". The admin site stays locked until set. */
+  ACCESS_TEAM_DOMAIN?: string;
+  /** Cloudflare Access application audience (AUD) tag for admin.foxitranslate.com. */
+  ACCESS_AUD?: string;
   /** Optional email for Business enquiries on the website (wrangler var). */
   CONTACT_EMAIL?: string;
   /** Workers AI binding used for translation. */

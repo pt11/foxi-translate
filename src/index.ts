@@ -4,7 +4,9 @@ import type { Env } from "./env";
 import { replyText, verifySignature, type LineWebhookBody } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { getLineAccount, renderHome } from "./site";
-import { KvStore } from "./store";
+import { admin } from "./adminRoutes";
+import { D1Stats } from "./stats";
+import { bangkokDay, KvStore } from "./store";
 import { GROUP_TYPES, isGroupType } from "./groupType";
 import { isTone, type Tone } from "./tone";
 import richMenuImage from "../assets/line/richmenu.png";
@@ -20,6 +22,14 @@ app.use("*", async (c, next) => {
   if (url.hostname.startsWith("www.")) {
     url.hostname = url.hostname.slice(4);
     return c.redirect(url.toString(), 301);
+  }
+  await next();
+});
+
+/** admin.foxitranslate.com gets only the admin dashboard; nothing else answers there. */
+app.use("*", async (c, next) => {
+  if (new URL(c.req.url).hostname.startsWith("admin.")) {
+    return admin.fetch(c.req.raw, c.env, c.executionCtx);
   }
   await next();
 });
@@ -60,6 +70,7 @@ app.post("/webhook", (c) => {
     translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL),
     reply: (token: string, messages: { text: string; quoteToken?: string }[]) =>
       replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages),
+    stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
   };
 
   // A signed request proves LINE is set up, so make sure the rich menu is installed

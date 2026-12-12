@@ -11,7 +11,7 @@ Website: **https://foxitranslate.com** (the landing page from the brand kit, plu
 - Translates every text message into the group's languages (default: Thai and English), quoting the original. Each line is a language tag, then the text: `[EN] Work starts at 8 am tomorrow.`
 - Stays quiet when there is nothing to translate (stickers, emoji-only messages, links, numbers). These never reach the AI.
 - `/lang` shows the group's languages, `/lang en zh` sets them, `/off` pauses Foxi in the group, `/on` turns it back on, `/help` lists commands.
-- `/type hotel` (also restaurant, realestate, factory, construction, business, tour, family, friends, none): tells Foxi what the group is for. Each type sets a tone and adds context, like exact property terms for real estate or plain instructions for factories. `/tone` still overrides it.
+- `/type hotel` (also restaurant, realestate, factory, construction, business, recruitment, tour, family, friends, none): tells Foxi what the group is for. Each type sets a tone and adds context, like exact property terms for real estate or plain instructions for factories. `/tone` still overrides it.
 - `/tone formal`, `/tone clear`, `/tone casual`, `/tone auto` (default): how formal translations are. Auto matches each speaker but never gets more casual than they wrote. Thai translations leave out ครับ/ค่ะ, since Foxi can't know the speaker's gender.
 - Answers LINE at once, then translates in the background and replies with the free reply token.
 - A rich menu in the 1:1 chat: Add to group, How it works, Languages, Pricing, Upgrade, Help.
@@ -86,3 +86,23 @@ npx wrangler kv key put --binding FOXI_KV "plan:<groupId>" pro --remote
 | `src/richmenu.ts` | Installs the rich menu on LINE, once per version |
 | `src/site.ts`, `public/` | The website at foxitranslate.com |
 | `brand/`, `assets/line/` | LINE image sources and rendered PNGs |
+
+## Admin dashboard (admin.foxitranslate.com)
+
+Usage counts for the owner: groups joined and removed, translations per day, language pairs,
+business types, free-limit hits, week-one retention, and a groups table with CSV export.
+
+- **What's counted:** daily counts in the D1 database `foxi-stats` (`migrations/`). No message
+  text, names or photos. Groups are stored as a keyed hash of their LINE ID (`src/stats.ts`), so
+  the database never holds the ID itself. Counting can fail without affecting translation.
+- **Page:** built from the canvas design with `python3 scripts/build-admin.py`
+  (`design/admin.dc.html` + `scripts/admin-page.js` → `src/admin-page/page.html`, bundled into the
+  Worker so it's never a public file). Rebuild after changing either.
+- **Sign-in:** Cloudflare Access. The admin site answers `503 locked` until both
+  `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are set; after that every request's Access token is
+  checked in the Worker as well (`src/access.ts`).
+- **Database changes:** add a file to `migrations/`, then
+  `npx wrangler d1 migrations apply foxi-stats --remote`.
+- **Local preview:** put `DEV_ROUTES=1` in `.dev.vars`, run
+  `npx wrangler dev --local-upstream admin.localhost`, open http://admin.localhost:8787/.
+

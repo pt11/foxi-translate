@@ -6,15 +6,24 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   // Bundle the rich menu PNG so the Worker can upload it to LINE itself.
-  "rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
+  // The admin page is bundled too, so it's never a public static file.
+  "rules": [
+    { "type": "Data", "globs": ["**/*.png"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
+  ],
   "ai": { "binding": "AI" },
+  // Usage counts for admin.foxitranslate.com (migrations/).
+  "d1_databases": [
+    { "binding": "STATS", "database_name": "foxi-stats", "database_id": "77e1b399-f427-4676-a76c-091173b1e777", "migrations_dir": "migrations" }
+  ],
   // Website files. The Worker runs first so it can redirect www and fill in the home page.
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
   // Keep the old *.workers.dev address working too (LINE webhooks may still point at it).
   "workers_dev": true,
   "routes": [
     { "pattern": "foxitranslate.com", "custom_domain": true },
-    { "pattern": "www.foxitranslate.com", "custom_domain": true }
+    { "pattern": "www.foxitranslate.com", "custom_domain": true },
+    { "pattern": "admin.foxitranslate.com", "custom_domain": true }
   ],
   "kv_namespaces": [
     { "binding": "FOXI_KV", "id": "226bf4b0cfa84dc6aa3fbc07026274e4" }
@@ -24,6 +33,8 @@
     // If it fails, Foxi falls back to @cf/meta/m2m100-1.2b.
     "FOXI_MODEL": "@cf/aisingapore/gemma-sea-lion-v4-27b-it"
   }
+  // Admin site (admin.foxitranslate.com) stays locked until these two are set as vars:
+  //   ACCESS_TEAM_DOMAIN (e.g. "yourteam.cloudflareaccess.com") and ACCESS_AUD (the Access app's AUD tag).
   // Secrets (set with `npx wrangler secret put <NAME>`, never in this file):
   //   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN
 }

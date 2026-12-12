@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { handleEvent, type BotDeps } from "../src/bot";
 import type { LineEvent, OutgoingText } from "../src/line";
 import type { Plan } from "../src/plans";
+import type { ChatKind, Stats } from "../src/stats";
 import type { Store } from "../src/store";
 import type { TranslationResult, Translator } from "../src/translate";
 
@@ -57,6 +58,15 @@ function groupMessage(text: string): LineEvent {
     source: { type: "group", groupId: "G1", userId: "U1" },
     message: { type: "text", id: "m1", text, quoteToken: "q1" },
   };
+}
+
+class RecordingStats implements Stats {
+  calls: [string, string, string, unknown?][] = [];
+  async joined(id: string, kind: ChatKind) { this.calls.push(["joined", id, kind]); }
+  async left(id: string, kind: ChatKind) { this.calls.push(["left", id, kind]); }
+  async translated(id: string, kind: ChatKind, t: unknown) { this.calls.push(["translated", id, kind, t]); }
+  async limitHit(id: string, kind: ChatKind) { this.calls.push(["limitHit", id, kind]); }
+  async settings(id: string, kind: ChatKind, s: unknown) { this.calls.push(["settings", id, kind, s]); }
 }
 
 describe("handleEvent", () => {
@@ -228,5 +238,58 @@ describe("handleEvent", () => {
     await handleEvent(groupMessage("/type spaceship"), deps);
     expect(replies[1][0].text).toContain("Types: hotel");
     expect(store.types.has("G1")).toBe(false);
+  });
+
+  describe("usage counts", () => {
+    let stats: RecordingStats;
+    beforeEach(() => {
+      stats = new RecordingStats();
+      deps.stats = stats;
+    });
+
+    it("counts joins, follows, removals and blocks", async () => {
+      await handleEvent({ type: "join", replyToken: "rt", source: { type: "group", groupId: "G1" } }, deps);
+      await handleEvent({ type: "follow", replyToken: "rt", source: { type: "user", userId: "U1" } }, deps);
+      await handleEvent({ type: "leave", source: { type: "group", groupId: "G1" } }, deps);
+      await handleEvent({ type: "unfollow", source: { type: "user", userId: "U1" } }, deps);
+      expect(stats.calls).toEqual([
+        ["joined", "G1", "group"],
+        ["joined", "U1", "user"],
+        ["left", "G1", "group"],
+        ["left", "U1", "user"],
+      ]);
+    });
+
+    it("counts a translation with its languages and plan, never the text", async () => {
+      await handleEvent(groupMessage("พรุ่งนี้เริ่มงาน 8 โมง"), deps);
+      expect(stats.calls).toHaveLength(1);
+      const [name, id, kind, t] = stats.calls[0];
+      expect([name, id, kind]).toEqual(["translated", "G1", "group"]);
+      expect(t).toMatchObject({ source: "th", targets: ["en"], plan: "free" });
+      expect(JSON.stringify(t)).not.toContain("พรุ่งนี้");
+      expect(JSON.stringify(t)).not.toContain("Work starts");
+    });
+
+    it("counts the free limit once a day", async () => {
+      store.usage.set(`G1:${DAY}`, 50);
+      await handleEvent(groupMessage("hello"), deps);
+      await handleEvent(groupMessage("hello again"), deps);
+      expect(stats.calls).toEqual([["limitHit", "G1", "group"]]);
+    });
+
+    it("records the business type and languages when a group sets them", async () => {
+      await handleEvent(groupMessage("/type recruitment"), deps);
+      await handleEvent(groupMessage("/lang th my"), deps);
+      expect(stats.calls).toEqual([
+        ["settings", "G1", "group", { type: "recruitment" }],
+        ["settings", "G1", "group", { langs: ["th", "my"] }],
+      ]);
+    });
+
+    it("keeps translating when counting fails", async () => {
+      stats.translated = async () => { throw new Error("D1 down"); };
+      await handleEvent(groupMessage("hello"), deps);
+      expect(replies).toHaveLength(1);
+    });
   });
 });

@@ -3,6 +3,7 @@ import { GROUP_TYPES } from "./groupType";
 import { chatIdOf, type LineEvent, type OutgoingText } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
+import { noStats, type ChatKind, type Stats } from "./stats";
 import { bangkokDay, type Store } from "./store";
 import { DEFAULT_TONE, type Tone } from "./tone";
 import { hasTranslatableText } from "./text";
@@ -13,22 +14,44 @@ export interface BotDeps {
   translator: Translator;
   reply(replyToken: string, messages: OutgoingText[]): Promise<void>;
   now?: () => Date;
+  /** Usage counts for the admin dashboard. */
+  stats?: Stats;
+}
+
+/** Counting must never break the bot: failures are logged and ignored. */
+async function track(p: Promise<void>): Promise<void> {
+  try {
+    await p;
+  } catch (err) {
+    console.error(`Stats failed: ${err instanceof Error ? err.message : "unknown error"}`);
+  }
 }
 
 /** Handles one LINE webhook event. Never stores or logs message text. */
 export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void> {
   const { store, translator, reply } = deps;
+  const stats = deps.stats ?? noStats;
   const replyToken = event.replyToken;
   const chatId = chatIdOf(event.source);
-  if (!replyToken || !chatId) return;
+  const kind: ChatKind = event.source?.groupId ? "group" : event.source?.roomId ? "room" : "user";
+  if (!chatId) return;
+
+  // Removed from a group, or blocked: LINE sends no reply token for these.
+  if (event.type === "leave" || event.type === "unfollow") {
+    await track(stats.left(chatId, kind));
+    return;
+  }
+  if (!replyToken) return;
 
   if (event.type === "follow") {
     await reply(replyToken, [{ text: say.GREETING }]);
+    await track(stats.joined(chatId, kind));
     return;
   }
 
   if (event.type === "join") {
     await reply(replyToken, [{ text: say.joined(await store.getLanguages(chatId)) }]);
+    await track(stats.joined(chatId, kind));
     return;
   }
 
@@ -60,6 +83,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
       await store.setGroupType(chatId, command.type);
       await store.setTone(chatId, null);
       await reply(replyToken, [{ text: say.typeSet(command.type) }]);
+      await track(stats.settings(chatId, kind, { type: command.type }));
     } else if (command.kind === "unknownType") {
       await reply(replyToken, [{ text: say.UNKNOWN_TYPE }]);
     } else if (command.kind === "setTone") {
@@ -78,6 +102,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
       } else {
         await store.setLanguages(chatId, command.langs);
         await reply(replyToken, [{ text: say.languagesSet(command.langs) }]);
+        await track(stats.settings(chatId, kind, { langs: command.langs }));
       }
     }
     return;
@@ -88,20 +113,32 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   if (await store.isPaused(chatId)) return;
 
   const day = bangkokDay(deps.now?.() ?? new Date());
-  const { dailyTranslations } = PLAN_LIMITS[await store.getPlan(chatId)];
+  const plan = await store.getPlan(chatId);
+  const { dailyTranslations } = PLAN_LIMITS[plan];
   if (dailyTranslations !== null && (await store.getUsage(chatId, day)) >= dailyTranslations) {
     if (await store.claimLimitNotice(chatId, day)) {
       await reply(replyToken, [{ text: say.DAILY_LIMIT }]);
+      await track(stats.limitHit(chatId, kind));
     }
     return;
   }
 
   const [langs, style] = await Promise.all([store.getLanguages(chatId), styleOf(store, chatId)]);
+  const started = Date.now();
   const result = await translator.translate(text, langs, style);
   if (!result || result.translations.length === 0) return; // nothing to translate: stay quiet
 
   await reply(replyToken, [{ text: say.formatTranslations(result.translations), quoteToken }]);
   await store.incrementUsage(chatId, day);
+  await track(
+    stats.translated(chatId, kind, {
+      source: result.source_language,
+      targets: result.translations.map((t) => t.language),
+      langs,
+      plan,
+      ms: Date.now() - started,
+    }),
+  );
 }
 
 /** The group's tone (its own, else its type's, else auto) and its type's context. */
