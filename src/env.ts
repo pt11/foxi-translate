@@ -1,12 +1,14 @@
 export interface Env {
   /** KV namespace holding per-chat settings and daily usage counters. Never message text. */
   FOXI_KV: KVNamespace;
+  /** Workers AI binding used for translation. */
+  AI: Ai;
   /** LINE Messaging API channel secret (secret). */
   LINE_CHANNEL_SECRET: string;
   /** LINE Messaging API long-lived channel access token (secret). */
   LINE_CHANNEL_ACCESS_TOKEN: string;
-  /** Claude API key (secret). */
-  ANTHROPIC_API_KEY: string;
-  /** Optional override of the Claude model id (wrangler var). */
+  /** Workers AI model used for translation and language detection (wrangler var). */
   FOXI_MODEL?: string;
+  /** "1" turns on /dev routes. Only ever set in .dev.vars for local testing. */
+  DEV_ROUTES?: string;
 }

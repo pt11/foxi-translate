@@ -10,6 +10,9 @@ class MemoryStore implements Store {
   plans = new Map<string, Plan>();
   usage = new Map<string, number>();
   notices = new Set<string>();
+  paused = new Set<string>();
+  async isPaused(id: string) { return this.paused.has(id); }
+  async setPaused(id: string, p: boolean) { if (p) this.paused.add(id); else this.paused.delete(id); }
   async getLanguages(id: string) { return this.langs.get(id) ?? ["th", "en"]; }
   async setLanguages(id: string, l: string[]) { this.langs.set(id, l); }
   async getPlan(id: string) { return this.plans.get(id) ?? "free"; }
@@ -126,6 +129,42 @@ describe("handleEvent", () => {
       deps,
     );
     expect(replies).toEqual([]);
+    expect(translator.calls).toEqual([]);
+  });
+
+  it("skips emoji-only messages, links and numbers without calling the translator", async () => {
+    for (const text of ["👍", "😂😂😂", "🙏🏻", "https://example.com", "555", "!!", "$ $"]) {
+      await handleEvent(groupMessage(text), deps);
+    }
+    expect(translator.calls).toEqual([]);
+    expect(replies).toEqual([]);
+  });
+
+  it("pauses with /off and resumes with /on", async () => {
+    await handleEvent(groupMessage("/off"), deps);
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน"), deps);
+    expect(translator.calls).toEqual([]);
+    expect(replies[0][0].text).toContain("paused");
+
+    await handleEvent(groupMessage("/lang en zh"), deps); // commands still work while paused
+    expect(await store.getLanguages("G1")).toEqual(["en", "zh"]);
+
+    await handleEvent(groupMessage("/on"), deps);
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน"), deps);
+    expect(translator.calls).toHaveLength(1);
+    expect(replies[2][0].text).toContain("back on");
+  });
+
+  it("answers every rich menu tile and ignores unknown postbacks", async () => {
+    for (const tile of ["add", "how", "lang", "pricing", "upgrade", "help", "nope"]) {
+      await handleEvent(
+        { type: "postback", replyToken: "rt", source: { type: "user", userId: "U1" }, postback: { data: `menu=${tile}` } },
+        deps,
+      );
+    }
+    expect(replies).toHaveLength(6);
+    expect(replies[0][0].text).toContain("Invite");
+    expect(replies[2][0].text).toContain("TH · EN");
     expect(translator.calls).toEqual([]);
   });
 });

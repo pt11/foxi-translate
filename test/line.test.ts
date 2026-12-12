@@ -1,11 +1,16 @@
-import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { chatIdOf, verifySignature } from "../src/line";
 
 describe("verifySignature", () => {
   const secret = "test-secret";
   const body = JSON.stringify({ events: [] });
-  const good = createHmac("sha256", secret).update(body).digest("base64");
+  let good = "";
+
+  beforeAll(async () => {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)));
+    good = btoa(String.fromCharCode(...mac));
+  });
 
   it("accepts a correct signature", async () => {
     expect(await verifySignature(secret, body, good)).toBe(true);

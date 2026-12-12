@@ -18,7 +18,9 @@ export interface LineEvent {
   type: string;
   replyToken?: string;
   source?: LineSource;
-  message?: { type: string } & Partial<LineTextMessage>;
+  message?: { type: string; id?: string; text?: string; quoteToken?: string };
+  /** Present on postback events, e.g. rich menu taps. */
+  postback?: { data: string };
   /** Present on webhook redeliveries. */
   deliveryContext?: { isRedelivery: boolean };
 }

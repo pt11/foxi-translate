@@ -16,9 +16,15 @@ export function joined(langs: string[]): string {
 export const HELP =
   "Foxi translates every message into the group's languages.\n\n" +
   "/lang  show this group's languages\n" +
+  "/off  pause Foxi in this group\n" +
+  "/on  turn Foxi back on\n" +
   "/lang en zh  translate into English and Chinese\n" +
   "/help  show this message\n\n" +
   "Codes: th en zh my lo km ja ko vi id ms tl hi …";
+
+export const PAUSED = "Foxi is paused in this group. Type /on to turn it back on.\n\nFoxi หยุดแปลในกลุ่มนี้แล้ว พิมพ์ /on เพื่อเปิดอีกครั้ง";
+
+export const RESUMED = "Foxi is back on. Just chat as usual.\n\nFoxi กลับมาแล้ว คุยกันตามปกติได้เลย";
 
 export function currentLanguages(langs: string[]): string {
   return `This group's languages: ${langs.map(tag).join(" · ")}\nType /lang en zh to change them.`;
@@ -44,3 +50,29 @@ export const DAILY_LIMIT =
 export function formatTranslations(translations: { language: string; text: string }[]): string {
   return translations.map((t) => `[${tag(t.language)}] ${t.text}`).join("\n");
 }
+
+/* Answers to rich menu taps (1:1 chat with Foxi). */
+
+export const MENU_ADD_TO_GROUP =
+  "To add Foxi to a group:\n" +
+  "1. Open the group in LINE.\n" +
+  "2. Tap the menu (≡), then Invite.\n" +
+  "3. Pick Foxi Translate from your friends.\n" +
+  "Foxi joins and starts translating right away.\n\n" +
+  "เปิดกลุ่ม แตะเมนู (≡) > เชิญ แล้วเลือก Foxi Translate";
+
+export const MENU_HOW_IT_WORKS =
+  "1. Add Foxi as a friend.\n" +
+  "2. Invite Foxi to your group.\n" +
+  "3. Chat as usual. Foxi detects each language and posts the translation right under it.\n\n" +
+  "Type /lang en zh in the group to choose its languages.";
+
+export const MENU_PRICING =
+  "Free: ฿0. 1 group, 50 translations a day, 2 languages per group.\n" +
+  "Pro: unlimited translations, up to 5 languages per group.\n" +
+  "Business: many groups on one bill. Let's talk.\n\n" +
+  "Prices in Thai baht, VAT included.";
+
+export const MENU_UPGRADE =
+  "Pro upgrades open soon. Until then, every group can use Foxi free: 50 translations a day.\n\n" +
+  "อัปเกรดเป็น Pro ได้เร็วๆ นี้";

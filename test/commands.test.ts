@@ -6,6 +6,8 @@ import { bangkokDay } from "../src/store";
 describe("parseCommand", () => {
   it("reads /help and /lang", () => {
     expect(parseCommand("/help")).toEqual({ kind: "help" });
+    expect(parseCommand("/off")).toEqual({ kind: "off" });
+    expect(parseCommand("/ON")).toEqual({ kind: "on" });
     expect(parseCommand(" /LANG ")).toEqual({ kind: "showLanguages" });
   });
   it("reads language codes, aliases and separators", () => {

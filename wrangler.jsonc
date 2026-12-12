@@ -5,13 +5,15 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
   "kv_namespaces": [
     { "binding": "FOXI_KV", "id": "226bf4b0cfa84dc6aa3fbc07026274e4" }
   ],
   "vars": {
-    // Claude model used for translation. Change it here, then redeploy.
-    "FOXI_MODEL": "claude-opus-5-5"
+    // Workers AI model for translation and language detection. Change it here, then redeploy.
+    // If it fails, Foxi falls back to @cf/meta/m2m100-1.2b.
+    "FOXI_MODEL": "@cf/aisingapore/gemma-sea-lion-v4-27b-it"
   }
   // Secrets (set with `npx wrangler secret put <NAME>`, never in this file):
-  //   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN, ANTHROPIC_API_KEY
+  //   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN
 }

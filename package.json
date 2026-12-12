@@ -8,16 +8,17 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
-    "zod": "^4.6.7"
+    "typecheck": "tsc --noEmit",
+    "richmenu": "node scripts/setup-richmenu.mjs",
+    "render:brand": "sh scripts/render-brand.sh"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "hono": "^5.0.2"
   }
 }

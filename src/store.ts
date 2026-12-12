@@ -6,6 +6,7 @@ import { DEFAULT_LANGUAGES } from "./plans";
  * Keys:
  *   langs:<chatId>             JSON array of language codes
  *   plan:<chatId>              "free" | "pro" (set by hand for now)
+ *   off:<chatId>               "1" while translation is paused with /off
  *   usage:<chatId>:<day>       translations used that day (expires after 2 days)
  *   notice:<chatId>:<day>      "1" once the daily-limit note was posted
  */
@@ -13,6 +14,8 @@ export interface Store {
   getLanguages(chatId: string): Promise<string[]>;
   setLanguages(chatId: string, langs: string[]): Promise<void>;
   getPlan(chatId: string): Promise<Plan>;
+  isPaused(chatId: string): Promise<boolean>;
+  setPaused(chatId: string, paused: boolean): Promise<void>;
   getUsage(chatId: string, day: string): Promise<number>;
   incrementUsage(chatId: string, day: string): Promise<void>;
   /** Returns true the first time it is called for this chat and day. */
@@ -41,6 +44,15 @@ export class KvStore implements Store {
 
   async getPlan(chatId: string): Promise<Plan> {
     return (await this.kv.get(`plan:${chatId}`)) === "pro" ? "pro" : "free";
+  }
+
+  async isPaused(chatId: string): Promise<boolean> {
+    return (await this.kv.get(`off:${chatId}`)) === "1";
+  }
+
+  async setPaused(chatId: string, paused: boolean): Promise<void> {
+    if (paused) await this.kv.put(`off:${chatId}`, "1");
+    else await this.kv.delete(`off:${chatId}`);
   }
 
   async getUsage(chatId: string, day: string): Promise<number> {

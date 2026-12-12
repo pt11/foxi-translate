@@ -2,33 +2,39 @@
 
 A LINE bot that translates group chats. Add Foxi to a LINE group, everyone types in their own language, and Foxi replies under each message with the translation for the rest of the group.
 
-It runs as a Cloudflare Worker and uses Claude for translation.
+It runs as a Cloudflare Worker (Hono) and translates with Workers AI: SEA-LION v4, a model tuned for Southeast Asian languages, with m2m100 as a backup if it fails.
 
 ## What it does
 
 - Translates every text message into the group's languages (default: Thai and English), quoting the original. Each line is a language tag, then the text: `[EN] Work starts at 8 am tomorrow.`
-- Stays quiet when there is nothing to translate (stickers, emoji, links).
-- `/lang` shows the group's languages, `/lang en zh` sets them, `/help` lists commands.
+- Stays quiet when there is nothing to translate (stickers, emoji-only messages, links, numbers). These never reach the AI.
+- `/lang` shows the group's languages, `/lang en zh` sets them, `/off` pauses Foxi in the group, `/on` turns it back on, `/help` lists commands.
+- Answers LINE at once, then translates in the background and replies with the free reply token.
+- A rich menu in the 1:1 chat: Add to group, How it works, Languages, Pricing, Upgrade, Help.
 - Free plan: 2 languages and 50 translations per group per day (resets at midnight Thailand time). Pro: 5 languages, unlimited.
 - Greets people who add Foxi as a friend, and introduces itself when added to a group.
 
 ## Privacy
 
-Foxi stores only each chat's language setting, plan, and a daily counter in Cloudflare KV. Message text is sent to Claude to be translated and is never stored or logged by the Worker.
+Foxi stores only each chat's language setting, plan, and a daily counter in Cloudflare KV. Message text is translated by Workers AI inside Cloudflare and is never stored or logged by the Worker.
 
 ## Setup
 
 1. Install: `npm install`
 2. In the [LINE Developers console](https://developers.line.biz/console/), create a Messaging API channel for your LINE Official Account. Copy the **Channel secret** and issue a **Channel access token (long-lived)**.
-3. Get a Claude API key from the [Claude Console](https://platform.claude.com/).
-4. Store the three secrets in Cloudflare (each command asks you to paste the value):
+3. Store the two secrets in Cloudflare (each command asks you to paste the value):
    ```bash
    npx wrangler secret put LINE_CHANNEL_SECRET
    npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
-   npx wrangler secret put ANTHROPIC_API_KEY
    ```
-5. Deploy: `npm run deploy`
-6. In the LINE console, set the webhook URL to `https://<your-worker>.workers.dev/webhook`, turn on **Use webhook**, and press **Verify**. In the LINE Official Account Manager, turn on **Allow bot to join group chats** and turn off auto-reply messages.
+4. Deploy: `npm run deploy`
+5. In the LINE console, set the webhook URL to `https://<your-worker>.workers.dev/webhook`, turn on **Use webhook**, and press **Verify**. In the LINE Official Account Manager, turn on **Allow bot to join group chats** and turn off auto-reply messages.
+
+6. Upload the brand images:
+   - Rich menu: `LINE_CHANNEL_ACCESS_TOKEN=... npm run richmenu` uploads `assets/line/richmenu.png` and makes it everyone's menu.
+   - Profile image (`assets/line/profile.png`, 640×640) and cover (`assets/line/cover.png`, 1080×878): LINE has no API for these, so upload them in the LINE Official Account Manager under Settings > Account settings.
+
+   The images are drawn from `brand/*.html` (brand kit board 07). After editing those, run `npm run render:brand` (needs Google Chrome).
 
 ## Development
 
@@ -36,6 +42,10 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
 npm test            # unit tests
 npm run typecheck
 npm run dev         # local Worker; put secrets in .dev.vars (see .dev.vars.example)
+# With DEV_ROUTES=1 in .dev.vars, try a translation without LINE:
+curl -X POST localhost:8787/dev/translate -H 'content-type: application/json' \
+  -d '{"text":"พรุ่งนี้เข้างาน 8 โมงเช้านะครับ","targets":["th","en","zh"]}'
+
 ```
 
 ## Upgrading a group to Pro
@@ -50,10 +60,13 @@ npx wrangler kv key put --binding FOXI_KV "plan:<groupId>" pro --remote
 
 | File | Role |
 | --- | --- |
-| `src/index.ts` | Worker entry: checks the LINE signature, hands events to the bot |
+| `src/index.ts` | Hono app: checks the LINE signature, hands events to the bot |
 | `src/bot.ts` | What Foxi does for each event |
-| `src/translate.ts` | Claude translation call and prompt |
-| `src/commands.ts` | `/lang` and `/help` parsing |
+| `src/translate.ts` | Workers AI translation (SEA-LION, m2m100 backup) and prompt |
+| `src/text.ts` | Emoji-only check and script-based language guess |
+| `src/commands.ts` | `/lang`, `/on`, `/off`, `/help` parsing |
 | `src/messages.ts` | Everything Foxi says |
 | `src/store.ts` | KV settings and daily usage |
 | `src/plans.ts` | Free and Pro limits |
+| `scripts/setup-richmenu.mjs` | Uploads the rich menu to LINE |
+| `brand/`, `assets/line/` | LINE image sources and rendered PNGs |
