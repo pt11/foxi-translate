@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "foxi-translate",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    { "binding": "FOXI_KV", "id": "226bf4b0cfa84dc6aa3fbc07026274e4" }
+  ],
+  "vars": {
+    // Claude model used for translation. Change it here, then redeploy.
+    "FOXI_MODEL": "claude-opus-5-5"
+  }
+  // Secrets (set with `npx wrangler secret put <NAME>`, never in this file):
+  //   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN, ANTHROPIC_API_KEY
+}

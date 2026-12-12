@@ -1,0 +1,95 @@
+/** Minimal LINE Messaging API types and calls used by Foxi. */
+
+export interface LineSource {
+  type: "user" | "group" | "room";
+  userId?: string;
+  groupId?: string;
+  roomId?: string;
+}
+
+export interface LineTextMessage {
+  type: "text";
+  id: string;
+  text: string;
+  quoteToken?: string;
+}
+
+export interface LineEvent {
+  type: string;
+  replyToken?: string;
+  source?: LineSource;
+  message?: { type: string } & Partial<LineTextMessage>;
+  /** Present on webhook redeliveries. */
+  deliveryContext?: { isRedelivery: boolean };
+}
+
+export interface LineWebhookBody {
+  destination?: string;
+  events: LineEvent[];
+}
+
+export interface OutgoingText {
+  text: string;
+  quoteToken?: string;
+}
+
+/** The id Foxi keys settings by: the group, room, or 1:1 user. */
+export function chatIdOf(source: LineSource | undefined): string | null {
+  if (!source) return null;
+  return source.groupId ?? source.roomId ?? source.userId ?? null;
+}
+
+function toBase64(bytes: ArrayBuffer): string {
+  let s = "";
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+/** Checks the x-line-signature header: base64(HMAC-SHA256(channelSecret, rawBody)). */
+export async function verifySignature(
+  channelSecret: string,
+  rawBody: string,
+  signature: string | null,
+): Promise<boolean> {
+  if (!signature || !channelSecret) return false;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(channelSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+  const expected = toBase64(mac);
+  if (expected.length !== signature.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  return diff === 0;
+}
+
+/** LINE caps a text message at 5000 characters. */
+const MAX_TEXT = 5000;
+
+export async function replyText(
+  accessToken: string,
+  replyToken: string,
+  messages: OutgoingText[],
+): Promise<void> {
+  const body = {
+    replyToken,
+    messages: messages.slice(0, 5).map((m) => ({
+      type: "text",
+      text: m.text.length > MAX_TEXT ? m.text.slice(0, MAX_TEXT - 1) + "…" : m.text,
+      ...(m.quoteToken ? { quoteToken: m.quoteToken } : {}),
+    })),
+  };
+  const res = await fetch("https://api.line.me/v2/bot/message/reply", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    // Log status only: the response can echo message content.
+    console.error(`LINE reply failed: ${res.status}`);
+  }
+}

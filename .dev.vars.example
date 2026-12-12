@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local `npm run dev`. Never commit .dev.vars.
+LINE_CHANNEL_SECRET=
+LINE_CHANNEL_ACCESS_TOKEN=
+ANTHROPIC_API_KEY=
