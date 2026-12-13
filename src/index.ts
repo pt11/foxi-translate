@@ -6,10 +6,11 @@ import { groupCode } from "./admin";
 import { feedbackText, type FeedbackNote } from "./feedback";
 import { helpCard, limitCard, welcomeCard } from "./cards";
 import { groupSettingsFor } from "./liffApi";
+import { renderSVG } from "uqr";
 import { settingsUrl, signGroup } from "./groupLink";
 import { profileLanguage, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
 import { ensureRichMenu } from "./richmenu";
-import { canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "./site";
+import { addFriendUrl, canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "./site";
 import { admin } from "./adminRoutes";
 import { chatHash, cleanUpStats, D1Stats } from "./stats";
 import { bangkokDay, KvStore } from "./store";
@@ -62,6 +63,24 @@ app.get("/health", (c) => c.text("Foxi Translate is running."));
  * The page sends its LIFF access token; the group comes from the signed code in its link.
  * Off (404) until LIFF_ID and LIFF_CHANNEL_ID are set in wrangler.jsonc.
  */
+/** What the Group settings page needs before it starts: its LIFF ID and Foxi's add-friend link. */
+app.get("/liff/api/config", async (c) => {
+  if (!c.env.LIFF_ID || !c.env.LIFF_CHANNEL_ID) return c.text("Not found", 404);
+  const account = await getLineAccount(c.env.FOXI_KV, c.env.LINE_CHANNEL_ACCESS_TOKEN).catch(() => null);
+  c.header("Cache-Control", "public, max-age=300");
+  return c.json({ liffId: c.env.LIFF_ID, addUrl: account ? addFriendUrl(account) : null });
+});
+
+/** QR code of a Group settings link, for people who opened it on a computer. Only ever this LIFF app's link. */
+app.get("/liff/api/qr", (c) => {
+  if (!c.env.LIFF_ID) return c.text("Not found", 404);
+  const code = c.req.query("g") ?? "";
+  if (!/^[\w.-]{1,300}$/.test(code)) return c.text("Bad request", 400);
+  c.header("Content-Type", "image/svg+xml");
+  c.header("Cache-Control", "public, max-age=86400");
+  return c.body(renderSVG(settingsUrl(c.env.LIFF_ID, code), { border: 2 }));
+});
+
 app.get("/liff/api/group", async (c) => {
   const env = c.env;
   if (!env.LIFF_ID || !env.LIFF_CHANNEL_ID) return c.text("Not found", 404);

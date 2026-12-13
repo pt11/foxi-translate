@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0A0A">
+<title>Group settings · Foxi Translate</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600&family=Noto+Sans+Myanmar:wght@400;600&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+SC:wght@400;600&family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0A0A0A; --card: #1C1C1C; --grey: #2E2E2E; --line: #262626; --soft: #D6D6D6; --muted: #9A9A9A; --yellow: #FFEA00; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: #FFFFFF; }
+  body {
+    font-family: Inter, "Noto Sans Thai", "Noto Sans Myanmar", "Noto Sans JP", "Noto Sans SC", "Noto Sans TC", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  body.my { line-height: 1.8; }
+  button, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  a { color: var(--yellow); }
+  [hidden] { display: none !important; }
+
+  .top { display: flex; justify-content: flex-end; padding: 10px 14px 0; }
+  .ui-lang { background: var(--card); border: 1px solid var(--grey); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--soft); }
+
+  main { flex: 1; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 22px; }
+  .label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .hint { font-size: 13px; color: var(--muted); }
+  .warn { font-size: 13px; color: var(--yellow); }
+
+  .group { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--grey); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .group-text { flex: 1; min-width: 0; }
+  .group-name { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .badge { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--grey); }
+  .badge.pro { background: var(--yellow); color: var(--ink); }
+
+  .section { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: none; font-weight: 600; background: var(--grey); color: #FFFFFF; }
+  .chip[aria-pressed="true"] { background: var(--yellow); color: var(--ink); }
+  .chip small { font-size: 11px; font-weight: 700; opacity: 0.6; }
+  .chip.more { background: transparent; border: 1px dashed #5A5A5A; color: var(--soft); font-weight: 500; }
+
+  .segmented { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); }
+  .segmented button { flex: 1; min-width: 0; min-height: 44px; padding: 0 6px; border: none; border-radius: 999px; font-size: 14px; font-weight: 600; background: transparent; color: var(--soft); }
+  .segmented button[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); }
+  .segmented button { line-height: 1.2; overflow-wrap: anywhere; }
+  /* Myanmar tone names are long: two rows of two. */
+  body.my .segmented { display: grid; grid-template-columns: 1fr 1fr; border-radius: 26px; }
+  body.my .segmented button { padding: 6px; }
+
+  .select { width: 100%; min-height: 52px; padding: 0 16px; border: none; border-radius: 16px; background: var(--card); color: #FFFFFF; font-weight: 500; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+
+  footer { position: sticky; bottom: 0; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); background: var(--ink); }
+  .command { font: 500 14px ui-monospace, Menlo, monospace; color: var(--yellow); overflow-wrap: anywhere; }
+  .primary { width: 100%; min-height: 52px; border: none; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+  .primary:disabled { background: var(--grey); color: var(--muted); cursor: default; }
+  .secondary { width: 100%; min-height: 48px; border: 1px solid var(--grey); border-radius: 999px; background: transparent; color: #FFFFFF; font-size: 15px; font-weight: 600; }
+
+  .message { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px 24px; text-align: center; }
+  .message h1 { margin: 0; font-family: Archivo, Inter, "Noto Sans Thai", "Noto Sans Myanmar", "Noto Sans JP", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.25; }
+  body.th .message h1, body.my .message h1, body.ja .message h1, body.zh .message h1, body.zh-tw .message h1 { font-family: inherit; font-weight: 600; }
+  .message p { margin: 0; color: var(--soft); }
+  .message .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .fox { width: 64px; height: 64px; margin: 0 auto; border-radius: 16px; }
+  .qr { width: 180px; height: 180px; margin: 6px auto 0; padding: 12px; background: #FFFFFF; border-radius: 20px; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .copybox { font: 500 15px ui-monospace, Menlo, monospace; color: var(--yellow); background: var(--card); border-radius: 16px; padding: 14px; text-align: left; overflow-wrap: anywhere; user-select: all; }
+</style>
+</head>
+<body>
+<div class="top"><select class="ui-lang" id="ui-lang" aria-label="Language">
+  <option value="th">ไทย</option><option value="my">မြန်မာ</option><option value="en">English</option>
+  <option value="zh">简体中文</option><option value="zh-tw">繁體中文</option><option value="ja">日本語</option>
+</select></div>
+
+<section class="message" id="screen-message">
+  <img class="fox" src="/favicon.png" alt="">
+  <h1 id="msg-title">…</h1>
+  <p id="msg-body"></p>
+  <div class="qr" id="msg-qr" hidden><img id="msg-qr-img" alt=""></div>
+  <div class="copybox" id="msg-copy" hidden></div>
+  <div class="actions" id="msg-actions"></div>
+</section>
+
+<div id="screen-settings" hidden style="display: contents">
+  <main>
+    <div class="group">
+      <div class="avatar" id="group-initials" aria-hidden="true"></div>
+      <div class="group-text"><div class="group-name" id="group-name"></div><div class="hint" id="group-members"></div></div>
+      <span class="badge" id="group-plan"></span>
+    </div>
+
+    <div class="section">
+      <div class="row"><div class="label" id="t-languages"></div><div class="hint" id="lang-count"></div></div>
+      <div class="chips" id="lang-chips" role="group"></div>
+      <div class="warn" id="lang-warn" role="status"></div>
+    </div>
+
+    <div class="section">
+      <div class="label" id="t-tone"></div>
+      <div class="segmented" id="tones" role="group"></div>
+      <div class="hint" id="tone-hint"></div>
+    </div>
+
+    <div class="section">
+      <label class="label" id="t-type" for="type-select"></label>
+      <select class="select" id="type-select"></select>
+    </div>
+  </main>
+  <footer>
+    <div class="hint" id="t-willpost"></div>
+    <div class="command" id="command"></div>
+    <button type="button" class="primary" id="apply"></button>
+  </footer>
+</div>
+
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script type="module" src="/liff/app.js"></script>
+</body>
+</html>

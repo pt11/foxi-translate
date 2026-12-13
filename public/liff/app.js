@@ -1,0 +1,330 @@
+// Group settings (LIFF). Opened from a Foxi card in a group: https://liff.line.me/<LIFF ID>?g=<signed group code>.
+// Shows the group's settings and posts the change into the group as the person, with liff.sendMessages.
+// The Worker checks who is asking and which group (src/liffApi.ts); this page never decides that.
+import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, pickUiLanguage, TONES, toneFor, TYPE_TONES } from "./logic.js";
+import { TEXT } from "./text.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const code = params.get("g") || "";
+const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+
+// Local preview only: ?mock=ok|notMember|removed|badLink|error|outside|nogroup|nosend fakes LINE and the API.
+const mock = ["localhost", "127.0.0.1"].includes(location.hostname) ? params.get("mock") : null;
+
+let ui = "en";
+let t = TEXT.en;
+let config = { liffId: "", addUrl: null };
+let view = null; // what is on screen, so a language switch can redraw it
+let before = null; // the group's settings as loaded
+let after = null; // as the person has changed them
+let maxLanguages = 2;
+let plan = "free";
+let showAll = false;
+
+/* ---------- language ---------- */
+
+function setUi(lang) {
+  ui = TEXT[lang] ? lang : "en";
+  t = TEXT[ui];
+  document.documentElement.lang = ui === "zh-tw" ? "zh-Hant" : ui === "zh" ? "zh-Hans" : ui;
+  document.body.className = ui;
+  document.title = `${t.title} · Foxi Translate`;
+  $("ui-lang").value = ui;
+  $("ui-lang").setAttribute("aria-label", t.uiLanguage);
+}
+
+$("ui-lang").addEventListener("change", (e) => {
+  try { localStorage.setItem("foxi-ui", e.target.value); } catch {}
+  setUi(e.target.value);
+  if (view) view();
+});
+
+/* ---------- message screens (C, D, E and the rest) ---------- */
+
+function button(label, onClick, cls = "primary") {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = cls;
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function link(label, href, cls = "primary") {
+  const a = document.createElement("a");
+  a.className = cls;
+  a.href = href;
+  a.textContent = label;
+  return a;
+}
+
+function closeButton() {
+  return liffReady() && window.liff.isInClient() ? button(t.close, () => window.liff.closeWindow(), "secondary") : null;
+}
+
+function message(title, body, actions = [], extra = {}) {
+  view = () => message(title, body, actions, extra);
+  $("screen-settings").hidden = true;
+  $("screen-message").hidden = false;
+  $("msg-title").textContent = typeof title === "function" ? title() : title;
+  $("msg-body").textContent = typeof body === "function" ? body() : body;
+  $("msg-qr").hidden = !extra.qr;
+  if (extra.qr) $("msg-qr-img").src = extra.qr;
+  $("msg-copy").hidden = !extra.copy;
+  if (extra.copy) $("msg-copy").textContent = extra.copy;
+  $("msg-actions").replaceChildren(...actions.map((a) => a()).filter(Boolean));
+}
+
+const show = {
+  loading: () => message(() => t.loading, ""),
+  outside: () =>
+    message(() => t.outsideTitle, () => `${t.outsideBody} ${t.outsideComputer}`, [() => link(t.openInLine, settingsLink())], {
+      qr: code ? `/liff/api/qr?g=${encodeURIComponent(code)}` : null,
+    }),
+  noGroup: () => message(() => t.noGroupTitle, () => t.noGroupBody, [closeButton]),
+  badLink: () => message(() => t.badLinkTitle, () => t.badLinkBody, [closeButton]),
+  notMember: () => message(() => t.notMemberTitle, () => t.notMemberBody, [closeButton]),
+  removed: () => message(() => t.removedTitle, () => t.removedBody, [() => (config.addUrl ? link(t.addFoxi, config.addUrl) : null), closeButton]),
+  error: () => message(() => t.errorTitle, () => t.errorBody, [() => button(t.retry, () => load()), closeButton]),
+  copy: (text) =>
+    message(() => t.copyTitle, () => t.copyBody, [
+      () =>
+        button(t.copy, async (e) => {
+          try {
+            await navigator.clipboard.writeText(text);
+            e.target.textContent = t.copied;
+          } catch {
+            getSelection()?.selectAllChildren($("msg-copy"));
+          }
+        }),
+      closeButton,
+    ], { copy: text }),
+};
+
+function settingsLink() {
+  return `https://liff.line.me/${config.liffId}${code ? `?g=${encodeURIComponent(code)}` : ""}`;
+}
+
+/* ---------- screen 1: the settings ---------- */
+
+function initials(name) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? [words[0], words[1]].map((w) => [...w][0]) : [...(words[0] || "?")].slice(0, 2);
+  return letters.join("").toUpperCase();
+}
+
+function renderSettings(group) {
+  view = () => renderSettings(group);
+  $("screen-message").hidden = true;
+  $("screen-settings").hidden = false;
+
+  $("group-initials").textContent = initials(group.name);
+  $("group-name").textContent = group.name;
+  $("group-members").textContent = group.members === null ? "" : fill(t.members, { n: group.members });
+  $("group-plan").textContent = plan === "pro" ? t.pro : t.free;
+  $("group-plan").className = `badge${plan === "pro" ? " pro" : ""}`;
+
+  $("t-languages").textContent = t.languages;
+  $("t-tone").textContent = t.tone;
+  $("t-type").textContent = t.type;
+  $("t-willpost").textContent = t.willPost;
+
+  renderLanguages();
+  renderTones();
+  renderTypes();
+  renderFooter();
+}
+
+function renderLanguages() {
+  const planName = plan === "pro" ? t.pro : t.free;
+  const count = fill(t.countHint, { n: after.langs.length, max: maxLanguages, plan: planName });
+  $("lang-count").replaceChildren(count);
+  if (plan !== "pro") {
+    const a = document.createElement("a");
+    a.href = "https://foxitranslate.com/pricing";
+    a.textContent = t.proHint;
+    $("lang-count").append(" · ", a);
+  }
+
+  // The group's saved languages first, then the rest in LANGUAGE_NAMES order. The order doesn't change while
+  // someone taps, so a chip never moves under their finger. 8 at first (plus any picked), all after "+ more".
+  const codes = [...before.langs, ...Object.keys(LANGUAGE_NAMES).filter((c) => !before.langs.includes(c))];
+  const visible = showAll ? codes : codes.filter((c, i) => i < Math.max(8, before.langs.length) || after.langs.includes(c));
+  const chips = visible.map((c) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.setAttribute("aria-pressed", String(after.langs.includes(c)));
+    b.lang = c === "zh-tw" ? "zh-Hant" : c;
+    const tagEl = document.createElement("small");
+    tagEl.textContent = c.toUpperCase();
+    b.append(LANGUAGE_NAMES[c], tagEl);
+    b.addEventListener("click", () => {
+      after.langs = after.langs.includes(c) ? after.langs.filter((x) => x !== c) : [...after.langs, c];
+      renderLanguages();
+      renderFooter();
+    });
+    return b;
+  });
+  if (codes.length > visible.length || showAll) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "chip more";
+    more.textContent = showAll ? t.fewer : fill(t.more, { n: codes.length - visible.length });
+    more.addEventListener("click", () => {
+      showAll = !showAll;
+      renderLanguages();
+    });
+    chips.push(more);
+  }
+  $("lang-chips").replaceChildren(...chips);
+  $("lang-chips").setAttribute("aria-label", t.languages);
+
+  $("lang-warn").textContent =
+    after.langs.length === 0 ? t.pickOne : after.langs.length > maxLanguages ? fill(t.tooMany, { plan: planName, max: maxLanguages }) : "";
+}
+
+function renderTones() {
+  $("tones").setAttribute("aria-label", t.tone);
+  $("tones").replaceChildren(
+    ...TONES.map((tone) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = t.tones[tone];
+      b.setAttribute("aria-pressed", String(after.tone === tone));
+      b.addEventListener("click", () => {
+        after.tone = tone;
+        renderTones();
+        renderFooter();
+      });
+      return b;
+    }),
+  );
+  $("tone-hint").textContent = t.toneHints[after.tone];
+}
+
+function renderTypes() {
+  const select = $("type-select");
+  const option = (value, label) => Object.assign(document.createElement("option"), { value, textContent: label });
+  select.replaceChildren(option("", t.typeNone), ...Object.keys(TYPE_TONES).map((k) => option(k, t.types[k])));
+  select.value = after.type || "";
+}
+
+$("type-select").addEventListener("change", (e) => {
+  after.type = e.target.value || null;
+  after.tone = toneFor({ tone: null, type: after.type }); // a new type brings its own tone, as /type does
+  renderTones();
+  renderFooter();
+});
+
+function renderFooter() {
+  const cmd = commandFor(before, after);
+  $("command").textContent = cmd || "—";
+  $("t-willpost").textContent = cmd ? t.willPost : t.noChanges;
+  const apply = $("apply");
+  apply.textContent = t.apply;
+  apply.disabled = !canApply(before, after, maxLanguages);
+}
+
+$("apply").addEventListener("click", async () => {
+  if (!canApply(before, after, maxLanguages)) return;
+  const text = commandFor(before, after);
+  const apply = $("apply");
+  apply.disabled = true;
+  apply.textContent = t.sending;
+  let error = null;
+  try {
+    // sendMessages posts into the chat the page was opened from; only a group chat will do.
+    if (window.liff.getContext()?.type !== "group") throw new Error("not opened from a group");
+    await window.liff.sendMessages([{ type: "text", text }]);
+  } catch (err) {
+    error = err || new Error("send failed");
+  }
+  if (applyOutcome(error) === "sent") window.liff.closeWindow();
+  else show.copy(text);
+});
+
+/* ---------- start ---------- */
+
+function liffReady() {
+  return Boolean(window.liff && config.liffId);
+}
+
+async function load() {
+  show.loading();
+  const token = window.liff.getAccessToken();
+  let res;
+  try {
+    const r = mock ? mockApi() : await fetch(`/liff/api/group?g=${encodeURIComponent(code)}`, { headers: { Authorization: `Bearer ${token || ""}` } });
+    res = await r.json();
+  } catch {
+    return show.error();
+  }
+  if (res.state === "signedOut") {
+    // Once per visit: a second signedOut after signing in means something else is wrong.
+    if (!sessionStorage.getItem("foxi-login")) {
+      sessionStorage.setItem("foxi-login", "1");
+      return window.liff.login({ redirectUri: location.href });
+    }
+    return show.error();
+  }
+  sessionStorage.removeItem("foxi-login");
+  if (res.state !== "ok") return (show[res.state] || show.error)();
+
+  const s = res.settings;
+  plan = s.plan;
+  maxLanguages = s.maxLanguages;
+  before = { langs: s.langs, type: s.type, tone: toneFor(s) };
+  after = { ...before, langs: [...before.langs] };
+  renderSettings(res.group);
+}
+
+async function start() {
+  let saved = null;
+  try { saved = localStorage.getItem("foxi-ui"); } catch {}
+  setUi(saved || pickUiLanguage(navigator.language));
+  show.loading();
+
+  try {
+    config = mock ? { liffId: "0000000000-mock", addUrl: "https://line.me/R/ti/p/%40foxi" } : await (await fetch("/liff/api/config")).json();
+    if (mock) installMockLiff();
+    await window.liff.init({ liffId: config.liffId });
+  } catch {
+    return show.error();
+  }
+  if (!saved) setUi(pickUiLanguage(window.liff.getLanguage?.() || navigator.language));
+
+  if (!window.liff.isInClient()) return show.outside();
+  if (!code) return show.noGroup();
+  if (!window.liff.isLoggedIn()) return window.liff.login({ redirectUri: location.href });
+  await load();
+}
+
+/* ---------- local preview (localhost only) ---------- */
+
+function installMockLiff() {
+  window.liff = {
+    init: async () => {},
+    isInClient: () => mock !== "outside",
+    isLoggedIn: () => true,
+    login: () => {},
+    getLanguage: () => navigator.language,
+    getAccessToken: () => "mock-token",
+    getContext: () => ({ type: mock === "nosend" ? "utou" : "group" }),
+    sendMessages: async (m) => console.log("sendMessages", JSON.stringify(m)),
+    closeWindow: () => message("closeWindow()", "Sent. In LINE the page closes here."),
+  };
+}
+
+function mockApi() {
+  const body =
+    mock === "ok" || mock === "nosend"
+      ? { state: "ok", group: { name: "Bang Na Warehouse Team", members: 24 }, settings: { langs: ["th", "my"], tone: null, type: "logistics", plan: "free", maxLanguages: 2 } }
+      : mock === "error"
+        ? null
+        : { state: mock };
+  return { json: async () => { if (!body) throw new Error("mock error"); return body; } };
+}
+
+start();
