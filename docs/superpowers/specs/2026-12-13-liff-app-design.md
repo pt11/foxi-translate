@@ -41,6 +41,17 @@ For changing settings from LIFF:
 - Links Foxi posts in a group: "Group settings", "Upgrade this group", "Top up". These open the LIFF page for that group.
 - The link must carry the group safely. Foxi signs a short token naming the group, and the Worker checks it. Never trust a group ID from the page itself.
 
+### Rich menu (one per person)
+- **Six menus:** English, Thai and Myanmar, each in a Free and a Paid version. They're on the canvas's LINE assets page.
+- **Free:** Add to group (yellow), Group settings, Upgrade, How it works, Pricing, Help.
+- **Paid:** My plan (yellow), Top up, Add to group, Group settings, How it works, Help.
+- **Who gets which:** Foxi links a menu to each person, which is free and uses no message quota.
+  - The language comes from the person's LINE app language (Thai or Myanmar, otherwise English).
+  - The plan switches to Paid when a payment goes through, and back if they cancel.
+  - People who added Foxi before the change get the right menu the next time they message Foxi.
+- **Installing:** `src/richmenu.ts` grows from one menu to the set, installed once per version as today.
+- **Until LIFF is built:** keep the current single menu live.
+
 ### Group settings (everyone)
 - Pick languages by tapping flags with names in their own script (🇹🇭 ไทย, 🇲🇲 မြန်မာ, 🇨🇳 中文 …), plus tone and group type.
 - The page shows the current settings, and the plan's language limit (Free 2, Pro 5) with an upgrade hint.
