@@ -21,6 +21,8 @@ export interface BotDeps {
   profileLanguage?: (userId: string) => Promise<string | null>;
   /** The Group settings (LIFF) link for a group, or null when LIFF isn't set up. */
   settingsUrl?: (chatId: string) => Promise<string | null>;
+  /** Shows a person the rich menu in their LINE language. */
+  linkMenu?: (userId: string) => Promise<void>;
   now?: () => Date;
   /** Usage counts for the admin dashboard. */
   stats?: Stats;
@@ -62,6 +64,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
 
   if (event.type === "follow") {
     await reply(replyToken, [{ text: say.GREETING }]);
+    await menuFor(event.source?.userId, deps);
     await store.expireSettings(chatId, null);
     await track(stats.joined(chatId, kind), deps.alerts);
     return;
@@ -82,6 +85,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   if (event.type !== "message" || event.message?.type !== "text" || !event.message.text) return;
   const text = event.message.text;
   const quoteToken = event.message.quoteToken;
+  if (kind === "user") await menuFor(event.source?.userId, deps);
 
   const settings = parseSettings(text);
   if (settings && !("error" in settings)) {
@@ -194,6 +198,18 @@ async function applySettings(change: SettingsChange, chatId: string, kind: ChatK
   }
 }
 
+/** Rich menus show only in the one-to-one chat; a failure is alerted and never stops the reply. */
+async function menuFor(userId: string | undefined, deps: BotDeps): Promise<void> {
+  if (!userId || !deps.linkMenu) return;
+  try {
+    await deps.linkMenu(userId);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "unknown error";
+    console.error(`Rich menu link failed: ${message}`);
+    await (deps.alerts ?? noAlerts).notify("rich_menu", message);
+  }
+}
+
 /** Group settings works only in groups (LIFF can post into a group chat); a failure just leaves the button out. */
 async function settingsLink(chatId: string, kind: ChatKind, deps: BotDeps): Promise<string | undefined> {
   if (kind !== "group" || !deps.settingsUrl) return undefined;
@@ -225,6 +241,7 @@ async function handlePostback(data: string, replyToken: string, langs: () => Pro
   }
   const answers: Record<string, () => string> = {
     add: () => say.MENU_ADD_TO_GROUP,
+    settings: () => say.MENU_SETTINGS,
     how: () => say.MENU_HOW_IT_WORKS,
     // The rich menu only shows in the 1:1 chat, so explain how to set a group's languages.
     lang: () => say.MENU_LANGUAGES,

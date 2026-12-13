@@ -9,14 +9,16 @@ import { groupSettingsFor } from "./liffApi";
 import { renderSVG } from "uqr";
 import { settingsUrl, signGroup } from "./groupLink";
 import { profileLanguage, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
-import { ensureRichMenu } from "./richmenu";
+import { ensureRichMenus, linkMenu } from "./richmenu";
 import { addFriendUrl, canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "./site";
 import { admin } from "./adminRoutes";
 import { chatHash, cleanUpStats, D1Stats } from "./stats";
 import { bangkokDay, KvStore } from "./store";
 import { GROUP_TYPES, isGroupType } from "./groupType";
 import { isTone, type Tone } from "./tone";
-import richMenuImage from "../assets/line/richmenu.png";
+import richMenuEn from "../assets/line/richmenu-en.png";
+import richMenuTh from "../assets/line/richmenu-th.png";
+import richMenuMy from "../assets/line/richmenu-my.png";
 import { WorkersAiTranslator } from "./translate";
 
 type AppEnv = { Bindings: Env; Variables: { rawBody: string } };
@@ -131,6 +133,8 @@ app.post("/webhook", (c) => {
       if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
     },
     profileLanguage: (userId: string) => profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null),
+    linkMenu: async (userId: string) =>
+      linkMenu(userId, await profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null), { kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN }),
     settingsUrl: env.LIFF_ID ? async (chatId: string) => settingsUrl(env.LIFF_ID!, await signGroup(chatId, env.LINE_CHANNEL_SECRET)) : undefined,
     stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
     alerts,
@@ -148,7 +152,7 @@ app.post("/webhook", (c) => {
   // A signed request proves LINE is set up, so make sure the rich menu is installed
   // (a no-op once the current version is in place).
   c.executionCtx.waitUntil(
-    ensureRichMenu({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, image: richMenuImage }).catch(async (err: unknown) => {
+    ensureRichMenus({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, images: { en: richMenuEn, th: richMenuTh, my: richMenuMy } }).catch(async (err: unknown) => {
       const message = err instanceof Error ? err.message : "unknown error";
       console.error(`Rich menu setup failed: ${message}`);
       await alerts.notify("rich_menu", message);

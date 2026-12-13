@@ -146,6 +146,14 @@ export const MENU_HOW_IT_WORKS =
   "Type /lang en zh in the group to choose its languages.\n" +
   "Tell Foxi what kind of group it is, like /type hotel or /type factory, for translations that fit the job.";
 
+export const MENU_SETTINGS =
+  "Group settings open from inside a group, so Foxi knows which group to change:\n" +
+  "1. Open the group in LINE.\n" +
+  "2. Type /help.\n" +
+  "3. Tap Group settings on Foxi's card.\n" +
+  "Pick languages, tone and group type, then tap Apply. Foxi posts the change in the group.\n\n" +
+  "เปิดกลุ่ม พิมพ์ /help แล้วแตะ ตั้งค่ากลุ่ม";
+
 export const MENU_LANGUAGES =
   "Each group picks its own languages. In your group, type:\n" +
   "/lang en zh\n" +

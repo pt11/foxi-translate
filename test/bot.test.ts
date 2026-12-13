@@ -174,6 +174,26 @@ describe("handleEvent", () => {
     expect(replies[0][0].flex?.altText).toBe(CARD_TEXT.th.helpAlt);
   });
 
+  it("links the person's menu when they follow Foxi or write to it, never from a group", async () => {
+    const linked: string[] = [];
+    deps.linkMenu = async (id) => void linked.push(id);
+    await handleEvent({ type: "follow", replyToken: "rt", source: { type: "user", userId: "U1" } }, deps);
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U2" }, message: { type: "text", id: "m2", text: "hi" } }, deps);
+    await handleEvent(groupMessage("hello"), deps);
+    expect(linked).toEqual(["U1", "U2"]);
+  });
+
+  it("keeps answering when linking the menu fails", async () => {
+    deps.linkMenu = async () => { throw new Error("LINE down"); };
+    await handleEvent({ type: "follow", replyToken: "rt", source: { type: "user", userId: "U1" } }, deps);
+    expect(replies).toHaveLength(1);
+  });
+
+  it("explains how to open Group settings from the menu tile", async () => {
+    await handleEvent({ type: "postback", replyToken: "rt", source: { type: "user", userId: "U1" }, postback: { data: "menu=settings" } }, deps);
+    expect(replies[0][0].text).toContain("/help");
+  });
+
   it("rejects unknown language codes without changing settings", async () => {
     await handleEvent(groupMessage("/lang en klingon"), deps);
     expect(await store.getLanguages("G1")).toEqual(["th", "en"]);

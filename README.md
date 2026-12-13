@@ -37,7 +37,7 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
 5. In the LINE console, set the webhook URL to `https://foxitranslate.com/webhook`, turn on **Use webhook**, and press **Verify**. In the LINE Official Account Manager, turn on **Allow bot to join group chats** and turn off auto-reply messages.
 
 6. Upload the brand images:
-   - Rich menu: nothing to do. After the first signed webhook from LINE (press **Verify** in the LINE console), the Worker uploads `assets/line/richmenu.png` with its own token and makes it everyone's menu. After changing the image or tiles, bump `RICH_MENU_VERSION` in `src/richmenu.ts` and redeploy.
+   - Rich menu: nothing to do. After the first signed webhook from LINE (press **Verify** in the LINE console), the Worker uploads the three menus in `assets/line/richmenu-{en,th,my}.png` with its own token, makes English everyone's default, and shows each person the Thai or Myanmar menu when their LINE app is in that language (linked when they follow Foxi or write to it). After changing the image or tiles, bump `RICH_MENU_VERSION` in `src/richmenu.ts` and redeploy.
    - Profile image (`assets/line/profile.png`, 640×640) and cover (`assets/line/cover.png`, 1080×878): LINE has no API for these, so upload them in the LINE Official Account Manager under Settings > Account settings.
 
    The images are drawn from `brand/*.html` (brand kit board 07). After editing those, run `npm run render:brand` (needs Google Chrome).
