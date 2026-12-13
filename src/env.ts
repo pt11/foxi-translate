@@ -21,6 +21,10 @@ export interface Env {
   FOXI_MODEL?: string;
   /** "1" shows the coming-soon page in place of every page except Privacy and Terms (see wrangler.jsonc). */
   COMING_SOON?: string;
+  /** LIFF ID of the Group settings page (public; wrangler var). Empty: Group settings is off. */
+  LIFF_ID?: string;
+  /** Channel ID of the LINE Login channel that holds the LIFF app (public; wrangler var). */
+  LIFF_CHANNEL_ID?: string;
   /** "1" turns on /dev routes. Only ever set in .dev.vars for local testing. */
   DEV_ROUTES?: string;
 }

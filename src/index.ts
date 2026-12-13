@@ -5,6 +5,8 @@ import { alertOwner, kvAlertOwner, LineAlerts } from "./alerts";
 import { groupCode } from "./admin";
 import { feedbackText, type FeedbackNote } from "./feedback";
 import { helpCard, limitCard, welcomeCard } from "./cards";
+import { groupSettingsFor } from "./liffApi";
+import { settingsUrl, signGroup } from "./groupLink";
 import { profileLanguage, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "./site";
@@ -55,6 +57,29 @@ for (const page of ["/privacy", "/terms", "/how-it-works", "/features", "/use-ca
 
 app.get("/health", (c) => c.text("Foxi Translate is running."));
 
+/**
+ * Group settings (LIFF page in public/liff/): a group's settings, for a member of that group.
+ * The page sends its LIFF access token; the group comes from the signed code in its link.
+ * Off (404) until LIFF_ID and LIFF_CHANNEL_ID are set in wrangler.jsonc.
+ */
+app.get("/liff/api/group", async (c) => {
+  const env = c.env;
+  if (!env.LIFF_ID || !env.LIFF_CHANNEL_ID) return c.text("Not found", 404);
+  c.header("Cache-Control", "no-store");
+  const accessToken = (c.req.header("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  try {
+    const res = await groupSettingsFor(
+      { accessToken, code: c.req.query("g") ?? "" },
+      { fetch: (input, init) => fetch(input, init), botToken: env.LINE_CHANNEL_ACCESS_TOKEN, secret: env.LINE_CHANNEL_SECRET, channelId: env.LIFF_CHANNEL_ID, store: new KvStore(env.FOXI_KV) },
+    );
+    return c.json(res);
+  } catch (err) {
+    // Status codes only: never tokens or group IDs.
+    console.error("Group settings API failed:", err instanceof Error ? err.message : "unknown error");
+    return c.json({ state: "error" }, 502);
+  }
+});
+
 /** Every webhook request must carry LINE's signature over the exact raw body. */
 app.use("/webhook", async (c, next) => {
   const raw = await c.req.text();
@@ -87,6 +112,7 @@ app.post("/webhook", (c) => {
       if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
     },
     profileLanguage: (userId: string) => profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null),
+    settingsUrl: env.LIFF_ID ? async (chatId: string) => settingsUrl(env.LIFF_ID!, await signGroup(chatId, env.LINE_CHANNEL_SECRET)) : undefined,
     stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
     alerts,
     alertOwner: kvAlertOwner(env.FOXI_KV, alerts),

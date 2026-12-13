@@ -1,0 +1,86 @@
+import type { GroupType } from "./groupType";
+import { readGroup } from "./groupLink";
+import { PLAN_LIMITS, type Plan } from "./plans";
+import type { Store } from "./store";
+import type { Tone } from "./tone";
+
+/**
+ * What the Group settings page (LIFF) may see. The group comes only from the signed code in its link,
+ * the person only from their LIFF access token, checked with LINE; both must be in the group.
+ */
+export type GroupSettingsResponse =
+  | {
+      state: "ok";
+      group: { name: string; members: number | null };
+      settings: { langs: string[]; tone: Tone | null; type: GroupType | null; plan: Plan; maxLanguages: number };
+    }
+  | { state: "badLink" | "notMember" | "removed" | "signedOut" };
+
+export interface LiffApiDeps {
+  fetch: typeof fetch;
+  /** The Messaging API channel access token (Foxi's bot). */
+  botToken: string;
+  /** Signs group codes (the Messaging API channel secret). */
+  secret: string;
+  /** The LINE Login channel the LIFF app belongs to: access tokens must be issued for it. */
+  channelId: string;
+  store: Store;
+}
+
+const API = "https://api.line.me";
+
+export async function groupSettingsFor(input: { accessToken: string; code: string }, deps: LiffApiDeps): Promise<GroupSettingsResponse> {
+  const groupId = await readGroup(input.code, deps.secret);
+  if (!groupId) return { state: "badLink" };
+
+  const userId = await personFor(input.accessToken, deps);
+  if (!userId) return { state: "signedOut" };
+
+  const bot = { Authorization: `Bearer ${deps.botToken}` };
+  const g = `${API}/v2/bot/group/${encodeURIComponent(groupId)}`;
+  const summary = await deps.fetch(`${g}/summary`, { headers: bot });
+  if (summary.status === 403 || summary.status === 404) return { state: "removed" };
+  if (!summary.ok) throw new Error(`LINE group summary failed: ${summary.status}`);
+  const { groupName } = (await summary.json()) as { groupName?: string };
+
+  const member = await deps.fetch(`${g}/member/${encodeURIComponent(userId)}`, { headers: bot });
+  if (member.status === 403 || member.status === 404) return { state: "notMember" };
+  if (!member.ok) throw new Error(`LINE group member failed: ${member.status}`);
+
+  const [members, langs, tone, type, plan] = await Promise.all([
+    memberCount(`${g}/members/count`, bot, deps.fetch),
+    deps.store.getLanguages(groupId),
+    deps.store.getTone(groupId),
+    deps.store.getGroupType(groupId),
+    deps.store.getPlan(groupId),
+  ]);
+  return {
+    state: "ok",
+    group: { name: groupName ?? "", members },
+    settings: { langs, tone, type, plan, maxLanguages: PLAN_LIMITS[plan].maxLanguages },
+  };
+}
+
+/** The LINE user behind a LIFF access token, if the token is live and was issued for Foxi's LIFF channel. */
+async function personFor(accessToken: string, deps: LiffApiDeps): Promise<string | null> {
+  if (!accessToken) return null;
+  const verify = await deps.fetch(`${API}/oauth2/v2.1/verify?access_token=${encodeURIComponent(accessToken)}`);
+  if (!verify.ok) return null;
+  const { client_id, expires_in } = (await verify.json()) as { client_id?: string; expires_in?: number };
+  if (client_id !== deps.channelId || !(Number(expires_in) > 0)) return null;
+  const profile = await deps.fetch(`${API}/v2/profile`, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!profile.ok) return null;
+  const { userId } = (await profile.json()) as { userId?: string };
+  return userId ?? null;
+}
+
+async function memberCount(url: string, headers: Record<string, string>, f: typeof fetch): Promise<number | null> {
+  try {
+    const res = await f(url, { headers });
+    if (!res.ok) return null;
+    const { count } = (await res.json()) as { count?: number };
+    return typeof count === "number" ? count : null;
+  } catch {
+    return null;
+  }
+}
