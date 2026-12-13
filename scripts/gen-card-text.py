@@ -96,6 +96,14 @@ X = {
 }
 assert set(X)==set(T),(set(X)^set(T))
 for k in T: T[k]=T[k]+X[k]
+# Settings saved card, when the change came from Group settings opened from the menu. {name} is the person's LINE name.
+KEYS += ["savedBy"]
+BY = {"en":"Changed by {name}","th":"เปลี่ยนโดย {name}","my":"{name} က ပြောင်းထားသည်","zh":"由 {name} 更改","zh-tw":"由 {name} 變更","lo":"ປ່ຽນໂດຍ {name}",
+"km":"ប្តូរដោយ {name}","ja":"{name} さんが変更","ko":"{name} 님이 변경","vi":"{name} đã thay đổi","id":"Diubah oleh {name}","ms":"Ditukar oleh {name}",
+"tl":"Binago ni {name}","hi":"{name} ने बदला","ru":"Изменил(а): {name}","fr":"Modifié par {name}","de":"Geändert von {name}","es":"Cambiado por {name}",
+"it":"Modificato da {name}","pt":"Alterado por {name}","ar":"غيّرها {name}","ne":"{name} ले बदल्नुभयो"}
+assert set(BY)==set(T)
+for k in T: T[k]=T[k]+[BY[k]]
 for k,v in T.items(): assert len(v)==len(KEYS),(k,len(v))
 out=['/**',
 ' * The words on Foxi\'s cards (Flex messages), in every language Foxi translates into.',

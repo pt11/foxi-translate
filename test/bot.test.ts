@@ -2,7 +2,7 @@ import type { GroupType } from "../src/groupType";
 import type { Tone } from "../src/tone";
 import type { Style } from "../src/translate";
 import { beforeEach, describe, expect, it } from "vitest";
-import { handleEvent, type BotDeps } from "../src/bot";
+import { applySettingsFromMenu, handleEvent, type BotDeps } from "../src/bot";
 import type { LineEvent, OutgoingMessage } from "../src/line";
 import { CARD_TEXT } from "../src/cardText";
 import type { Plan } from "../src/plans";
@@ -192,6 +192,46 @@ describe("handleEvent", () => {
   it("explains how to open Group settings from the menu tile", async () => {
     await handleEvent({ type: "postback", replyToken: "rt", source: { type: "user", userId: "U1" }, postback: { data: "menu=settings" } }, deps);
     expect(replies[0][0].text).toContain("/help");
+  });
+
+  it("remembers who writes in which group (for Group settings from the menu), never in one-to-one chats", async () => {
+    const seen: string[] = [];
+    deps.memberships = { remember: async (u, g) => void seen.push(`${u}@${g}`) };
+    await handleEvent(groupMessage("hello"), deps);
+    await handleEvent(groupMessage("/help"), deps);
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U2" }, message: { type: "text", id: "m2", text: "hi" } }, deps);
+    expect(seen).toEqual(["U1@G1", "U1@G1"]);
+  });
+
+  it("keeps translating when remembering fails", async () => {
+    deps.memberships = { remember: async () => { throw new Error("KV down"); } };
+    await handleEvent(groupMessage("พรุ่งนี้เข้างาน"), deps);
+    expect(replies).toHaveLength(1);
+  });
+
+  it("saves a change made from the menu and posts the Settings saved card into the group, naming who changed it", async () => {
+    const pushed: unknown[] = [];
+    deps.push = async (to, messages) => void pushed.push({ to, messages });
+    expect(await applySettingsFromMenu("G1", { langs: ["th", "en"], tone: "formal" }, "Somchai", deps)).toBe("ok");
+    expect(await store.getLanguages("G1")).toEqual(["th", "en"]);
+    expect(JSON.stringify(pushed)).toContain("Somchai");
+    expect((pushed[0] as { to: string }).to).toBe("G1");
+  });
+
+  it("refuses too many languages from the menu without changing anything", async () => {
+    deps.push = async () => {};
+    expect(await applySettingsFromMenu("G1", { langs: ["th", "en", "my"] }, "Somchai", deps)).toEqual({ tooMany: 2 });
+    expect(await store.getLanguages("G1")).not.toContain("my");
+  });
+
+  it("never translates in a one-to-one chat (privacy): it points to groups instead", async () => {
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U2" }, message: { type: "text", id: "m9", text: "พรุ่งนี้เข้างานกี่โมง" } }, deps);
+    expect(translator.calls).toEqual([]);
+    expect(replies).toHaveLength(1);
+    expect(replies[0][0].text).toContain("group");
+    // The one-to-one chat is for talking to the Foxi team: the hint goes out once a day, not on every message.
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U2" }, message: { type: "text", id: "m10", text: "how much is Pro?" } }, deps);
+    expect(replies).toHaveLength(1);
   });
 
   it("rejects unknown language codes without changing settings", async () => {

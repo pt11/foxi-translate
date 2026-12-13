@@ -1,14 +1,15 @@
 import { Hono, type Context } from "hono";
-import { handleEvent } from "./bot";
+import { applySettingsFromMenu, handleEvent, type BotDeps } from "./bot";
+import { KvMemberships } from "./memberships";
 import type { Env } from "./env";
 import { alertOwner, kvAlertOwner, LineAlerts } from "./alerts";
 import { groupCode } from "./admin";
 import { feedbackText, type FeedbackNote } from "./feedback";
 import { helpCard, limitCard, welcomeCard } from "./cards";
-import { groupSettingsFor } from "./liffApi";
+import { applyFromMenu, groupSettingsFor, myGroupsFor, type LiffApiDeps } from "./liffApi";
 import { renderSVG } from "uqr";
 import { settingsUrl, signGroup } from "./groupLink";
-import { profileLanguage, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
+import { profileLanguage, pushMessages, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
 import { ensureRichMenus, linkMenu } from "./richmenu";
 import { addFriendUrl, canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "./site";
 import { admin } from "./adminRoutes";
@@ -83,6 +84,45 @@ app.get("/liff/api/qr", (c) => {
   return c.body(renderSVG(settingsUrl(c.env.LIFF_ID, code), { border: 2 }));
 });
 
+/** Shared checks for the Group settings API: off without LIFF IDs; the person's token from the Authorization header. */
+function liffDeps(env: Env): LiffApiDeps | null {
+  if (!env.LIFF_ID || !env.LIFF_CHANNEL_ID) return null;
+  return { fetch: (input, init) => fetch(input, init), botToken: env.LINE_CHANNEL_ACCESS_TOKEN, secret: env.LINE_CHANNEL_SECRET, channelId: env.LIFF_CHANNEL_ID, store: new KvStore(env.FOXI_KV) };
+}
+const bearer = (header: string | undefined) => (header ?? "").replace(/^Bearer\s+/i, "");
+
+/** "Which group?": Group settings opened from the rich menu. */
+app.get("/liff/api/groups", async (c) => {
+  const deps = liffDeps(c.env);
+  if (!deps) return c.text("Not found", 404);
+  c.header("Cache-Control", "no-store");
+  try {
+    return c.json(await myGroupsFor({ accessToken: bearer(c.req.header("Authorization")) }, { ...deps, memberships: new KvMemberships(c.env.FOXI_KV) }));
+  } catch (err) {
+    console.error("My groups API failed:", err instanceof Error ? err.message : "unknown error");
+    return c.json({ state: "error" }, 502);
+  }
+});
+
+/** Apply from the menu: Foxi saves the change and posts the Settings saved card in the group. */
+app.post("/liff/api/apply", async (c) => {
+  const deps = liffDeps(c.env);
+  if (!deps) return c.text("Not found", 404);
+  c.header("Cache-Control", "no-store");
+  const body = (await c.req.json().catch(() => ({}))) as { g?: unknown; command?: unknown };
+  const bot = botDeps(c.env, lineAlerts(c.env));
+  try {
+    const res = await applyFromMenu(
+      { accessToken: bearer(c.req.header("Authorization")), code: String(body.g ?? ""), command: String(body.command ?? "") },
+      { ...deps, apply: (groupId, change, by) => applySettingsFromMenu(groupId, change, by, bot) },
+    );
+    return c.json(res);
+  } catch (err) {
+    console.error("Apply API failed:", err instanceof Error ? err.message : "unknown error");
+    return c.json({ state: "error" }, 502);
+  }
+});
+
 app.get("/liff/api/group", async (c) => {
   const env = c.env;
   if (!env.LIFF_ID || !env.LIFF_CHANNEL_ID) return c.text("Not found", 404);
@@ -120,34 +160,7 @@ app.post("/webhook", (c) => {
 
   const env = c.env;
   const alerts = lineAlerts(env);
-  const deps = {
-    store: new KvStore(env.FOXI_KV),
-    translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
-    reply: async (token: string, messages: OutgoingMessage[]) => {
-      let status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages);
-      // LINE refused a card (400 = invalid message; the reply token is still unused): send the plain text instead.
-      if (status === 400 && messages.some((m) => m.flex)) {
-        await alerts.notify("reply_failed", "LINE rejected a card; sent the text instead");
-        status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, withoutCards(messages));
-      }
-      if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
-    },
-    profileLanguage: (userId: string) => profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null),
-    linkMenu: async (userId: string) =>
-      linkMenu(userId, await profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null), { kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN }),
-    settingsUrl: env.LIFF_ID ? async (chatId: string) => settingsUrl(env.LIFF_ID!, await signGroup(chatId, env.LINE_CHANNEL_SECRET)) : undefined,
-    stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
-    alerts,
-    alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
-    feedback: {
-      async send(note: FeedbackNote) {
-        const owner = await alertOwner(env.FOXI_KV);
-        if (!owner) return false;
-        const code = groupCode(await chatHash(note.chatId, env.LINE_CHANNEL_SECRET));
-        return pushText(env.LINE_CHANNEL_ACCESS_TOKEN, owner, feedbackText(note, code, new Date()));
-      },
-    },
-  };
+  const deps = botDeps(env, alerts);
 
   // A signed request proves LINE is set up, so make sure the rich menu is installed
   // (a no-op once the current version is in place).
@@ -228,3 +241,44 @@ export default {
     );
   },
 } satisfies ExportedHandler<Env>;
+
+/** Everything the bot needs, shared by the webhook and Group settings applied from the menu. */
+function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
+  return {
+    store: new KvStore(env.FOXI_KV),
+    translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
+    reply: async (token: string, messages: OutgoingMessage[]) => {
+      let status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages);
+      // LINE refused a card (400 = invalid message; the reply token is still unused): send the plain text instead.
+      if (status === 400 && messages.some((m) => m.flex)) {
+        await alerts.notify("reply_failed", "LINE rejected a card; sent the text instead");
+        status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, withoutCards(messages));
+      }
+      if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
+    },
+    profileLanguage: (userId: string) => profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null),
+    linkMenu: async (userId: string) =>
+      linkMenu(userId, await profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null), { kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN }),
+    settingsUrl: env.LIFF_ID ? async (chatId: string) => settingsUrl(env.LIFF_ID!, await signGroup(chatId, env.LINE_CHANNEL_SECRET)) : undefined,
+    stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
+    alerts,
+    alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
+    feedback: {
+      async send(note: FeedbackNote) {
+        const owner = await alertOwner(env.FOXI_KV);
+        if (!owner) return false;
+        const code = groupCode(await chatHash(note.chatId, env.LINE_CHANNEL_SECRET));
+        return pushText(env.LINE_CHANNEL_ACCESS_TOKEN, owner, feedbackText(note, code, new Date()));
+      },
+    },
+    memberships: new KvMemberships(env.FOXI_KV),
+    push: async (to: string, messages: OutgoingMessage[]) => {
+      let status = await pushMessages(env.LINE_CHANNEL_ACCESS_TOKEN, to, messages);
+      if (status === 400 && messages.some((m) => m.flex)) {
+        await alerts.notify("reply_failed", "LINE rejected a card; sent the text instead");
+        status = await pushMessages(env.LINE_CHANNEL_ACCESS_TOKEN, to, withoutCards(messages));
+      }
+      if (status >= 300) throw new Error(`LINE push failed: ${status}`);
+    },
+  };
+}

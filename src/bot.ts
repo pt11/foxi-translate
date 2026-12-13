@@ -4,6 +4,7 @@ import { cardLanguages, helpCard, limitCard, lineLanguage, settingsSavedCard, we
 import { chatIdOf, type LineEvent, type OutgoingMessage } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
+import type { Memberships } from "./memberships";
 import { noAlerts, type AlertOwner, type AlertSender } from "./alerts";
 import { langsLabel, typeLabel } from "./admin";
 import { FEEDBACK_PER_DAY, type FeedbackSender } from "./feedback";
@@ -23,6 +24,10 @@ export interface BotDeps {
   settingsUrl?: (chatId: string) => Promise<string | null>;
   /** Shows a person the rich menu in their LINE language. */
   linkMenu?: (userId: string) => Promise<void>;
+  /** Sends messages without a reply token (Group settings applied from the menu). Uses LINE's message quota. */
+  push?: (to: string, messages: OutgoingMessage[]) => Promise<void>;
+  /** Remembers which groups a person writes in (Group settings from the menu lists them). */
+  memberships?: Memberships;
   now?: () => Date;
   /** Usage counts for the admin dashboard. */
   stats?: Stats;
@@ -86,6 +91,9 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   const text = event.message.text;
   const quoteToken = event.message.quoteToken;
   if (kind === "user") await menuFor(event.source?.userId, deps);
+  if (kind === "group" && event.source?.userId && deps.memberships) {
+    await track(deps.memberships.remember(event.source.userId, chatId, bangkokDay(deps.now?.() ?? new Date())), deps.alerts);
+  }
 
   const settings = parseSettings(text);
   if (settings && !("error" in settings)) {
@@ -137,6 +145,15 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
         await track(stats.settings(chatId, kind, { langs: command.langs }), deps.alerts);
       }
     }
+    return;
+  }
+
+  // Privacy: Foxi translates only in groups. Messages sent to it one-to-one never go to the AI.
+  // The one-to-one chat is for questions, the menu and sales (the owner may be replying there), so the
+  // "Foxi translates in groups" hint goes out at most once a day. One-to-one chats have no daily limit
+  // notice of their own (nothing is translated there), so that once-a-day flag is reused for it.
+  if (kind === "user") {
+    if (await store.claimLimitNotice(chatId, bangkokDay(deps.now?.() ?? new Date()))) await reply(replyToken, [{ text: say.ONE_TO_ONE }]);
     return;
   }
 
@@ -196,6 +213,30 @@ async function applySettings(change: SettingsChange, chatId: string, kind: ChatK
   if (change.langs || change.type !== undefined) {
     await track(deps.stats?.settings(chatId, kind, { langs: change.langs, type: change.type }) ?? Promise.resolve(), deps.alerts);
   }
+}
+
+/**
+ * Group settings applied from the rich menu (the page wasn't opened in the group, so it can't post as the person):
+ * Foxi saves the change and posts the Settings saved card in the group, naming who changed it.
+ */
+export async function applySettingsFromMenu(groupId: string, change: SettingsChange, by: string, deps: BotDeps): Promise<"ok" | { tooMany: number }> {
+  const { store } = deps;
+  const plan = await store.getPlan(groupId);
+  const { maxLanguages } = PLAN_LIMITS[plan];
+  if (change.langs && change.langs.length > maxLanguages) return { tooMany: maxLanguages };
+  if (change.langs) await store.setLanguages(groupId, change.langs);
+  if (change.type !== undefined) {
+    await store.setGroupType(groupId, change.type);
+    await store.setTone(groupId, null);
+  }
+  if (change.tone) await store.setTone(groupId, change.tone);
+  const [langs, type, style] = await Promise.all([store.getLanguages(groupId), store.getGroupType(groupId), styleOf(store, groupId)]);
+  const card = settingsSavedCard(langs, { langs, type, tone: style.tone, plan, changedBy: by }, await settingsLink(groupId, "group", deps));
+  await deps.push?.(groupId, [card]);
+  if (change.langs || change.type !== undefined) {
+    await track(deps.stats?.settings(groupId, "group", { langs: change.langs, type: change.type }) ?? Promise.resolve(), deps.alerts);
+  }
+  return "ok";
 }
 
 /** Rich menus show only in the one-to-one chat; a failure is alerted and never stops the reply. */

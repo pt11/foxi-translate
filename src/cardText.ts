@@ -43,6 +43,7 @@ export interface CardText {
   changeSettings: string;
   groupSettings: string;
   savedAlt: string;
+  savedBy: string;
 }
 
 export const CARD_TEXT: Record<string, CardText> = {
@@ -83,6 +84,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Change settings",
     groupSettings: "Group settings",
     savedAlt: "Foxi: settings saved",
+    savedBy: "Changed by {name}",
   },
   "th": {
     welcomeTitle: "สวัสดี ฉันคือ Foxi",
@@ -121,6 +123,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "เปลี่ยนการตั้งค่า",
     groupSettings: "ตั้งค่ากลุ่ม",
     savedAlt: "Foxi: บันทึกการตั้งค่าแล้ว",
+    savedBy: "เปลี่ยนโดย {name}",
   },
   "my": {
     welcomeTitle: "မင်္ဂလာပါ၊ Foxi ပါ",
@@ -159,6 +162,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Setting ပြောင်းမယ်",
     groupSettings: "Group Setting",
     savedAlt: "Foxi: Setting သိမ်းပြီးပြီ",
+    savedBy: "{name} က ပြောင်းထားသည်",
   },
   "zh": {
     welcomeTitle: "你好，我是 Foxi",
@@ -197,6 +201,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "更改设置",
     groupSettings: "群设置",
     savedAlt: "Foxi：设置已保存",
+    savedBy: "由 {name} 更改",
   },
   "zh-tw": {
     welcomeTitle: "你好，我是 Foxi",
@@ -235,6 +240,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "變更設定",
     groupSettings: "群組設定",
     savedAlt: "Foxi：設定已儲存",
+    savedBy: "由 {name} 變更",
   },
   "lo": {
     welcomeTitle: "ສະບາຍດີ, ຂ້ອຍແມ່ນ Foxi",
@@ -273,6 +279,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "ປ່ຽນການຕັ້ງຄ່າ",
     groupSettings: "ຕັ້ງຄ່າກຸ່ມ",
     savedAlt: "Foxi: ບັນທຶກການຕັ້ງຄ່າແລ້ວ",
+    savedBy: "ປ່ຽນໂດຍ {name}",
   },
   "km": {
     welcomeTitle: "សួស្តី ខ្ញុំគឺ Foxi",
@@ -311,6 +318,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "ប្តូរការកំណត់",
     groupSettings: "ការកំណត់ក្រុម",
     savedAlt: "Foxi: បានរក្សាទុកការកំណត់",
+    savedBy: "ប្តូរដោយ {name}",
   },
   "ja": {
     welcomeTitle: "こんにちは、Foxi です",
@@ -349,6 +357,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "設定を変更",
     groupSettings: "グループ設定",
     savedAlt: "Foxi：設定を保存しました",
+    savedBy: "{name} さんが変更",
   },
   "ko": {
     welcomeTitle: "안녕하세요, Foxi예요",
@@ -387,6 +396,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "설정 바꾸기",
     groupSettings: "그룹 설정",
     savedAlt: "Foxi: 설정이 저장됐어요",
+    savedBy: "{name} 님이 변경",
   },
   "vi": {
     welcomeTitle: "Xin chào, mình là Foxi",
@@ -425,6 +435,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Đổi cài đặt",
     groupSettings: "Cài đặt nhóm",
     savedAlt: "Foxi: đã lưu cài đặt",
+    savedBy: "{name} đã thay đổi",
   },
   "id": {
     welcomeTitle: "Halo, aku Foxi",
@@ -463,6 +474,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Ubah pengaturan",
     groupSettings: "Pengaturan grup",
     savedAlt: "Foxi: pengaturan disimpan",
+    savedBy: "Diubah oleh {name}",
   },
   "ms": {
     welcomeTitle: "Hai, saya Foxi",
@@ -501,6 +513,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Tukar tetapan",
     groupSettings: "Tetapan kumpulan",
     savedAlt: "Foxi: tetapan disimpan",
+    savedBy: "Ditukar oleh {name}",
   },
   "tl": {
     welcomeTitle: "Hi, ako si Foxi",
@@ -539,6 +552,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Baguhin",
     groupSettings: "Settings ng grupo",
     savedAlt: "Foxi: na-save ang settings",
+    savedBy: "Binago ni {name}",
   },
   "hi": {
     welcomeTitle: "नमस्ते, मैं Foxi हूँ",
@@ -577,6 +591,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "सेटिंग्स बदलें",
     groupSettings: "ग्रुप सेटिंग्स",
     savedAlt: "Foxi: सेटिंग्स सेव हो गईं",
+    savedBy: "{name} ने बदला",
   },
   "ru": {
     welcomeTitle: "Привет, я Foxi",
@@ -615,6 +630,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Изменить",
     groupSettings: "Настройки группы",
     savedAlt: "Foxi: настройки сохранены",
+    savedBy: "Изменил(а): {name}",
   },
   "fr": {
     welcomeTitle: "Bonjour, je suis Foxi",
@@ -653,6 +669,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Modifier",
     groupSettings: "Réglages du groupe",
     savedAlt: "Foxi : réglages enregistrés",
+    savedBy: "Modifié par {name}",
   },
   "de": {
     welcomeTitle: "Hallo, ich bin Foxi",
@@ -691,6 +708,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Ändern",
     groupSettings: "Gruppeneinstellungen",
     savedAlt: "Foxi: Einstellungen gespeichert",
+    savedBy: "Geändert von {name}",
   },
   "es": {
     welcomeTitle: "Hola, soy Foxi",
@@ -729,6 +747,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Cambiar ajustes",
     groupSettings: "Ajustes del grupo",
     savedAlt: "Foxi: ajustes guardados",
+    savedBy: "Cambiado por {name}",
   },
   "it": {
     welcomeTitle: "Ciao, sono Foxi",
@@ -767,6 +786,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Modifica",
     groupSettings: "Impostazioni gruppo",
     savedAlt: "Foxi: impostazioni salvate",
+    savedBy: "Modificato da {name}",
   },
   "pt": {
     welcomeTitle: "Olá, eu sou o Foxi",
@@ -805,6 +825,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "Mudar",
     groupSettings: "Ajustes do grupo",
     savedAlt: "Foxi: configurações salvas",
+    savedBy: "Alterado por {name}",
   },
   "ar": {
     welcomeTitle: "مرحبًا، أنا Foxi",
@@ -843,6 +864,7 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "تغيير الإعدادات",
     groupSettings: "إعدادات المجموعة",
     savedAlt: "Foxi: تم حفظ الإعدادات",
+    savedBy: "غيّرها {name}",
   },
   "ne": {
     welcomeTitle: "नमस्ते, म Foxi हुँ",
@@ -881,5 +903,6 @@ export const CARD_TEXT: Record<string, CardText> = {
     changeSettings: "सेटिङ बदल्नुहोस्",
     groupSettings: "समूह सेटिङ",
     savedAlt: "Foxi: सेटिङ सेभ भयो",
+    savedBy: "{name} ले बदल्नुभयो",
   },
 };

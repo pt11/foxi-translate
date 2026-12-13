@@ -262,6 +262,8 @@ export interface SavedSettings {
   type: GroupType | null;
   tone: Tone;
   plan: Plan;
+  /** The person's LINE name, when Foxi posts a change made from the menu. */
+  changedBy?: string;
 }
 
 /** Card 4: after a combined command from Group settings. Labelled in the group's first language. */
@@ -278,7 +280,13 @@ export function settingsSavedCard(groupLangs: string[], s: SavedSettings, settin
       altText: first.savedAlt,
       contents: bubble(
         plainHeader(first.savedLabel, first.savedTitle),
-        [...rows, separator, text(first.savedNote, { size: "xs", color: MUTED })],
+        [
+          ...rows,
+          separator,
+          // Changes from the menu are posted by Foxi, so the card says who made them.
+          ...(s.changedBy ? [text(first.savedBy.replace("{name}", s.changedBy.slice(0, 40)), { size: "xs", color: MUTED })] : []),
+          text(first.savedNote, { size: "xs", color: MUTED }),
+        ],
         settings ? [linkButton(langs, "changeSettings", settings)] : [],
       ),
     },

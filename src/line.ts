@@ -89,14 +89,8 @@ export async function verifySignature(
 /** LINE caps a text message at 5000 characters. */
 const MAX_TEXT = 5000;
 
-export async function replyText(
-  accessToken: string,
-  replyToken: string,
-  messages: OutgoingMessage[],
-): Promise<number> {
-  const body = {
-    replyToken,
-    messages: messages.slice(0, 5).map((m) =>
+function lineMessages(messages: OutgoingMessage[]) {
+  return messages.slice(0, 5).map((m) =>
       m.flex
         ? { type: "flex", altText: m.flex.altText, contents: m.flex.contents }
         : {
@@ -104,8 +98,26 @@ export async function replyText(
             text: m.text.length > MAX_TEXT ? m.text.slice(0, MAX_TEXT - 1) + "…" : m.text,
             ...(m.quoteToken ? { quoteToken: m.quoteToken } : {}),
           },
-    ),
-  };
+  );
+}
+
+/** Sends messages to a chat without a reply token. Counts against Foxi's monthly LINE message quota. */
+export async function pushMessages(accessToken: string, to: string, messages: OutgoingMessage[]): Promise<number> {
+  const res = await fetch("https://api.line.me/v2/bot/message/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ to, messages: lineMessages(messages) }),
+  });
+  if (!res.ok) console.error(`LINE push failed: ${res.status}`);
+  return res.status;
+}
+
+export async function replyText(
+  accessToken: string,
+  replyToken: string,
+  messages: OutgoingMessage[],
+): Promise<number> {
+  const body = { replyToken, messages: lineMessages(messages) };
   const res = await fetch("https://api.line.me/v2/bot/message/reply", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },

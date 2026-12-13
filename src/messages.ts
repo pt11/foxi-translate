@@ -146,6 +146,13 @@ export const MENU_HOW_IT_WORKS =
   "Type /lang en zh in the group to choose its languages.\n" +
   "Tell Foxi what kind of group it is, like /type hotel or /type factory, for translations that fit the job.";
 
+/** Any message sent to Foxi one-to-one that isn't a command: Foxi translates only in groups. */
+export const ONE_TO_ONE =
+  "Foxi translates in groups, not in this chat. To use it, add Foxi to a group: open the group, tap the menu (≡), then Invite, and pick Foxi Translate.\n" +
+  "Use the menu below for help and settings.\n\n" +
+  "Foxi แปลในกลุ่มเท่านั้น เพิ่ม Foxi เข้ากลุ่มเพื่อเริ่มใช้งาน\n\n" +
+  "Foxi က group ထဲမှာပဲ ဘာသာပြန်ပါတယ်။ Foxi ကို group ထဲ ထည့်ပါ။";
+
 export const MENU_SETTINGS =
   "Group settings open from inside a group, so Foxi knows which group to change:\n" +
   "1. Open the group in LINE.\n" +

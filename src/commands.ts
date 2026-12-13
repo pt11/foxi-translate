@@ -69,9 +69,9 @@ export interface SettingsChange {
  * e.g. "/lang th my · /type logistics · /tone clear". Returns null for anything else (single commands included).
  * If a part is wrong, returns that part's parsed command so the bot sends its usual error, and nothing changes.
  */
-export function parseSettings(text: string): SettingsChange | { error: Command } | null {
+export function parseSettings(text: string, minParts = 2): SettingsChange | { error: Command } | null {
   const parts = text.trim().split(/\s+·\s+/u);
-  if (parts.length < 2) return null;
+  if (parts.length < minParts) return null;
   const change: SettingsChange = {};
   let error: Command | null = null;
   for (const part of parts) {

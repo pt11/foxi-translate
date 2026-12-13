@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { signGroup } from "../src/groupLink";
-import { groupSettingsFor, type LiffApiDeps } from "../src/liffApi";
+import { applyFromMenu, groupSettingsFor, myGroupsFor, type LiffApiDeps } from "../src/liffApi";
+import { readGroup } from "../src/groupLink";
 import type { Store } from "../src/store";
 
 const SECRET = "channel-secret";
@@ -91,5 +92,82 @@ describe("groupSettingsFor", () => {
     const { f } = fakeLine({ ...OK_ROUTES, [`https://api.line.me/v2/bot/group/${GROUP}/members/count`]: [500, {}] });
     const res = await groupSettingsFor({ accessToken: "t", code }, deps(f));
     expect(res.state === "ok" && res.group.members).toBeNull();
+  });
+});
+
+describe("myGroupsFor (Group settings opened from the menu)", () => {
+  const G2 = "Cgroup2";
+  const deps = (f: typeof fetch, ids: string[], forgotten: string[] = []) => ({
+    fetch: f, botToken: "bot-token", secret: SECRET, channelId: "2013155189", store,
+    memberships: { groups: async () => ids, forget: async (_u: string, g: string[]) => void forgotten.push(...g) },
+  });
+
+  it("lists the groups the person is still in, with a signed code for each, and forgets the rest", async () => {
+    const { f } = fakeLine({
+      ...OK_ROUTES,
+      [`https://api.line.me/v2/bot/group/${G2}/summary`]: [404, {}],
+      "https://api.line.me/v2/bot/group/Cgone/summary": [200, { groupName: "Old team" }],
+      "https://api.line.me/v2/bot/group/Cgone/member/U1": [404, {}],
+    });
+    const forgotten: string[] = [];
+    const res = await myGroupsFor({ accessToken: "t" }, deps(f, [GROUP, G2, "Cgone"], forgotten));
+    expect(res.state).toBe("ok");
+    if (res.state !== "ok") return;
+    expect(res.groups.map((g) => g.name)).toEqual(["Bang Na Warehouse"]);
+    expect(res.groups[0].members).toBe(24);
+    expect(await readGroup(res.groups[0].code, SECRET)).toBe(GROUP);
+    expect(forgotten.sort()).toEqual(["Cgone", G2].sort());
+  });
+
+  it("answers with an empty list for someone Foxi hasn't seen in a group yet", async () => {
+    const { f } = fakeLine(OK_ROUTES);
+    expect(await myGroupsFor({ accessToken: "t" }, deps(f, []))).toEqual({ state: "ok", groups: [] });
+  });
+
+  it("answers signedOut without a valid token", async () => {
+    const { f } = fakeLine({ ...OK_ROUTES, "https://api.line.me/oauth2/v2.1/verify": [400, {}] });
+    expect(await myGroupsFor({ accessToken: "bad" }, deps(f, [GROUP]))).toEqual({ state: "signedOut" });
+  });
+});
+
+describe("applyFromMenu", () => {
+  let code: string;
+  beforeEach(async () => {
+    code = await signGroup(GROUP, SECRET);
+  });
+  const deps = (f: typeof fetch, applied: unknown[], result: "ok" | { tooMany: number } = "ok") => ({
+    fetch: f, botToken: "bot-token", secret: SECRET, channelId: "2013155189", store,
+    apply: async (groupId: string, change: unknown, by: string) => { applied.push({ groupId, change, by }); return result; },
+  });
+
+  it("applies the change to the group, as the person, named by their LINE name", async () => {
+    const { f } = fakeLine(OK_ROUTES);
+    const applied: unknown[] = [];
+    expect(await applyFromMenu({ accessToken: "t", code, command: "/lang th en · /type hotel" }, deps(f, applied))).toEqual({ state: "applied" });
+    expect(applied).toEqual([{ groupId: GROUP, change: { langs: ["th", "en"], type: "hotel" }, by: "Somchai" }]);
+  });
+
+  it("takes a single change too", async () => {
+    const { f } = fakeLine(OK_ROUTES);
+    const applied: unknown[] = [];
+    await applyFromMenu({ accessToken: "t", code, command: "/tone formal" }, deps(f, applied));
+    expect(applied).toEqual([{ groupId: GROUP, change: { tone: "formal" }, by: "Somchai" }]);
+  });
+
+  it("refuses anything that isn't a settings change, a bad link, or someone not in the group", async () => {
+    const { f } = fakeLine(OK_ROUTES);
+    const applied: unknown[] = [];
+    for (const command of ["hello", "/off", "/lang th xx", "/feedback hi", ""]) {
+      expect(await applyFromMenu({ accessToken: "t", code, command }, deps(f, applied))).toEqual({ state: "badCommand" });
+    }
+    expect(await applyFromMenu({ accessToken: "t", code: "zz", command: "/tone formal" }, deps(f, applied))).toEqual({ state: "badLink" });
+    const out = fakeLine({ ...OK_ROUTES, [`https://api.line.me/v2/bot/group/${GROUP}/member/U1`]: [404, {}] });
+    expect(await applyFromMenu({ accessToken: "t", code, command: "/tone formal" }, deps(out.f, applied))).toEqual({ state: "notMember" });
+    expect(applied).toEqual([]);
+  });
+
+  it("passes on the plan's language limit", async () => {
+    const { f } = fakeLine(OK_ROUTES);
+    expect(await applyFromMenu({ accessToken: "t", code, command: "/lang th en my" }, deps(f, [], { tooMany: 2 }))).toEqual({ state: "tooMany", max: 2 });
   });
 });
