@@ -1,6 +1,6 @@
 # LIFF app (group settings, plan, usage, top-ups) and rich menus: design
 
-Status: approved plan, not built yet (13 December 2026).
+Status: Group settings and the per-person Free menus are live (13 December 2026). My groups and the payer pages come with paid Pro (Phase 3).
 
 Part of the roadmap: [README.md](README.md). The plan rules (allowance, top-ups, upgrading and downgrading) are in [plan.md](plan.md); the cards Foxi sends are in [flex-messages.md](flex-messages.md).
 
@@ -103,10 +103,19 @@ All designs are in the canvas "Foxi Translate brand kit": https://claude.ai/arti
 - **6-tile set:** see "Rich menu (one per person)" above.
 - **8-tile option:** adds **Ask Foxi** (the support assistant) and **Feedback**. Tiles are 25% narrower. Only worth it once the assistant exists. Which set to launch with is still open.
 
-## Open decisions
+## Decided (13 December 2026)
 
-- **Rich menu:** launch with the 6-tile set, or the 8-tile set (only worth it once the AI assistant exists).
-- **LIFF languages (proposed, not confirmed):** Thai, Myanmar, English, Chinese (Simplified and Traditional) and Japanese; Lao falls back to Thai, Korean and others to English, with a language switch in the "…" menu.
+- **Rich menu:** the 6-tile Free set in English, Thai and Myanmar. The 8-tile set waits for the AI assistant.
+- **LIFF languages:** Thai, Myanmar, English, Chinese (Simplified and Traditional) and Japanese; Lao reads Thai, everyone else English. The language switch sits at the top of the page (LINE's own "…" menu can't take items).
+- **No "Which group?" screen (B):** Foxi doesn't remember which groups a person is in. Group settings opens from inside a group (card buttons and /help); the menu tile explains how.
+
+## As built
+
+- **LINE console:** LINE Login channel "Foxi Translate" (same provider as the bot), LIFF app "Foxi Group settings": size Full, endpoint `https://foxitranslate.com/liff/`, scopes profile and chat_message.write, add-friend option on. IDs in `wrangler.jsonc` (`LIFF_ID`, `LIFF_CHANNEL_ID`); empty them to turn Group settings off.
+- **Links:** `https://liff.line.me/<LIFF ID>?g=<code>`, where the code is the group ID signed with a key derived from the channel secret (`src/groupLink.ts`).
+- **Checks** (`src/liffApi.ts`, `GET /liff/api/group`): the code's signature, the person's LIFF access token (issued for this channel), that Foxi is in the group, and that the person is.
+- **Page:** `public/liff/` (rules in `logic.js`, words in `text.js`). Apply posts the change as one message, e.g. `/lang th my · /type logistics · /tone clear`; if LINE won't send it, the page shows it with Copy. Preview locally with `?mock=ok` (also notMember, removed, badLink, error, outside, nogroup, nosend) on localhost.
+- **Menus:** `assets/line/richmenu-{en,th,my}.png` from `brand/richmenu-*.html`; English is everyone's default and people with a Thai or Myanmar LINE app are linked to theirs when they follow Foxi or write to it.
 
 ## Left to the builder
 

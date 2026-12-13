@@ -39,8 +39,8 @@
     "COMING_SOON": "1",
     // Group settings (LIFF). Both are public IDs from the LINE Login channel "Foxi Translate".
     // Leave them empty to turn Group settings off: cards go back to their website buttons.
-    "LIFF_ID": "",
-    "LIFF_CHANNEL_ID": "",
+    "LIFF_ID": "2013155189-aO2bwlT8",
+    "LIFF_CHANNEL_ID": "2013155189",
     // Where the website's Business "Contact us" buttons send email.
     "CONTACT_EMAIL": "contact@foxitranslate.com",
     // Cloudflare Access for admin.foxitranslate.com (not secrets: both are visible in Access's login redirect).

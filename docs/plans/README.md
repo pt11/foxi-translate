@@ -29,12 +29,13 @@ Each phase is usable on its own. Phase 3 can't start until the decisions it wait
 - Card text in all 22 languages, kept in one file the bot reads.
 - **Still to do:** native-speaker checks of the card text (Thai, Myanmar, Japanese, Chinese), and a test in a real LINE group.
 
-### Phase 2: LIFF group settings, for everyone (Free included)
+### Phase 2: LIFF group settings, for everyone (Free included) ✅ live 13 December 2026
 Build plan: [phase-2-build.md](phase-2-build.md). Decided 13 Dec 2026: no "Which group?" screen (Foxi doesn't remember who is in which group); LIFF in TH, MY, EN, zh, zh-TW, JA; the 6-tile Free menu.
 - The LIFF app's group settings: screens 1, 2 and A–E ([liff.md](liff.md)), posting `/lang`, `/tone`, `/type` into the group as the person.
 - Rich menus per person: the Free set in English, Thai and Myanmar.
 - Card 4 Settings saved; cards 1, 2 and 5 now open Group settings.
-- **Waits on:** the owner creating the LINE Login channel and LIFF app (steps in the build plan).
+- **Still to do:** a test in a real LINE group (card → Group settings → Apply → Settings saved card), and native-speaker checks of the page and the new card words.
+- Single changes (only languages, say) post one command, which Foxi answers with its usual text; two or more changes get the Settings saved card.
 
 ### Phase 3: Paid Pro goes on sale
 - Monthly Pro allowance, top-up balance, 80% and 100% warnings ([plan.md](plan.md)).
