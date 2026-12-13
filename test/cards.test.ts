@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { cardLanguages, helpCard, limitCard, lineLanguage, welcomeCard, type Card } from "../src/cards";
+import { CARD_TEXT } from "../src/cardText";
+import { LANGUAGES } from "../src/languages";
+
+/** Every text shown on a card, in order. */
+function texts(card: Card): string[] {
+  const out: string[] = [];
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === "object") {
+      const o = node as Record<string, unknown>;
+      if (o.type === "text" && typeof o.text === "string") out.push(o.text);
+      Object.values(o).forEach(walk);
+    }
+  };
+  walk(card.flex.contents);
+  return out;
+}
+
+/** Every link a card opens. */
+function links(card: Card): string[] {
+  return [...JSON.stringify(card.flex.contents).matchAll(/"uri":"([^"]+)"/g)].map((m) => m[1]);
+}
+
+const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+
+describe("card text", () => {
+  it("is written for every language Foxi speaks, with the same placeholders as English", () => {
+    const english = CARD_TEXT.en;
+    for (const code of Object.keys(LANGUAGES)) {
+      const t = CARD_TEXT[code];
+      expect(t, code).toBeDefined();
+      for (const key of Object.keys(english) as (keyof typeof english)[]) {
+        expect(t[key], `${code}.${key}`).toBeTruthy();
+        expect(placeholders(t[key]), `${code}.${key}`).toEqual(placeholders(english[key]));
+      }
+    }
+  });
+});
+
+describe("cardLanguages", () => {
+  it("keeps the group's order, drops repeats and unknown codes, and stops at 3", () => {
+    expect(cardLanguages(["ja", "th", "ja", "xx", "en", "my"])).toEqual(["ja", "th", "en"]);
+  });
+  it("falls back to English", () => {
+    expect(cardLanguages([])).toEqual(["en"]);
+  });
+});
+
+describe("lineLanguage", () => {
+  it("maps a LINE app language to one of Foxi's languages", () => {
+    expect(lineLanguage("ja")).toBe("ja");
+    expect(lineLanguage("zh-Hant")).toBe("zh-tw");
+    expect(lineLanguage("zh-TW")).toBe("zh-tw");
+    expect(lineLanguage("zh-Hans")).toBe("zh");
+    expect(lineLanguage("pt-BR")).toBe("pt");
+    expect(lineLanguage("xx")).toBeNull();
+    expect(lineLanguage(undefined)).toBeNull();
+  });
+});
+
+describe("welcomeCard", () => {
+  const card = welcomeCard(["th", "en"]);
+
+  it("speaks English, Thai and Myanmar, since the group hasn't picked languages yet", () => {
+    const all = texts(card);
+    expect(all).toContain(CARD_TEXT.en.welcomeIntro);
+    expect(all).toContain(CARD_TEXT.th.welcomeIntro);
+    expect(all).toContain(CARD_TEXT.my.welcomeIntro);
+    expect(card.flex.altText).toBe(CARD_TEXT.en.welcomeAlt);
+  });
+
+  it("shows the languages it translates now and the commands to change them", () => {
+    const all = texts(card).join("\n");
+    expect(all).toContain("TH · EN");
+    expect(all).toContain("/lang");
+    expect(all).toContain("/type");
+  });
+
+  it("links to How it works, with the Thai label under the English one", () => {
+    expect(links(card)).toEqual(["https://foxitranslate.com/how-it-works"]);
+    expect(texts(card)).toContain(CARD_TEXT.th.howItWorks);
+  });
+});
+
+describe("limitCard", () => {
+  const card = limitCard(["th", "my"], 50);
+
+  it("tells the group in each of its languages, with the limit filled in", () => {
+    const all = texts(card);
+    expect(all).toContain(CARD_TEXT.th.limitBody.replaceAll("{n}", "50"));
+    expect(all).toContain(CARD_TEXT.my.limitBody.replaceAll("{n}", "50"));
+    expect(card.flex.altText).toBe(CARD_TEXT.th.limitAlt.replaceAll("{n}", "50"));
+  });
+
+  it("links to the pricing page in the group's first language", () => {
+    expect(links(card)).toEqual(["https://foxitranslate.com/th/pricing"]);
+  });
+
+  it("never promises unlimited translations", () => {
+    expect(JSON.stringify(card).toLowerCase()).not.toContain("unlimited");
+  });
+});
+
+describe("helpCard", () => {
+  it("lists the commands, labelled in the first language", () => {
+    const card = helpCard(["ja", "th"]);
+    const all = texts(card);
+    expect(all).toContain(CARD_TEXT.ja.helpTitle);
+    expect(all).toContain(CARD_TEXT.ja.helpLang);
+    for (const command of ["/lang", "/type", "/tone", "/off", "/on", "/feedback"]) {
+      expect(all.join("\n")).toContain(command);
+    }
+    expect(card.flex.altText).toBe(CARD_TEXT.ja.helpAlt);
+  });
+
+  it("uses the English site for languages the site doesn't have", () => {
+    expect(links(helpCard(["ja"]))).toEqual(["https://foxitranslate.com/how-it-works"]);
+    expect(links(helpCard(["my", "th"]))).toEqual(["https://foxitranslate.com/my/how-it-works"]);
+  });
+});
+
+describe("every card", () => {
+  const cards = [welcomeCard(["th", "en"]), limitCard(["my", "th", "en"], 50), helpCard(["zh-tw", "ko", "ar"])];
+
+  it("fits LINE's limits and carries a plain-text fallback", () => {
+    for (const card of cards) {
+      expect(card.flex.altText.length).toBeGreaterThan(0);
+      expect(card.flex.altText.length).toBeLessThanOrEqual(400);
+      expect(JSON.stringify(card.flex.contents).length).toBeLessThan(30_000);
+      expect(card.fallback.length).toBeGreaterThan(0);
+      expect(card.flex.contents.type).toBe("bubble");
+    }
+  });
+
+  it("keeps every tap target's label within LINE's 20 characters", () => {
+    for (const card of cards) {
+      for (const m of JSON.stringify(card.flex.contents).matchAll(/"action":\{[^}]*"label":"([^"]*)"/g)) {
+        expect([...m[1]].length).toBeLessThanOrEqual(20);
+      }
+    }
+  });
+});

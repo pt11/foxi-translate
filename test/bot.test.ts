@@ -3,7 +3,8 @@ import type { Tone } from "../src/tone";
 import type { Style } from "../src/translate";
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleEvent, type BotDeps } from "../src/bot";
-import type { LineEvent, OutgoingText } from "../src/line";
+import type { LineEvent, OutgoingMessage } from "../src/line";
+import { CARD_TEXT } from "../src/cardText";
 import type { Plan } from "../src/plans";
 import type { FeedbackNote } from "../src/feedback";
 import type { ChatKind, Stats } from "../src/stats";
@@ -83,7 +84,7 @@ class RecordingStats implements Stats {
 describe("handleEvent", () => {
   let store: MemoryStore;
   let translator: FakeTranslator;
-  let replies: OutgoingText[][];
+  let replies: OutgoingMessage[][];
   let deps: BotDeps;
 
   beforeEach(() => {
@@ -136,7 +137,8 @@ describe("handleEvent", () => {
     await handleEvent(groupMessage("hello again"), deps);
     expect(translator.calls).toEqual([]);
     expect(replies).toHaveLength(1);
-    expect(replies[0][0].text).toContain("50 free translations");
+    expect(replies[0][0].flex?.altText).toBe(CARD_TEXT.th.limitAlt.replaceAll("{n}", "50"));
+    expect(replies[0][0].fallback).toContain("50 free translations");
   });
 
   it("has no daily limit on Pro", async () => {
@@ -152,7 +154,26 @@ describe("handleEvent", () => {
     expect(replies[0][0].text).toContain("Hi, I'm Foxi!");
     expect(replies[0][0].text).toContain("1. Open your group and tap ≡ > Invite");
     expect(replies[0][0].text).toContain("In the group, type /lang en zh");
-    expect(replies[1][0].text).toContain("Foxi has landed in this group");
+    // Joining a group: the welcome card, with the old text kept as its fallback.
+    expect(replies[1][0].flex?.altText).toBe(CARD_TEXT.en.welcomeAlt);
+    expect(replies[1][0].fallback).toContain("Foxi has landed in this group");
+  });
+
+  it("answers /help with the help card in the group's first language", async () => {
+    store.langs.set("G1", ["ja", "th"]);
+    await handleEvent(groupMessage("/help"), deps);
+    expect(replies[0][0].flex?.altText).toBe(CARD_TEXT.ja.helpAlt);
+  });
+
+  it("uses the person's LINE language for cards in a one-to-one chat", async () => {
+    deps.profileLanguage = async (userId) => (userId === "U1" ? "ko" : null);
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U1" }, message: { type: "text", id: "m", text: "/help" } }, deps);
+    expect(replies[0][0].flex?.altText).toBe(CARD_TEXT.ko.helpAlt);
+
+    // No profile language: the chat's own languages.
+    deps.profileLanguage = async () => null;
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U2" }, message: { type: "text", id: "m", text: "/help" } }, deps);
+    expect(replies[1][0].flex?.altText).toBe(CARD_TEXT.th.helpAlt);
   });
 
   it("ignores stickers and images", async () => {
@@ -197,6 +218,7 @@ describe("handleEvent", () => {
     expect(replies).toHaveLength(6);
     expect(replies[0][0].text).toContain("Invite");
     expect(replies[2][0].text).toContain("In your group, type:\n/lang en zh");
+    expect(replies[5][0].flex?.altText).toBe(CARD_TEXT.th.helpAlt); // Help tile: the help card, in the chat's first language
     expect(translator.calls).toEqual([]);
   });
 

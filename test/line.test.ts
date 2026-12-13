@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { chatIdOf, verifySignature } from "../src/line";
+import { chatIdOf, replyText, verifySignature, withoutCards } from "../src/line";
 
 describe("verifySignature", () => {
   const secret = "test-secret";
@@ -28,5 +28,35 @@ describe("chatIdOf", () => {
     expect(chatIdOf({ type: "room", roomId: "R", userId: "U" })).toBe("R");
     expect(chatIdOf({ type: "user", userId: "U" })).toBe("U");
     expect(chatIdOf(undefined)).toBeNull();
+  });
+});
+
+describe("replyText", () => {
+  it("sends cards as Flex messages and text as text", async () => {
+    const sent: unknown[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch;
+    try {
+      const contents = { type: "bubble" as const, body: { type: "box", layout: "vertical", contents: [] } };
+      await replyText("token", "rt", [{ text: "hi", quoteToken: "q" }, { flex: { altText: "Foxi: commands", contents }, fallback: "help" }]);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    expect(sent).toEqual([
+      {
+        replyToken: "rt",
+        messages: [
+          { type: "text", text: "hi", quoteToken: "q" },
+          { type: "flex", altText: "Foxi: commands", contents: { type: "bubble", body: { type: "box", layout: "vertical", contents: [] } } },
+        ],
+      },
+    ]);
+  });
+
+  it("can swap cards for their plain-text fallback", () => {
+    expect(withoutCards([{ text: "a" }, { flex: { altText: "x", contents: { type: "bubble" } }, fallback: "b" }])).toEqual([{ text: "a" }, { text: "b" }]);
   });
 });

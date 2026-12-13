@@ -5,7 +5,7 @@ Updated 13 December 2026. One page per area; this page says what's done, what co
 | Area | Status | Plan |
 |---|---|---|
 | Superadmin (owner's tools) | Live | [superadmin.md](superadmin.md) |
-| Flex messages (cards Foxi sends) | Designed, not built | [flex-messages.md](flex-messages.md) |
+| Flex messages (cards Foxi sends) | Cards 1, 2, 5 live; the rest designed | [flex-messages.md](flex-messages.md) |
 | LIFF app and rich menus | Designed, not built | [liff.md](liff.md) |
 | Plans and pricing | Free live; paid Pro designed, not built | [plan.md](plan.md) |
 | AI assistant | Designed, not built | [ai-assistant.md](ai-assistant.md) |
@@ -16,6 +16,7 @@ All screens and cards are on the canvas "Foxi Translate brand kit": https://clau
 
 - **Bot:** translation in LINE groups and one-to-one; `/lang`, `/tone`, `/type`, `/off`, `/on`, `/help`, `/feedback`, `/alerts`; rich menu.
 - **Free plan:** 50 translations a day per group, any number of groups.
+- **Cards:** Welcome, Free limit reached and /help as Flex cards in the group's languages (Phase 1).
 - **Superadmin:** admin dashboard, problem alerts and feedback on the owner's LINE.
 - **Website:** foxitranslate.com in English, Thai and Myanmar (8 pages each), SEO, favicon, phone layouts checked.
 
@@ -23,10 +24,10 @@ All screens and cards are on the canvas "Foxi Translate brand kit": https://clau
 
 Each phase is usable on its own. Phase 3 can't start until the decisions it waits on are made; those can be made while Phases 1 and 2 are being built.
 
-### Phase 1: First Flex cards (small, nothing new needed)
+### Phase 1: First Flex cards ✅ live 13 December 2026
 - Cards 1 Welcome, 2 Free limit reached and 5 /help ([flex-messages.md](flex-messages.md)), with buttons to the website pages for now.
 - Card text in all 22 languages, kept in one file the bot reads.
-- **Waits on:** nothing to start. Native-speaker checks before launch.
+- **Still to do:** native-speaker checks of the card text (Thai, Myanmar, Japanese, Chinese), and a test in a real LINE group.
 
 ### Phase 2: LIFF group settings, for everyone (Free included)
 - The LIFF app's group settings: screens 1, 2 and A–E ([liff.md](liff.md)), posting `/lang`, `/tone`, `/type` into the group as the person.

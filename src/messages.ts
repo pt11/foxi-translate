@@ -115,7 +115,7 @@ export const UNKNOWN_TYPE =
   "เลือกประเภทกลุ่ม เช่น /type hotel หรือ /type factory";
 
 export const DAILY_LIMIT =
-  "Foxi has reached today's 50 free translations for this group. It starts again at midnight (Thailand time). Upgrade to Pro for unlimited translations.\n\n" +
+  "Foxi has reached today's 50 free translations for this group. It starts again at midnight (Thailand time). Upgrade to Pro for more translations and up to 5 languages.\n\n" +
   "วันนี้ครบ 50 ข้อความฟรีแล้ว จะเริ่มใหม่ตอนเที่ยงคืน";
 
 /** One line per language: a small tag, then the text. No extra words. */

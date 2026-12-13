@@ -1,6 +1,7 @@
 import { parseCommand } from "./commands";
 import { GROUP_TYPES } from "./groupType";
-import { chatIdOf, type LineEvent, type OutgoingText } from "./line";
+import { cardLanguages, helpCard, limitCard, lineLanguage, welcomeCard } from "./cards";
+import { chatIdOf, type LineEvent, type OutgoingMessage } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
 import { noAlerts, type AlertOwner, type AlertSender } from "./alerts";
@@ -15,7 +16,9 @@ import type { Translator } from "./translate";
 export interface BotDeps {
   store: Store;
   translator: Translator;
-  reply(replyToken: string, messages: OutgoingText[]): Promise<void>;
+  reply(replyToken: string, messages: OutgoingMessage[]): Promise<void>;
+  /** The person's LINE app language ("ja", "zh-Hant"…), for cards in a one-to-one chat. */
+  profileLanguage?: (userId: string) => Promise<string | null>;
   now?: () => Date;
   /** Usage counts for the admin dashboard. */
   stats?: Stats;
@@ -63,14 +66,14 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   }
 
   if (event.type === "join") {
-    await reply(replyToken, [{ text: say.joined(await store.getLanguages(chatId)) }]);
+    await reply(replyToken, [welcomeCard(await store.getLanguages(chatId))]);
     await store.expireSettings(chatId, null);
     await track(stats.joined(chatId, kind), deps.alerts);
     return;
   }
 
   if (event.type === "postback") {
-    await handlePostback(event.postback?.data ?? "", replyToken, deps);
+    await handlePostback(event.postback?.data ?? "", replyToken, () => cardLangsFor(chatId, kind, event.source?.userId, deps), deps);
     return;
   }
 
@@ -85,7 +88,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     } else if (command.kind === "alerts") {
       await handleAlertsCommand(command.arg, event.source?.userId, kind, replyToken, deps);
     } else if (command.kind === "help") {
-      await reply(replyToken, [{ text: say.HELP }]);
+      await reply(replyToken, [helpCard(await cardLangsFor(chatId, kind, event.source?.userId, deps))]);
     } else if (command.kind === "off") {
       await store.setPaused(chatId, true);
       await reply(replyToken, [{ text: say.PAUSED }]);
@@ -135,7 +138,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   const { dailyTranslations } = PLAN_LIMITS[plan];
   if (dailyTranslations !== null && (await store.getUsage(chatId, day)) >= dailyTranslations) {
     if (await store.claimLimitNotice(chatId, day)) {
-      await reply(replyToken, [{ text: say.DAILY_LIMIT }]);
+      await reply(replyToken, [limitCard(await cardLangsFor(chatId, kind, event.source?.userId, deps), dailyTranslations)]);
       await track(stats.limitHit(chatId, kind), deps.alerts);
     }
     return;
@@ -160,6 +163,15 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   );
 }
 
+/** Languages for a card: in a one-to-one chat the person's LINE language, otherwise (or if LINE won't say) the chat's languages. */
+async function cardLangsFor(chatId: string, kind: ChatKind, userId: string | undefined, deps: BotDeps): Promise<string[]> {
+  if (kind === "user" && userId && deps.profileLanguage) {
+    const lang = lineLanguage(await deps.profileLanguage(userId).catch(() => null));
+    if (lang) return [lang];
+  }
+  return cardLanguages(await deps.store.getLanguages(chatId));
+}
+
 /** The group's tone (its own, else its type's, else auto) and its type's context. */
 async function styleOf(store: Store, chatId: string): Promise<{ tone: Tone; context?: string }> {
   const [tone, type] = await Promise.all([store.getTone(chatId), store.getGroupType(chatId)]);
@@ -168,8 +180,12 @@ async function styleOf(store: Store, chatId: string): Promise<{ tone: Tone; cont
 }
 
 /** Rich menu taps arrive as postbacks with data "menu=<tile>". */
-async function handlePostback(data: string, replyToken: string, deps: BotDeps): Promise<void> {
+async function handlePostback(data: string, replyToken: string, langs: () => Promise<string[]>, deps: BotDeps): Promise<void> {
   const tile = new URLSearchParams(data).get("menu");
+  if (tile === "help") {
+    await deps.reply(replyToken, [helpCard(await langs())]);
+    return;
+  }
   const answers: Record<string, () => string> = {
     add: () => say.MENU_ADD_TO_GROUP,
     how: () => say.MENU_HOW_IT_WORKS,
@@ -177,7 +193,6 @@ async function handlePostback(data: string, replyToken: string, deps: BotDeps): 
     lang: () => say.MENU_LANGUAGES,
     pricing: () => say.MENU_PRICING,
     upgrade: () => say.MENU_UPGRADE,
-    help: () => say.HELP,
   };
   const answer = tile ? answers[tile] : undefined;
   if (answer) await deps.reply(replyToken, [{ text: answer() }]);

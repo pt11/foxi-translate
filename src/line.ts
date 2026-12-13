@@ -33,6 +33,23 @@ export interface LineWebhookBody {
 export interface OutgoingText {
   text: string;
   quoteToken?: string;
+  flex?: undefined;
+  fallback?: undefined;
+}
+
+/** A Flex message (a card). `contents` is a Flex bubble; `fallback` is sent instead if LINE rejects the card. */
+export interface OutgoingCard {
+  flex: { altText: string; contents: { type: "bubble"; [key: string]: unknown } };
+  fallback: string;
+  text?: undefined;
+  quoteToken?: undefined;
+}
+
+export type OutgoingMessage = OutgoingText | OutgoingCard;
+
+/** The same messages with every card replaced by its plain-text fallback. */
+export function withoutCards(messages: OutgoingMessage[]): OutgoingText[] {
+  return messages.map((m) => (m.flex ? { text: m.fallback } : m));
 }
 
 /** The id Foxi keys settings by: the group, room, or 1:1 user. */
@@ -75,15 +92,19 @@ const MAX_TEXT = 5000;
 export async function replyText(
   accessToken: string,
   replyToken: string,
-  messages: OutgoingText[],
+  messages: OutgoingMessage[],
 ): Promise<number> {
   const body = {
     replyToken,
-    messages: messages.slice(0, 5).map((m) => ({
-      type: "text",
-      text: m.text.length > MAX_TEXT ? m.text.slice(0, MAX_TEXT - 1) + "…" : m.text,
-      ...(m.quoteToken ? { quoteToken: m.quoteToken } : {}),
-    })),
+    messages: messages.slice(0, 5).map((m) =>
+      m.flex
+        ? { type: "flex", altText: m.flex.altText, contents: m.flex.contents }
+        : {
+            type: "text",
+            text: m.text.length > MAX_TEXT ? m.text.slice(0, MAX_TEXT - 1) + "…" : m.text,
+            ...(m.quoteToken ? { quoteToken: m.quoteToken } : {}),
+          },
+    ),
   };
   const res = await fetch("https://api.line.me/v2/bot/message/reply", {
     method: "POST",
@@ -98,6 +119,16 @@ export async function replyText(
 }
 
 /** Sends one text message to a user (used only for the owner's problem alerts). */
+/** The person's LINE app language (e.g. "ja", "zh-Hant"), or null if LINE won't say. */
+export async function profileLanguage(accessToken: string, userId: string): Promise<string | null> {
+  const res = await fetch(`https://api.line.me/v2/bot/profile/${encodeURIComponent(userId)}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) return null;
+  const profile = (await res.json()) as { language?: unknown };
+  return typeof profile.language === "string" ? profile.language : null;
+}
+
 export async function pushText(accessToken: string, to: string, text: string): Promise<boolean> {
   const res = await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",

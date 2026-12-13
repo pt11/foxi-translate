@@ -4,7 +4,8 @@ import type { Env } from "./env";
 import { alertOwner, kvAlertOwner, LineAlerts } from "./alerts";
 import { groupCode } from "./admin";
 import { feedbackText, type FeedbackNote } from "./feedback";
-import { pushText, replyText, verifySignature, type LineWebhookBody } from "./line";
+import { helpCard, limitCard, welcomeCard } from "./cards";
+import { profileLanguage, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
 import { ensureRichMenu } from "./richmenu";
 import { canonicalRedirect, getLineAccount, renderHome, visitorScheme } from "./site";
 import { admin } from "./adminRoutes";
@@ -74,10 +75,16 @@ app.post("/webhook", (c) => {
   const deps = {
     store: new KvStore(env.FOXI_KV),
     translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
-    reply: async (token: string, messages: { text: string; quoteToken?: string }[]) => {
-      const status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages);
+    reply: async (token: string, messages: OutgoingMessage[]) => {
+      let status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages);
+      // LINE refused a card (400 = invalid message; the reply token is still unused): send the plain text instead.
+      if (status === 400 && messages.some((m) => m.flex)) {
+        await alerts.notify("reply_failed", "LINE rejected a card; sent the text instead");
+        status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, withoutCards(messages));
+      }
       if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
     },
+    profileLanguage: (userId: string) => profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null),
     stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
     alerts,
     alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
@@ -123,6 +130,30 @@ app.post("/dev/translate", async (c) => {
   const info = isGroupType(type) ? GROUP_TYPES[type] : undefined;
   const translator = new WorkersAiTranslator(c.env.AI, c.env.FOXI_MODEL);
   return c.json(await translator.translateWithDetails(text, targets, { tone: isTone(tone) ? tone : info?.tone, context: info?.context }));
+});
+
+/** Local testing only: asks LINE whether every card is valid, without sending anything. Off unless DEV_ROUTES=1. */
+app.get("/dev/cards", async (c) => {
+  if (c.env.DEV_ROUTES !== "1") return c.notFound();
+  const samples = {
+    welcome: welcomeCard(["th", "en"]),
+    limitThMy: limitCard(["th", "my"], 50),
+    limitJaThEn: limitCard(["ja", "th", "en"], 50),
+    limitAr: limitCard(["ar", "en"], 50),
+    helpEn: helpCard(["en"]),
+    helpMyTh: helpCard(["my", "th"]),
+    helpZhTwKo: helpCard(["zh-tw", "ko"]),
+  };
+  const results: Record<string, unknown> = {};
+  for (const [name, card] of Object.entries(samples)) {
+    const res = await fetch("https://api.line.me/v2/bot/message/validate/reply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${c.env.LINE_CHANNEL_ACCESS_TOKEN}` },
+      body: JSON.stringify({ messages: [{ type: "flex", altText: card.flex.altText, contents: card.flex.contents }] }),
+    });
+    results[name] = res.ok ? "valid" : await res.json();
+  }
+  return c.json(results);
 });
 
 // Everything else is a website file (site.css, /privacy, /terms, images) or a 404.
