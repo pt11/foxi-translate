@@ -39,7 +39,9 @@ app.use("*", async (c, next) => {
 
 /** Landing pages (English, Thai, Myanmar), with the live LINE add-friend link and QR code filled in. */
 const landing = async (c: Context<AppEnv>) => {
-  const template = await (await c.env.ASSETS.fetch(new URL(c.req.path, c.req.url))).text();
+  const asset = await c.env.ASSETS.fetch(new URL(c.req.path, c.req.url));
+  if (!asset.ok) return asset; // e.g. a language version that doesn't exist: keep the 404
+  const template = await asset.text();
   const account = await getLineAccount(c.env.FOXI_KV, c.env.LINE_CHANNEL_ACCESS_TOKEN).catch(() => null);
   c.header("Cache-Control", "public, max-age=300");
   return c.html(renderHome(template, account, c.env.CONTACT_EMAIL));
@@ -48,7 +50,7 @@ app.get("/", landing);
 app.get("/th/", landing);
 app.get("/my/", landing);
 for (const page of ["/privacy", "/terms", "/how-it-works", "/features", "/use-cases", "/pricing", "/faq"]) {
-  app.get(page, landing);
+  for (const prefix of ["", "/th", "/my"]) app.get(prefix + page, landing);
 }
 
 app.get("/health", (c) => c.text("Foxi Translate is running."));

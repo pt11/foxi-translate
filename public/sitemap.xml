@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://foxitranslate.com/</loc>
     <lastmod>2026-12-13</lastmod>
@@ -28,29 +27,169 @@
   <url>
     <loc>https://foxitranslate.com/how-it-works</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/how-it-works"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/how-it-works</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/how-it-works"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/how-it-works</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/how-it-works"/>
   </url>
   <url>
     <loc>https://foxitranslate.com/features</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/features"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/features"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/features"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/features</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/features"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/features"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/features"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/features</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/features"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/features"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/features"/>
   </url>
   <url>
     <loc>https://foxitranslate.com/use-cases</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/use-cases"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/use-cases</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/use-cases"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/use-cases</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/use-cases"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/use-cases"/>
   </url>
   <url>
     <loc>https://foxitranslate.com/pricing</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/pricing"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/pricing"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/pricing"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/pricing</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/pricing"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/pricing"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/pricing"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/pricing</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/pricing"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/pricing"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/pricing"/>
   </url>
   <url>
     <loc>https://foxitranslate.com/faq</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/faq"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/faq"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/faq</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/faq"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/faq"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/faq</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/faq"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/faq"/>
   </url>
   <url>
     <loc>https://foxitranslate.com/privacy</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/privacy"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/privacy</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/privacy"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/privacy"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/privacy</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/privacy"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/privacy"/>
   </url>
   <url>
     <loc>https://foxitranslate.com/terms</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/terms"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/terms"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/th/terms</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/terms"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/terms"/>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/my/terms</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/terms"/>
+    <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/terms"/>
   </url>
 </urlset>

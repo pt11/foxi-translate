@@ -142,11 +142,9 @@ LINKS = {
 }
 
 # The new header and footer exist only in English in the designs; these are their Thai and Myanmar words.
-# Thai and Myanmar menus point at sections of their own home page, since the other pages are English only.
+# Their menus link to the same pages as the English menu (those pages are English only for now).
 CHROME = {
     "th": dict(
-        anchors={"HowItWorks.dc.html": "#how", "Features.dc.html": "#features", "UseCases.dc.html": "#tone",
-                 "Pricing.dc.html": "#pricing", "FAQ.dc.html": "#faq"},
         text={"How it works": "วิธีใช้", "Features": "จุดเด่น", "Use cases": "ตามธุรกิจ", "Pricing": "ราคา",
               "FAQ": "คำถามที่พบบ่อย", "Add Foxi on LINE": "เพิ่ม Foxi ใน LINE", "LANGUAGE": "ภาษา",
               "PRODUCT": "ผลิตภัณฑ์", "HELP": "ช่วยเหลือ", "LEGAL": "กฎหมาย",
@@ -158,8 +156,6 @@ CHROME = {
         aria={"Foxi Translate home": "หน้าแรก Foxi Translate", "Menu": "เมนู", "Main": "เมนูหลัก", "Language": "ภาษา"},
     ),
     "my": dict(
-        anchors={"HowItWorks.dc.html": "#how", "Features.dc.html": "#features", "UseCases.dc.html": "#tone",
-                 "Pricing.dc.html": "#pricing", "FAQ.dc.html": "#faq"},
         text={"How it works": "သုံးနည်း", "Features": "ဘာတွေလုပ်ပေးလဲ", "Use cases": "လုပ်ငန်းအလိုက်", "Pricing": "ဈေးနှုန်း",
               "FAQ": "မေးလေ့ရှိတာများ", "Add Foxi on LINE": "Foxi ကို LINE မှာ ထည့်မယ်", "LANGUAGE": "ဘာသာစကား",
               "PRODUCT": "Foxi အကြောင်း", "HELP": "အကူအညီ", "LEGAL": "ဥပဒေ",
@@ -216,8 +212,6 @@ def set_language(chrome, lang):
 def localize(chrome, lang):
     """English header/footer -> Thai or Myanmar."""
     c = CHROME[lang]
-    for f, a in c["anchors"].items():
-        chrome = chrome.replace(f'href="{f}"', f'href="{a}"')
     chrome = re.sub(r'href="Landing\.dc\.html"(?! lang=)', f'href="{URLS[lang]}"', chrome)
     chrome = chrome.replace('href="Landing.dc.html#start"', 'href="#start"')
     for en, tr in c["text"].items():
@@ -232,13 +226,25 @@ def localize(chrome, lang):
     return chrome
 
 
-def fix_links(body, where):
+def url(page, lang):
+    """Site path of a page ("home", "pricing", ...) in a language."""
+    if page == "home":
+        return URLS[lang]
+    return ("" if lang == "en" else f"/{lang}") + f"/{page}"
+
+
+def fix_links(body, where, lang="en", page="home"):
+    """Design file links -> site paths in this language. Language links go to this page in that language."""
     body = re.sub(r'href="(?:[A-Za-z_]+\.dc\.html)?#start"', 'href="%%LINE_ADD_URL%%"', body)
+    body = re.sub(r'href="[^"]*" lang="(en|th|my)"', lambda m: f'href="{url(page, m.group(1))}" lang="{m.group(1)}"', body)
 
     def link(m):
         if m.group(1) not in LINKS:
             sys.exit(f"{where}: unknown link {m.group(1)}")
-        return f'href="{LINKS[m.group(1)]}{m.group(2) or ""}"'
+        target = LINKS[m.group(1)].strip("/") or "home"
+        if target in ("th", "my"):
+            target = "home"
+        return f'href="{url(target, lang)}{m.group(2) or ""}"'
     return re.sub(r'href="([A-Za-z_]+\.dc\.html)(#[\w-]+)?"', link, body)
 
 
@@ -266,7 +272,7 @@ def business_contact(body, button, soon):
                                f'%%ELSE%%<span style="{m.group(1)}; opacity: 0.6; cursor: default" aria-disabled="true">{soon}</span>%%END_CONTACT%%'))
 
 
-def price_toggle(body, logic):
+def price_toggle(body, logic, tr=lambda t: t):
     """The Pro price follows the Monthly / Yearly toggle, without the design tool's runtime."""
     on = re.search(r'const on = "([^"]*)"', logic).group(1)
     off = re.search(r'const off = "([^"]*)"', logic).group(1)
@@ -278,7 +284,7 @@ def price_toggle(body, logic):
     script = f"""<script>
 (() => {{
   const on = {json.dumps(on)}, off = {json.dumps(off)};
-  const text = {{ month: ["฿249", {json.dumps(per_month, ensure_ascii=False)}], year: ["฿2,490", {json.dumps(per_year, ensure_ascii=False)}] }};
+  const text = {{ month: ["฿249", {json.dumps(tr(per_month), ensure_ascii=False)}], year: ["฿2,490", {json.dumps(tr(per_year), ensure_ascii=False)}] }};
   const buttons = document.querySelectorAll("[data-period]");
   for (const b of buttons) b.addEventListener("click", () => {{
     for (const o of buttons) {{ const picked = o === b; o.setAttribute("aria-pressed", String(picked)); o.style.cssText = picked ? on : off; }}
@@ -302,25 +308,26 @@ def faq_ld(body):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}
 
 
-def head(lang, path, meta, fonts, style, ld, alternates=True):
+def head(lang, path, meta, fonts, style, ld, alternates=None):
+    """<head> with SEO tags. `alternates` maps language -> path of this page in that language."""
     links = ""
     if alternates:
-        links = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l, u in URLS.items())
-        links += f'\n<link rel="alternate" hreflang="x-default" href="{SITE}/">'
+        links = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l, u in alternates.items())
+        links += f'\n<link rel="alternate" hreflang="x-default" href="{SITE}{alternates["en"]}">'
     lds = "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{meta['title']}</title>
-<meta name="description" content="{meta['description']}">
+<title>{html.escape(meta['title'], quote=False)}</title>
+<meta name="description" content="{html.escape(meta['description'])}">
 <link rel="canonical" href="{SITE}{path}">
 {links}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Foxi Translate">
-<meta property="og:title" content="{meta.get('og_title', meta['title'])}">
-<meta property="og:description" content="{meta.get('og_description', meta['description'])}">
+<meta property="og:title" content="{html.escape(meta.get('og_title', meta['title']))}">
+<meta property="og:description" content="{html.escape(meta.get('og_description', meta['description']))}">
 <meta property="og:url" content="{SITE}{path}">
 <meta property="og:image" content="{SITE}/{meta.get('og_image', 'og-image.png')}">
 <meta property="og:image:width" content="1200">
@@ -388,7 +395,7 @@ def build_landing(lang, p):
     body = pro_not_on_sale(body, p["pro_button"], p["pro_soon"])
     body = business_contact(body, p["contact_button"], p["contact_soon"])
     body, script = price_toggle(body, logic)
-    body = fix_links(body, lang)
+    body = fix_links(body, lang, lang, "home")
 
     # Alt text.
     body = once(body, 'style="position: absolute; right: -18px; top: -78px" aria-hidden="true"',
@@ -398,7 +405,7 @@ def build_landing(lang, p):
     body = once(body, '<div style="position: relative; background: #1C1C1C; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #2E2E2E">',
                 f'<div role="img" aria-label="{p["chat_alt"]}" style="position: relative; background: #1C1C1C; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #2E2E2E">')
     body = placeholders(body, lang, p["qr_alt"])
-    write(p["out"], head(lang, URLS[lang], p, fonts, style, [APP_LD]) + body + "\n" + script + "</body>\n</html>\n")
+    write(p["out"], head(lang, URLS[lang], p, fonts, style, [APP_LD], alternates=URLS) + body + "\n" + script + "</body>\n</html>\n")
 
 
 # English-only pages. Each one keeps its design; the fixes keep it true to what Foxi does today.
@@ -443,27 +450,6 @@ SUBPAGES = {
 }
 
 
-def build_subpage(slug, p):
-    fonts, style, body, logic = parts(f"page-{slug}")
-    h, _ = header_footer(body)
-    body = body.replace(h, set_language(h, "en"))
-    for old, new in p["fixes"]:
-        body = once(body, old, new)
-    script = ""
-    if slug == "pricing":
-        body = pro_not_on_sale(body, "Coming soon", "Coming soon")
-        body = business_contact(body, "Contact us", "Contact us soon")
-        body, script = price_toggle(body, logic)
-    body = fix_links(body, slug)
-    body = placeholders(body, slug, "QR code to add Foxi Translate on LINE")
-    ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
-        {"@type": "ListItem", "position": 2, "name": p["name"], "item": f"{SITE}/{slug}"}]}]
-    if p.get("faq"):
-        ld.append(faq_ld(body))
-    write(f"public/{slug}.html", head("en", f"/{slug}", p, fonts, style, ld, alternates=False) + body + "\n" + script + "</body>\n</html>\n")
-
-
 # Privacy and terms: the designs already carry the current wording; owner and email come from legal.json.
 LEGAL = json.load(open(os.path.join(ROOT, "scripts/legal.json"), encoding="utf-8"))
 LI = '<li style="font-size: 17px; line-height: 1.7; color: #D6D6D6">'
@@ -483,28 +469,171 @@ LEGAL_PAGES = {
 }
 
 
-def build_legal(name, p):
-    fonts, style, body, _ = parts(name)
-    h, _ = header_footer(body)
-    body = body.replace(h, set_language(h, "en"))
-    for old, new in p["fixes"]:
-        body = once(body, old, new)
-    owner = LEGAL.get("owner")
-    if not owner:
-        sys.exit("scripts/legal.json: fill in owner first")
-    body = body.replace("[OWNER OR COMPANY NAME]", html.escape(owner))
-    address = LEGAL.get("address")
-    body = body.replace("[ADDRESS]", html.escape(address)) if address else body.replace(", [ADDRESS],", ",")
-    if 'href="#sharp"' in body and 'id="sharp"' not in body:
-        body = re.sub(r'(<div)( style="[^"]*">\s*<div[^>]*>In short)', r'\1 id="sharp"\2', body, count=1)
-    body = fix_links(body, name)
-    body = placeholders(body, name, "QR code to add Foxi Translate on LINE")
-    write(f"public/{name}.html", head("en", f"/{name}", p, fonts, style, [], alternates=False) + body + "\n</body>\n</html>\n")
+I18N_LOCALE = {"en": ("en_US", "og-image.png"), "th": ("th_TH", "og-image-th.png"), "my": ("my_MM", "og-image-my.png")}
+QR_ALT = {l: PAGES[l]["qr_alt"] for l in PAGES}
+# Short words Foxi pages keep in English in every language (names, commands, codes).
+KEEP_LATIN = re.compile(r"^(\[YOUR .*\]|Foxi( Translate)?|LINE|Pro|Free|Business|PromptPay|PDPA|VAT|EN|TH|MY|English|/\S.*|.*@.*|%%.*|[A-Z]{2,4}|[\d\W]+)$")
+
+
+def translations(slug):
+    path = os.path.join(ROOT, f"scripts/i18n/{slug}.json")
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
+
+
+def translate(body, strings, where):
+    """Swaps every English text piece (and aria-label) for its translation. Fails if a piece has none."""
+    english = json.load(open(os.path.join(ROOT, f"scripts/i18n/{where.split(':')[0]}.en.json"), encoding="utf-8"))
+    missing = [t for t in english if t not in strings]
+    if missing:
+        sys.exit(f"{where}: no translation for {missing[:3]}")
+    used = set()
+
+    def node(m):
+        raw = m.group(1)
+        t = html.unescape(raw).strip()
+        if t not in strings:
+            return m.group(0)
+        used.add(t)
+        lead, trail = raw[:len(raw) - len(raw.lstrip())], raw[len(raw.rstrip()):]
+        return ">" + lead + html.escape(strings[t], quote=False) + trail + "<"
+
+    body = re.sub(r">([^<]+)<", node, body)
+    def label(m):
+        t = html.unescape(m.group(1))
+        if t not in strings:
+            return m.group(0)
+        used.add(t)
+        return f'aria-label="{html.escape(strings[t])}"'
+    body = re.sub(r'aria-label="([^"]+)"', label, body)
+    unused = [t for t in english if t not in used and t not in ("per group / year",)]
+    if unused:
+        sys.exit(f"{where}: text not on the page any more (re-extract scripts/i18n): {unused[:3]}")
+    # Anything still in English (outside header/footer) is reported, so nothing slips through untranslated.
+    inner = re.sub(r"<(header|footer|script|svg)[\s\S]*?</\1>", "", body)
+    left = {html.unescape(t).strip() for t in re.findall(r">([^<]*[A-Za-z]{3}[^<]*)<", inner)}
+    left = [t for t in left if t and not KEEP_LATIN.match(t) and not re.search(r"[\u0E00-\u0E7F\u1000-\u109F]", t)]
+    if left:
+        print(f"  note {where}: left in English: {sorted(left)[:6]}")
+    return body
+
+
+def build_page(slug, p, design, prepare):
+    """English page from its design, then Thai and Myanmar versions if scripts/i18n/<slug>.json exists."""
+    fonts_en, style, body_en, logic = parts(design)
+    body_en = prepare(body_en)
+    i18n = translations(slug)
+    langs = ["en"] + (["th", "my"] if i18n else [])
+    alternates = {l: url(slug, l) for l in langs} if i18n else None
+    for lang in langs:
+        body, meta, fonts, script = body_en, dict(p), fonts_en, ""
+        tr = lambda t: t
+        if lang != "en":
+            strings = i18n[lang]
+            tr = lambda t, strings=strings: strings.get(t, t)
+            h, f = header_footer(body)
+            new_h, new_f = localize(h + "<!--split-->" + f, lang).split("<!--split-->")
+            body = body.replace(h, new_h).replace(f, new_f)
+            if "{{ proPrice }}" in body:
+                body, script = price_toggle(body, logic, tr)
+            body = translate(body, strings, f"{slug}:{lang}")
+            if lang == "my" and slug == "use-cases":
+                # The example translations are in Myanmar on this page, so their label says MY.
+                body = once(body, 'margin-right: 6px">EN</span>', 'margin-right: 6px">MY</span>', count=9)
+            # An English full stop after an email link: Thai uses none, Myanmar uses "။".
+            body = re.sub(r'(<a href="mailto:[^"]*"[^>]*>[^<]*</a>)\.', lambda m: m.group(1) + ("" if lang == "th" else "။"), body)
+            if "__notice__" in strings:
+                body = sub_once(body, r"(<h1[\s\S]*?</h1>)", lambda m: m.group(1) +
+                                f'<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9A9A9A">{html.escape(strings["__notice__"], quote=False)}</p>')
+            meta.update(i18n["meta"][lang])
+            fonts = parts(f"landing-{lang}")[0]
+        meta["locale"], meta["og_image"] = I18N_LOCALE[lang]
+        h, _ = header_footer(body)
+        body = body.replace(h, set_language(h, lang))
+        if "{{ proPrice }}" in body:
+            body, script = price_toggle(body, logic, tr)
+        body = fix_links(body, f"{slug}:{lang}", lang, slug)
+        body = placeholders(body, f"{slug}:{lang}", QR_ALT[lang])
+        ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": tr("Home"), "item": f"{SITE}{URLS[lang]}"},
+            {"@type": "ListItem", "position": 2, "name": tr(p["name"]), "item": f"{SITE}{url(slug, lang)}"}]}]
+        if p.get("faq"):
+            ld.append(faq_ld(body))
+        out = f"public/{slug}.html" if lang == "en" else f"public/{lang}/{slug}.html"
+        write(out, head(lang, url(slug, lang), meta, fonts, style, ld, alternates) + body + "\n" + script + "</body>\n</html>\n")
+
+
+def prepare_subpage(p, slug):
+    def run(body):
+        for old, new in p["fixes"]:
+            body = once(body, old, new)
+        if slug == "pricing":
+            body = pro_not_on_sale(body, "Coming soon", "Coming soon")
+            body = business_contact(body, "Contact us", "Contact us soon")
+        return body
+    return run
+
+
+def prepare_legal(p):
+    def run(body):
+        for old, new in p["fixes"]:
+            body = once(body, old, new)
+        owner = LEGAL.get("owner")
+        if not owner:
+            sys.exit("scripts/legal.json: fill in owner first")
+        body = body.replace("[OWNER OR COMPANY NAME]", html.escape(owner))
+        address = LEGAL.get("address")
+        body = body.replace("[ADDRESS]", html.escape(address)) if address else body.replace(", [ADDRESS],", ",")
+        if 'href="#sharp"' in body and 'id="sharp"' not in body:
+            body = re.sub(r'(<div)( style="[^"]*">\s*<div[^>]*>In short)', r'\1 id="sharp"\2', body, count=1)
+        return body
+    return run
+
+
+def build_404():
+    """Not-found page with the site's header and footer. The Worker doesn't fill it in, so "add" links go to the home page's QR code."""
+    body = set_language(EN_HEADER, "en") + """
+<main style="max-width: 1280px; margin: 0 auto; padding: 120px 24px 140px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
+<h1 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-size: clamp(44px, 7vw, 80px); line-height: 1; letter-spacing: -0.035em">Page not found.</h1>
+<p style="margin: 0; max-width: 620px; font-size: 20px; line-height: 1.55; color: #D6D6D6">Foxi couldn't find that page. It may have moved, or the link has a typo.</p>
+<a href="/" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #FFEA00; color: #0A0A0A; font: 600 17px Inter, sans-serif; text-decoration: none">Go to the home page</a>
+</main>
+""" + EN_FOOTER
+    body = body.replace('href="Landing.dc.html#start"', 'href="/#start"')
+    body = placeholders(fix_links(body, "404", "en", "home"), "404", "")
+    meta = dict(title="Page not found · Foxi Translate", description="This page doesn't exist on foxitranslate.com.")
+    page = head("en", "/404", meta, EN_FONTS, CHROME_CSS + "\nbody{margin:0;background:#0A0A0A;color:#FFFFFF;font-family:Inter,'Noto Sans Thai','Noto Sans Myanmar',sans-serif}\na{color:#FFEA00}", [])
+    page = page.replace(f'<link rel="canonical" href="{SITE}/404">', '<meta name="robots" content="noindex">')
+    write("public/404.html", page + body + "\n</body>\n</html>\n")
 
 
 for lang, page in PAGES.items():
     build_landing(lang, page)
+build_404()
 for slug, page in SUBPAGES.items():
-    build_subpage(slug, page)
+    build_page(slug, page, f"page-{slug}", prepare_subpage(page, slug))
 for name, page in LEGAL_PAGES.items():
-    build_legal(name, page)
+    build_page(name, dict(page, name=page["title"].split(" · ")[0]), name, prepare_legal(page))
+
+
+def sitemap():
+    """Every page, with its language versions (hreflang) where they exist."""
+    import datetime
+    today = datetime.date.today().isoformat()
+    groups = [("home", ["en", "th", "my"])]
+    for slug in list(SUBPAGES) + list(LEGAL_PAGES):
+        groups.append((slug, ["en", "th", "my"] if translations(slug) else ["en"]))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for page, langs in groups:
+        for lang in langs:
+            out.append(f"  <url>\n    <loc>{SITE}{url(page, lang)}</loc>\n    <lastmod>{today}</lastmod>")
+            if len(langs) > 1:
+                for l in langs:
+                    out.append(f'    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{url(page, l)}"/>')
+                out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{url(page, "en")}"/>')
+            out.append("  </url>")
+    out.append("</urlset>")
+    write("public/sitemap.xml", "\n".join(out) + "\n")
+
+
+sitemap()
