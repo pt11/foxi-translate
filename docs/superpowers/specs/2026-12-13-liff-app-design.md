@@ -57,6 +57,14 @@ For changing settings from LIFF:
 - **Top-up packs** (for example 1,000 extra translations), paid by PromptPay QR or card.
 - Receipts, plus tax invoices for Business.
 
+### Changing plan (screens 8 and 9 on the canvas)
+- **Upgrade (Free → Pro, monthly → yearly):** starts right away and the billing period starts that day. For monthly → yearly, the unused days of the month are taken off the first year.
+- **Downgrade (Pro → Free, or cancel):** takes effect at the end of the paid period, with no refunds to calculate. Until then the screens show "Pro until <date>, then Free" with Undo.
+- **Too many languages:** if a downgraded group uses more languages than Free allows, the payer picks which 2 to keep. Foxi tells the group on the day of the change.
+- **Top-up balance:** kept on downgrade, and usable again if the group returns to Pro.
+- **Business:** not self-service ("Contact us").
+- **Failed renewal:** Pro keeps working for a few days while Foxi reminds the payer on LINE, then the group drops to Free.
+
 ### Pro allowance and top-ups (pricing change)
 - Pro gets a **monthly** allowance per group, not daily, set so most groups never reach it.
 - Top-ups are per group, used only after the monthly allowance runs out, and carry over until used.
