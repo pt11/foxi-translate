@@ -138,8 +138,8 @@ Translations stay plain text. In a group, cards use the group's languages; one-t
 
 ### LINE assets page: rich menus
 
-- **6-tile set** (chosen design so far): see "Rich menu (one per person)" above.
-- **8-tile option:** adds **Ask Foxi** (the support assistant) and **Feedback**. Tiles are 25% narrower. Only worth it once the assistant exists.
+- **6-tile set:** see "Rich menu (one per person)" above.
+- **8-tile option:** adds **Ask Foxi** (the support assistant) and **Feedback**. Tiles are 25% narrower. Only worth it once the assistant exists. Which set to launch with is still open.
 
 ## Left to the builder
 
