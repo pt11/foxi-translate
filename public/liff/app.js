@@ -1,12 +1,13 @@
 // Group settings (LIFF). Opened from a Foxi card in a group: https://liff.line.me/<LIFF ID>?g=<signed group code>.
 // Shows the group's settings and posts the change into the group as the person, with liff.sendMessages.
 // The Worker checks who is asking and which group (src/liffApi.ts); this page never decides that.
-import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, pickUiLanguage, TONES, toneFor, TYPE_TONES } from "./logic.js";
+import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, TONES, toggleLanguage, toneFor, TYPE_TONES } from "./logic.js";
 import { TEXT } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const code = params.get("g") || "";
+// Read again after liff.init(), which may move the page from ?liff.state=... to ?g=...
+let code = linkCode(location.search) || "";
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 
 // Local preview only: ?mock=ok|notMember|removed|badLink|error|outside|nogroup|nosend fakes LINE and the API.
@@ -161,7 +162,7 @@ function renderLanguages() {
     tagEl.textContent = c.toUpperCase();
     b.append(LANGUAGE_NAMES[c], tagEl);
     b.addEventListener("click", () => {
-      after.langs = after.langs.includes(c) ? after.langs.filter((x) => x !== c) : [...after.langs, c];
+      after.langs = toggleLanguage(after.langs, c, before.langs);
       renderLanguages();
       renderFooter();
     });
@@ -262,8 +263,8 @@ async function load() {
     return show.error();
   }
   if (res.state === "signedOut") {
-    // Once per visit: a second signedOut after signing in means something else is wrong.
-    if (!sessionStorage.getItem("foxi-login")) {
+    // Inside LINE, LIFF signs in by itself (liff.login() can't be used there); outside, try once.
+    if (signedOutAction(window.liff.isInClient(), Boolean(sessionStorage.getItem("foxi-login"))) === "login") {
       sessionStorage.setItem("foxi-login", "1");
       return window.liff.login({ redirectUri: location.href });
     }
@@ -294,6 +295,9 @@ async function start() {
     return show.error();
   }
   if (!saved) setUi(pickUiLanguage(window.liff.getLanguage?.() || navigator.language));
+  const found = linkCode(location.search);
+  if (found === null) return; // LIFF is moving the page to its real address; it loads again there
+  code = found;
 
   if (!window.liff.isInClient()) return show.outside();
   if (!code) return show.noGroup();

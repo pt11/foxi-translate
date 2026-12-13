@@ -65,8 +65,9 @@ function lineCaller({ token, fetch: f = fetch }: LineCallDeps) {
   return async (method: string, url: string, body?: BodyInit, headers: Record<string, string> = {}, allow404 = false) => {
     const res = await f(url, { method, headers: { Authorization: `Bearer ${token}`, ...headers }, body });
     if (allow404 && res.status === 404) return null;
-    // Status only in errors: never echo tokens or bodies into logs.
-    if (!res.ok) throw new Error(`LINE ${method} ${new URL(url).pathname} failed: ${res.status}`);
+    // Status only in errors: never tokens, bodies or LINE user IDs (errors reach logs and the owner's alerts).
+    const path = new URL(url).pathname.replace(/\/user\/(?!all\/)[^/]+/, "/user/…");
+    if (!res.ok) throw new Error(`LINE ${method} ${path} failed: ${res.status}`);
     const text = await res.text();
     return text ? JSON.parse(text) : {};
   };

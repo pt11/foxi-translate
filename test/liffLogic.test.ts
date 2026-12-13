@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, pickUiLanguage, toneFor, TYPE_TONES } from "../public/liff/logic.js";
+import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, toggleLanguage, toneFor, TYPE_TONES } from "../public/liff/logic.js";
 import { TEXT } from "../public/liff/text.js";
 import { GROUP_TYPES } from "../src/groupType";
 import { LANGUAGES } from "../src/languages";
@@ -46,6 +46,25 @@ describe("Group settings page logic", () => {
     // A Free group left with 3 languages from Pro must come down to 2 first.
     const three = { ...before, langs: ["th", "en", "my"] };
     expect(canApply(three, { ...three, tone: "formal" }, 2)).toBe(false);
+  });
+
+  it("waits while LIFF is still redirecting to the real link, then reads the group code", () => {
+    expect(linkCode("?liff.state=%3Fg%3Dabc.def")).toBeNull();
+    expect(linkCode("?g=abc.def")).toBe("abc.def");
+    expect(linkCode("")).toBe("");
+  });
+
+  it("signs in again only outside LINE, and only once; inside LINE it shows the error", () => {
+    expect(signedOutAction(true, false)).toBe("error");
+    expect(signedOutAction(false, false)).toBe("login");
+    expect(signedOutAction(false, true)).toBe("error");
+  });
+
+  it("puts a language back in its old place when it is tapped off and on again", () => {
+    expect(toggleLanguage(["th", "my"], "th", ["th", "my"])).toEqual(["my"]);
+    expect(toggleLanguage(["my"], "th", ["th", "my"])).toEqual(["th", "my"]);
+    expect(commandFor(before, { ...before, langs: toggleLanguage(toggleLanguage(before.langs, "th", before.langs), "th", before.langs) })).toBe("");
+    expect(toggleLanguage(["th"], "ja", ["th", "my"])).toEqual(["th", "ja"]);
   });
 
   it("falls back to Copy when LINE won't send", () => {

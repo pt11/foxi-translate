@@ -51,6 +51,29 @@ export function canApply(before, after, maxLanguages) {
   return after.langs.length >= 1 && after.langs.length <= maxLanguages && commandFor(before, after) !== "";
 }
 
+/**
+ * The group code from the page's address. null while LIFF is still redirecting: opening
+ * liff.line.me/<id>?g=X first loads this page with ?liff.state=..., and liff.init() then moves it to ?g=X.
+ */
+export function linkCode(search) {
+  const params = new URLSearchParams(search);
+  if (params.has("liff.state")) return null;
+  return params.get("g") || "";
+}
+
+/** After the API says signed out: sign in again only outside LINE (inside, LIFF signs in by itself), and once. */
+export function signedOutAction(inClient, alreadyTried) {
+  return inClient || alreadyTried ? "error" : "login";
+}
+
+/** Tapping a language: off if on; back on in its saved place if it was one of the group's, else at the end. */
+export function toggleLanguage(langs, code, saved) {
+  if (langs.includes(code)) return langs.filter((c) => c !== code);
+  const next = [...langs, code];
+  const rank = (c) => (saved.includes(c) ? saved.indexOf(c) : saved.length + next.indexOf(c));
+  return next.sort((a, b) => rank(a) - rank(b));
+}
+
 /** What to show after trying to post: sent (close the page) or copy (show the command to paste). */
 export function applyOutcome(error) {
   return error ? "copy" : "sent";

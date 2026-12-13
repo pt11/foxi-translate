@@ -70,6 +70,13 @@ describe("groupSettingsFor", () => {
     expect(await groupSettingsFor({ accessToken: "", code }, deps(fakeLine(OK_ROUTES).f))).toEqual({ state: "signedOut" });
   });
 
+  it("treats LINE failing to check the token as an error, not as signed out", async () => {
+    const down = fakeLine({ ...OK_ROUTES, "https://api.line.me/oauth2/v2.1/verify": [503, {}] });
+    await expect(groupSettingsFor({ accessToken: "t", code }, deps(down.f))).rejects.toThrow("503");
+    const profileDown = fakeLine({ ...OK_ROUTES, "https://api.line.me/v2/profile": [500, {}] });
+    await expect(groupSettingsFor({ accessToken: "t", code }, deps(profileDown.f))).rejects.toThrow("500");
+  });
+
   it("answers removed when Foxi is no longer in the group", async () => {
     const { f } = fakeLine({ ...OK_ROUTES, [`https://api.line.me/v2/bot/group/${GROUP}/summary`]: [404, { message: "Not found" }] });
     expect(await groupSettingsFor({ accessToken: "t", code }, deps(f))).toEqual({ state: "removed" });

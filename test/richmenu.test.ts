@@ -111,6 +111,13 @@ describe("linkMenu", () => {
     expect(calls).toEqual(["GET /v2/bot/user/U1/richmenu", "POST /v2/bot/user/U1/richmenu/m-en"]);
   });
 
+  it("never puts the person's LINE ID in errors (they reach logs and the owner's alerts)", async () => {
+    const { f } = fakeLine([], "/user/");
+    const err = await linkMenu("U123secret", "th", { kv: installed() as never, token: "t", fetch: f }).catch((e: Error) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).not.toContain("U123secret");
+  });
+
   it("does nothing before the menus are installed", async () => {
     const { f, calls } = fakeLine();
     await linkMenu("U1", "th", { kv: new FakeKv() as never, token: "t", fetch: f });

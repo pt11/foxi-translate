@@ -65,10 +65,13 @@ export async function groupSettingsFor(input: { accessToken: string; code: strin
 async function personFor(accessToken: string, deps: LiffApiDeps): Promise<string | null> {
   if (!accessToken) return null;
   const verify = await deps.fetch(`${API}/oauth2/v2.1/verify?access_token=${encodeURIComponent(accessToken)}`);
+  // LINE down is an error ("try again"); only a refused token means signed out.
+  if (verify.status >= 500) throw new Error(`LINE token check failed: ${verify.status}`);
   if (!verify.ok) return null;
   const { client_id, expires_in } = (await verify.json()) as { client_id?: string; expires_in?: number };
   if (client_id !== deps.channelId || !(Number(expires_in) > 0)) return null;
   const profile = await deps.fetch(`${API}/v2/profile`, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (profile.status >= 500) throw new Error(`LINE profile failed: ${profile.status}`);
   if (!profile.ok) return null;
   const { userId } = (await profile.json()) as { userId?: string };
   return userId ?? null;
