@@ -27,7 +27,7 @@
   "Foxi does not write message text to its logs.",
   "Stickers, images and emoji-only messages are not translated.",
   "Messages sent to Foxi in a one-to-one chat are not translated and are never sent to the AI model.",
-  "LINE gives the admins of every LINE Official Account, including Foxi's, a chat inbox that can show messages from groups the account is in. We keep this inbox switched off and we never read group chats. Only the Foxi owner can change this setting.",
+  "LINE gives the admins of every LINE Official Account, including Foxi's, a chat inbox that can show messages from groups the account is in. We keep this inbox switched off and we never read group chats. Only the Foxi owner can change this setting. Even while the inbox is off, LINE may still store these messages on its side, as it does for every LINE chat.",
   "If someone types",
   "and a note, that note is sent to the Foxi team on LINE with the chat's scrambled code, group type and languages. It is not stored by Foxi and is never sent with anyone's name. Up to 3 notes a day per chat.",
   "To work, Foxi keeps a few settings for each chat, linked to the chat's LINE ID (a group, room or user ID):",
