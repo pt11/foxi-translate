@@ -178,7 +178,7 @@ def head(lang, p, fonts, style):
 <style>
 {style}
 .fx-hide-sm{{}}
-@media (max-width: 720px) {{ .fx-nav-link {{ display: none }} }}
+@media (max-width: 900px) {{ .fx-nav-link {{ display: none }} }} @media (max-width: 720px) {{ header {{ gap: 12px !important }} header nav {{ gap: 8px !important; flex-wrap: nowrap !important }} header summary {{ padding: 0 10px !important; gap: 6px !important }} header nav > a:last-child {{ padding: 0 16px !important; font-size: 14px !important }} header {{ position: relative !important }} header details {{ position: static !important }} header details > div {{ left: auto !important; right: 24px !important; top: calc(100% - 14px) !important }} }} @media (max-width: 420px) {{ header summary > svg:first-child {{ display: none }} header nav > a:last-child {{ padding: 0 12px !important }} }} @media (max-width: 360px) {{ header {{ padding-left: 16px !important; padding-right: 16px !important; gap: 8px !important }} header details > div {{ right: 16px !important }} }}
 </style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -215,6 +215,9 @@ def build(lang, p):
     # Page width: 1280px containers (the design uses 1200px).
     body = once(body, "max-width: 1200px", "max-width: 1280px", count=10)
     # Free has no group limit: 50 translations a day in each group (src/plans.ts).
+    # Language button: short code (EN / TH / MY) instead of the full name.
+    body = sub_once(body, r'(<summary aria-label="Language"[^>]*>(?:(?!</summary>).)*?<span[^>]*>)[^<]+(</span>)',
+                    lambda m: m.group(1) + lang.upper() + m.group(2))
     for old, new in FREE_WORDING[lang]:
         body = once(body, old, new)
     # Pro isn't on sale yet.

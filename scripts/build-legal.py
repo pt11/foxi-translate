@@ -129,7 +129,7 @@ for name, p in PAGES.items():
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {helmet}
 <style>
-@media (max-width: 720px) {{ .fx-nav-link {{ display: none }} h1 {{ font-size: 44px !important }} }}
+@media (max-width: 900px) {{ .fx-nav-link {{ display: none }} }} @media (max-width: 720px) {{ h1 {{ font-size: 44px !important }} }} @media (max-width: 720px) {{ header {{ gap: 12px !important }} header nav {{ gap: 8px !important; flex-wrap: nowrap !important }} header summary {{ padding: 0 10px !important; gap: 6px !important }} header nav > a:last-child {{ padding: 0 16px !important; font-size: 14px !important }} header {{ position: relative !important }} header details {{ position: static !important }} header details > div {{ left: auto !important; right: 24px !important; top: calc(100% - 14px) !important }} }} @media (max-width: 420px) {{ header summary > svg:first-child {{ display: none }} header nav > a:last-child {{ padding: 0 12px !important }} }} @media (max-width: 360px) {{ header {{ padding-left: 16px !important; padding-right: 16px !important; gap: 8px !important }} header details > div {{ right: 16px !important }} }}
 a:focus-visible {{ outline: 2px solid #FFEA00; outline-offset: 2px }}
 </style>
 </head>
