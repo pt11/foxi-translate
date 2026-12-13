@@ -155,14 +155,25 @@ function row(label: string, value: string): Node {
   return { type: "box", layout: "horizontal", spacing: "md", contents: [text(label, { color: MUTED, flex: 2 }), text(value, { weight: "bold", align: "end", flex: 3 })] };
 }
 
-function bubble(header: Node, body: Node[], footer?: Node): Card["flex"]["contents"] {
+/** A plain yellow text link, for a page that comes second to the main button. */
+function textLink(label: string, uri: string): Node {
+  return text(label, { color: YELLOW, align: "center", action: { type: "uri", label: [...label].slice(0, 20).join(""), uri } });
+}
+
+/** Group settings first when there's a link to it, then the website page; otherwise just the website button. */
+function buttons(langs: string[], settings: string | undefined, key: keyof CardText, uri: string): Node[] {
+  if (!settings) return [linkButton(langs, key, uri)];
+  return [linkButton(langs, "groupSettings", settings), textLink(words(langs[0])[key], uri)];
+}
+
+function bubble(header: Node, body: Node[], footer: Node[] = []): Card["flex"]["contents"] {
   return {
     type: "bubble",
     size: "mega",
     header,
     body: { type: "box", layout: "vertical", spacing: "md", paddingAll: "16px", contents: body },
-    ...(footer && {
-      footer: { type: "box", layout: "vertical", paddingStart: "16px", paddingEnd: "16px", paddingBottom: "16px", paddingTop: "0px", contents: [footer] },
+    ...(footer.length > 0 && {
+      footer: { type: "box", layout: "vertical", spacing: "md", paddingStart: "16px", paddingEnd: "16px", paddingBottom: "16px", paddingTop: "0px", contents: footer },
     }),
     styles: { header: { backgroundColor: CARD }, body: { backgroundColor: CARD }, footer: { backgroundColor: CARD } },
   };
@@ -171,7 +182,8 @@ function bubble(header: Node, body: Node[], footer?: Node): Card["flex"]["conten
 /* ---------- The cards ---------- */
 
 /** Card 1: when Foxi joins a group. English, Thai and Myanmar, since the group hasn't picked languages yet. */
-export function welcomeCard(current: string[]): Card {
+/** `settings`: the group's Group settings link, when there is one. */
+export function welcomeCard(current: string[], settings?: string): Card {
   const langs = ["en", "th", "my"];
   const en = words("en");
   const now = {
@@ -193,7 +205,7 @@ export function welcomeCard(current: string[]): Card {
           step(2, en.stepType, "/type factory"),
           step(3, en.stepChat),
         ],
-        linkButton(langs, "howItWorks", siteUrl("en", "how-it-works")),
+        buttons(langs, settings, "howItWorks", siteUrl("en", "how-it-works")),
       ),
     },
     fallback: say.joined(current),
@@ -210,7 +222,7 @@ export function limitCard(groupLangs: string[], limit: number): Card {
       contents: bubble(
         plainHeader(first.limitLabel, fill(first.limitTitle, limit)),
         [progressBar(), ...stacked(langs, "limitBody", limit), text(first.limitPro, { size: "xs", color: MUTED })],
-        linkButton(langs, "seePro", siteUrl(langs[0], "pricing")),
+        [linkButton(langs, "seePro", siteUrl(langs[0], "pricing"))],
       ),
     },
     fallback: say.DAILY_LIMIT,
@@ -218,7 +230,7 @@ export function limitCard(groupLangs: string[], limit: number): Card {
 }
 
 /** Card 5: /help. Commands labelled in the first language; links to How it works. */
-export function helpCard(groupLangs: string[]): Card {
+export function helpCard(groupLangs: string[], settings?: string): Card {
   const langs = cardLanguages(groupLangs);
   const first = words(langs[0]);
   return {
@@ -237,7 +249,7 @@ export function helpCard(groupLangs: string[]): Card {
           separator,
           text(`${first.helpCodes}: th en zh my lo km ja ko vi id ms tl hi …`, { size: "xs", color: MUTED }),
         ],
-        linkButton(langs, "howItWorks", siteUrl(langs[0], "how-it-works")),
+        buttons(langs, settings, "howItWorks", siteUrl(langs[0], "how-it-works")),
       ),
     },
     fallback: say.HELP,
@@ -267,7 +279,7 @@ export function settingsSavedCard(groupLangs: string[], s: SavedSettings, settin
       contents: bubble(
         plainHeader(first.savedLabel, first.savedTitle),
         [...rows, separator, text(first.savedNote, { size: "xs", color: MUTED })],
-        settings ? linkButton(langs, "changeSettings", settings) : undefined,
+        settings ? [linkButton(langs, "changeSettings", settings)] : [],
       ),
     },
     fallback: say.settingsSaved(s.langs, s.type, s.tone),

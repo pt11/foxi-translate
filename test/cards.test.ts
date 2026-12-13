@@ -168,3 +168,20 @@ describe("Settings saved card", () => {
     expect(links(settingsSavedCard(["th"], saved, "https://liff.line.me/X?g=c"))).toEqual(["https://liff.line.me/X?g=c"]);
   });
 });
+
+describe("Group settings button", () => {
+  const settings = "https://liff.line.me/X?g=c";
+
+  it("leads the help card, with How it works as a second link", () => {
+    expect(links(helpCard(["th"], settings))).toEqual([settings, "https://foxitranslate.com/th/how-it-works"]);
+    expect(texts(helpCard(["th"], settings))).toContain(CARD_TEXT.th.groupSettings);
+  });
+
+  it("leads the welcome card, with How it works as a second link", () => {
+    expect(links(welcomeCard(["th", "en"], settings))).toEqual([settings, "https://foxitranslate.com/how-it-works"]);
+  });
+
+  it("keeps the website button when there is no link", () => {
+    expect(links(helpCard(["th"]))).toEqual(["https://foxitranslate.com/th/how-it-works"]);
+  });
+});

@@ -153,6 +153,27 @@ describe("handleEvent", () => {
     expect(await store.getTone("G1")).toBeNull();
   });
 
+  it("gives cards in a group a Group settings link, and none in a one-to-one chat", async () => {
+    const asked: string[] = [];
+    deps.settingsUrl = async (id) => (asked.push(id), `https://liff.line.me/X?g=${id}`);
+    await handleEvent(groupMessage("/help"), deps);
+    await handleEvent({ type: "join", replyToken: "rt", source: { type: "group", groupId: "G1" } }, deps);
+    await handleEvent(groupMessage("/lang th my · /tone clear"), deps);
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U1" }, message: { type: "text", id: "m2", text: "/help" } }, deps);
+    const uris = replies.map((r) => [...JSON.stringify(r[0].flex).matchAll(/"uri":"([^"]+)"/g)].map((m) => m[1]));
+    expect(uris[0][0]).toBe("https://liff.line.me/X?g=G1");
+    expect(uris[1][0]).toBe("https://liff.line.me/X?g=G1");
+    expect(uris[2]).toEqual(["https://liff.line.me/X?g=G1"]);
+    expect(uris[3].some((u) => u.includes("liff"))).toBe(false);
+    expect(asked).toEqual(["G1", "G1", "G1"]);
+  });
+
+  it("still answers when the Group settings link can't be made", async () => {
+    deps.settingsUrl = async () => { throw new Error("no secret"); };
+    await handleEvent(groupMessage("/help"), deps);
+    expect(replies[0][0].flex?.altText).toBe(CARD_TEXT.th.helpAlt);
+  });
+
   it("rejects unknown language codes without changing settings", async () => {
     await handleEvent(groupMessage("/lang en klingon"), deps);
     expect(await store.getLanguages("G1")).toEqual(["th", "en"]);

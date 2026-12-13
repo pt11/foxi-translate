@@ -19,6 +19,8 @@ export interface BotDeps {
   reply(replyToken: string, messages: OutgoingMessage[]): Promise<void>;
   /** The person's LINE app language ("ja", "zh-Hant"…), for cards in a one-to-one chat. */
   profileLanguage?: (userId: string) => Promise<string | null>;
+  /** The Group settings (LIFF) link for a group, or null when LIFF isn't set up. */
+  settingsUrl?: (chatId: string) => Promise<string | null>;
   now?: () => Date;
   /** Usage counts for the admin dashboard. */
   stats?: Stats;
@@ -66,7 +68,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   }
 
   if (event.type === "join") {
-    await reply(replyToken, [welcomeCard(await store.getLanguages(chatId))]);
+    await reply(replyToken, [welcomeCard(await store.getLanguages(chatId), await settingsLink(chatId, kind, deps))]);
     await store.expireSettings(chatId, null);
     await track(stats.joined(chatId, kind), deps.alerts);
     return;
@@ -93,7 +95,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     } else if (command.kind === "alerts") {
       await handleAlertsCommand(command.arg, event.source?.userId, kind, replyToken, deps);
     } else if (command.kind === "help") {
-      await reply(replyToken, [helpCard(await cardLangsFor(chatId, kind, event.source?.userId, deps))]);
+      await reply(replyToken, [helpCard(await cardLangsFor(chatId, kind, event.source?.userId, deps), await settingsLink(chatId, kind, deps))]);
     } else if (command.kind === "off") {
       await store.setPaused(chatId, true);
       await reply(replyToken, [{ text: say.PAUSED }]);
@@ -186,10 +188,16 @@ async function applySettings(change: SettingsChange, chatId: string, kind: ChatK
   if (change.tone) await store.setTone(chatId, change.tone);
 
   const [langs, type, style] = await Promise.all([store.getLanguages(chatId), store.getGroupType(chatId), styleOf(store, chatId)]);
-  await reply(replyToken, [settingsSavedCard(langs, { langs, type, tone: style.tone, plan })]);
+  await reply(replyToken, [settingsSavedCard(langs, { langs, type, tone: style.tone, plan }, await settingsLink(chatId, kind, deps))]);
   if (change.langs || change.type !== undefined) {
     await track(deps.stats?.settings(chatId, kind, { langs: change.langs, type: change.type }) ?? Promise.resolve(), deps.alerts);
   }
+}
+
+/** Group settings works only in groups (LIFF can post into a group chat); a failure just leaves the button out. */
+async function settingsLink(chatId: string, kind: ChatKind, deps: BotDeps): Promise<string | undefined> {
+  if (kind !== "group" || !deps.settingsUrl) return undefined;
+  return (await deps.settingsUrl(chatId).catch(() => null)) ?? undefined;
 }
 
 /** Languages for a card: in a one-to-one chat the person's LINE language, otherwise (or if LINE won't say) the chat's languages. */
