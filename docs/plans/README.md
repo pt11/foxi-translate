@@ -51,17 +51,34 @@ Build plan: [phase-2-build.md](phase-2-build.md). Decided 13 Dec 2026: no "Which
 - The 8-tile rich menu with **Ask Foxi** and **Feedback**.
 - Privacy page updated before launch.
 - **Waits on:** which AI model (test both on real questions first).
+- **Note (13 Dec 2026):** Chat is now off in LINE Official Account Manager, so the owner can't take over a one-to-one chat there. The hand-off needs another route (email, or a separate support account).
+
+### Phase 5: Business tier, "Foxi on your own LINE account"
+Idea agreed 13 December 2026; build only once demand is proven.
+- **Why:** a business's groups would sit on its own LINE Official Account, so only its own admins could ever open LINE's Chat inbox. The Foxi team could never see its group chats. It also shows the business's own name and logo, and pushes count against the business's own LINE message quota.
+- **First, test demand at no build cost:** list it on the pricing page under Business ("contact us"), after Phase 3.
+- **Build when** 2 or 3 businesses ask and will pay a setup fee plus a monthly fee. Set the first ones up by hand.
+- **What it needs:**
+  - a webhook address per customer
+  - each customer's channel secret and access token stored encrypted, never shown again
+  - their own rich menu and card branding
+  - settings, counts and billing kept per customer
+  - an onboarding guide for creating the Official Account and Messaging API channel
+- **Watch out:**
+  - Foxi then holds customers' LINE keys, which is a bigger security responsibility.
+  - Messages still pass through Foxi's server to be translated, so the Privacy and Terms pages need a Business version.
+  - Each setup needs support.
+- **Waits on:** Phase 3 (paid Pro) live; real requests from businesses; price for setup and monthly fee.
 
 ## Decisions only you can make
 
 | Decision | Needed for | Where |
 |---|---|---|
 | Native-speaker checks (Thai, Myanmar, Japanese, Chinese) | Phase 1 launch | [flex-messages.md](flex-messages.md) |
-| Which languages the LIFF app speaks (proposed: TH, MY, EN, zh, zh-TW, JA) | Phase 2 | [liff.md](liff.md) |
-| 6- or 8-tile rich menu | Phase 2 (8-tile only useful in Phase 4) | [liff.md](liff.md) |
 | Pro allowance size and top-up pack prices | Phase 3 | [plan.md](plan.md) |
 | Payment provider (PromptPay, cards, Thai tax invoices) | Phase 3 | [plan.md](plan.md) |
 | Can a payer hand a group over to someone else? | Phase 3 | [plan.md](plan.md) |
 | Owner details on the legal pages | Phase 3 | [plan.md](plan.md) |
 | AI model for the assistant | Phase 4 | [ai-assistant.md](ai-assistant.md) |
+| Business tier price (setup and monthly) and whether to offer it | Phase 5 | this page |
 | Test in real LINE groups | Any time | — |
