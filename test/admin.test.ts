@@ -32,6 +32,9 @@ describe("dashboard labels", () => {
     expect(typeLabel("recruitment")).toBe("Recruitment agency");
     expect(typeLabel(null)).toBe("Not set");
     expect(normalizeGroupType(["จัดหางาน"])).toBe("recruitment");
+    expect(typeLabel("logistics")).toBe("Logistics");
+    expect(normalizeGroupType(["warehouse"])).toBe("logistics");
+    expect(normalizeGroupType(["ขนส่ง"])).toBe("logistics");
   });
 
   it("shows a short group code", () => {

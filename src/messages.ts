@@ -31,7 +31,7 @@ export const HELP =
   "/on  turn Foxi back on\n" +
   "/lang en zh  translate into English and Chinese\n" +
   "/type hotel  tell Foxi what kind of group this is\n" +
-  "   (hotel, restaurant, realestate, factory, construction, business, recruitment, tour, family, friends)\n" +
+  "   (hotel, restaurant, realestate, factory, construction, business, recruitment, logistics, tour, family, friends)\n" +
   "/tone formal  polite, professional translations\n" +
   "/tone clear  short, plain instructions for workers\n" +
   "/tone casual  relaxed, friendly translations\n" +

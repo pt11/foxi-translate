@@ -6,7 +6,7 @@ import type { Tone } from "./tone";
  */
 export type GroupType =
   | "hotel" | "restaurant" | "realestate" | "factory" | "construction"
-  | "business" | "recruitment" | "tour" | "family" | "friends";
+  | "business" | "recruitment" | "logistics" | "tour" | "family" | "friends";
 
 export interface GroupTypeInfo {
   /** Short English label for Foxi's replies. */
@@ -46,6 +46,10 @@ export const GROUP_TYPES: Record<GroupType, GroupTypeInfo> = {
     label: "recruitment agency", labelTh: "จัดหางาน", tone: "clear",
     context: "Context: a recruitment agency with employers and foreign workers. Job details, wages, working hours, documents (passport, visa, work permit) and dates stay exact. Write so workers understand clearly; never make a job sound better or worse than the original says.",
   },
+  logistics: {
+    label: "logistics", labelTh: "ขนส่ง", tone: "clear",
+    context: "Context: a logistics, delivery or warehouse team with dispatchers, drivers and loaders. Keep messages short and practical. Truck and route numbers, addresses, places, times, quantities, order and tracking numbers stay exact.",
+  },
   tour: {
     label: "tour", labelTh: "ทัวร์", tone: "auto",
     context: "Context: a tour guide and travelers. Be friendly and polite. Meeting times, places and prices stay exact.",
@@ -70,6 +74,8 @@ const ALIASES: Record<string, GroupType | "none"> = {
   business: "business", office: "business", company: "business", partner: "business", partners: "business", work: "business",
   ธุรกิจ: "business", บริษัท: "business", ออฟฟิศ: "business",
   recruitment: "recruitment", recruiting: "recruitment", agency: "recruitment", hr: "recruitment", จัดหางาน: "recruitment", นายหน้า: "recruitment",
+  logistics: "logistics", delivery: "logistics", transport: "logistics", warehouse: "logistics", shipping: "logistics", drivers: "logistics",
+  ขนส่ง: "logistics", โลจิสติกส์: "logistics", คลังสินค้า: "logistics", โกดัง: "logistics",
   tour: "tour", travel: "tour", guide: "tour", ทัวร์: "tour",
   family: "family", ครอบครัว: "family",
   friends: "friends", friend: "friends", เพื่อน: "friends",
@@ -86,4 +92,4 @@ export function isGroupType(value: unknown): value is GroupType {
   return typeof value === "string" && value in GROUP_TYPES;
 }
 
-export const GROUP_TYPE_LIST = "hotel, restaurant, realestate, factory, construction, business, recruitment, tour, family, friends";
+export const GROUP_TYPE_LIST = "hotel, restaurant, realestate, factory, construction, business, recruitment, logistics, tour, family, friends";

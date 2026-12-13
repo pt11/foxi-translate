@@ -422,7 +422,8 @@ SUBPAGES = {
     "use-cases": dict(
         title="Use cases · Foxi Translate for factories, hotels, agencies and more",
         description="How factories, building sites, hotels, restaurants, recruitment agencies, logistics teams and families use Foxi to chat across Thai, Myanmar, English and more.",
-        name="Use cases", fixes=[],
+        name="Use cases",
+        fixes=[("business, recruitment, tour, family or friends.", "business, recruitment, logistics, tour, family or friends.")],
     ),
     "pricing": dict(
         title="Pricing · Foxi Translate",
