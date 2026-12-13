@@ -218,6 +218,9 @@ def build(lang, p):
     # Language button: short code (EN / TH / MY) instead of the full name.
     body = sub_once(body, r'(<summary aria-label="Language"[^>]*>(?:(?!</summary>).)*?<span[^>]*>)[^<]+(</span>)',
                     lambda m: m.group(1) + lang.upper() + m.group(2))
+    # Myanmar header button: shorter so the header fits one row on small phones.
+    if lang == "my":
+        body = once(body, ">LINE မှာ ထည့်မယ်</a></nav>", ">LINE မှာ ထည့်</a></nav>")
     for old, new in FREE_WORDING[lang]:
         body = once(body, old, new)
     # Pro isn't on sale yet.
