@@ -1,7 +1,9 @@
-"""Builds the website's three landing pages from the brand kit designs.
+"""Builds the website from the brand kit designs.
 
-Input:  design/landing-{en,th,my}.dc.html  (exported from the Foxi brand kit canvas)
-Output: public/index.html, public/th/index.html, public/my/index.html
+Input:  design/landing-{en,th,my}.dc.html, design/page-*.dc.html, design/{privacy,terms}.dc.html
+        (exported from the Foxi brand kit canvas), scripts/legal.json
+Output: public/index.html, public/th/index.html, public/my/index.html,
+        public/{how-it-works,features,use-cases,pricing,faq,privacy,terms}.html
 
 Run:    python3 -I scripts/build-site.py
 
@@ -10,6 +12,7 @@ The pages keep the design's markup and animation. This script adds the <head>
 Worker fills in (%%LINE_ADD_URL%%, %%LINE_ID%%, %%LINE_QR:...%%, contact button),
 and corrects claims that aren't true yet (language count, Pro on sale).
 """
+import html
 import json
 import os
 import re
@@ -131,138 +134,148 @@ def sub_once(s, pattern, repl, count=1):
     return out
 
 
-def head(lang, p, fonts, style):
-    hreflang = "\n".join(
-        f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l, u in URLS.items()
-    ) + f'\n<link rel="alternate" hreflang="x-default" href="{SITE}/">'
-    # Only the Free plan is on offer today; add Pro here once it can be bought.
-    ld = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Foxi Translate",
-        "applicationCategory": "CommunicationApplication",
-        "operatingSystem": "LINE (iOS, Android)",
-        "description": "A translator bot for LINE groups. Everyone types in their own language and Foxi replies with the translation.",
-        "url": f"{SITE}/",
-        "inLanguage": ["en", "th", "my"],
-        "logo": f"{SITE}/icon-512.webp",
-        "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "THB"}],
-    }
-    return f"""<!doctype html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{p['title']}</title>
-<meta name="description" content="{p['description']}">
-<link rel="canonical" href="{SITE}{URLS[lang]}">
-{hreflang}
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Foxi Translate">
-<meta property="og:title" content="{p['og_title']}">
-<meta property="og:description" content="{p['og_description']}">
-<meta property="og:url" content="{SITE}{URLS[lang]}">
-<meta property="og:image" content="{SITE}/{p['og_image']}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:locale" content="{p['locale']}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A0A0A">
-<link rel="icon" href="/favicon-48.webp" type="image/webp" sizes="48x48">
-<link rel="icon" href="/favicon.webp" type="image/webp" sizes="192x192">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{fonts}
-<style>
-{style}
-.fx-hide-sm{{}}
-@media (max-width: 900px) {{ .fx-nav-link {{ display: none }} }} @media (max-width: 720px) {{ header {{ gap: 12px !important }} header nav {{ gap: 8px !important; flex-wrap: nowrap !important }} header summary {{ padding: 0 10px !important; gap: 6px !important }} header nav > a:last-child {{ padding: 0 16px !important; font-size: 14px !important }} header {{ position: relative !important }} header details {{ position: static !important }} header details > div {{ left: auto !important; right: 24px !important; top: calc(100% - 14px) !important }} }} @media (max-width: 420px) {{ header summary > svg:first-child {{ display: none }} header nav > a:last-child {{ padding: 0 12px !important }} }} @media (max-width: 360px) {{ header {{ padding-left: 16px !important; padding-right: 16px !important; gap: 8px !important }} header details > div {{ right: 16px !important }} }}
-</style>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head>
-<body>
-"""
+# Design files link to each other by file name; these are their paths on the site.
+LINKS = {
+    "Landing.dc.html": "/", "Landing_th.dc.html": "/th/", "Landing_my.dc.html": "/my/",
+    "HowItWorks.dc.html": "/how-it-works", "Features.dc.html": "/features", "UseCases.dc.html": "/use-cases",
+    "Pricing.dc.html": "/pricing", "FAQ.dc.html": "/faq", "Privacy.dc.html": "/privacy", "Terms.dc.html": "/terms",
+}
+
+# The new header and footer exist only in English in the designs; these are their Thai and Myanmar words.
+# Thai and Myanmar menus point at sections of their own home page, since the other pages are English only.
+CHROME = {
+    "th": dict(
+        anchors={"HowItWorks.dc.html": "#how", "Features.dc.html": "#features", "UseCases.dc.html": "#tone",
+                 "Pricing.dc.html": "#pricing", "FAQ.dc.html": "#faq"},
+        text={"How it works": "วิธีใช้", "Features": "จุดเด่น", "Use cases": "ตามธุรกิจ", "Pricing": "ราคา",
+              "FAQ": "คำถามที่พบบ่อย", "Add Foxi on LINE": "เพิ่ม Foxi ใน LINE", "LANGUAGE": "ภาษา",
+              "PRODUCT": "ผลิตภัณฑ์", "HELP": "ช่วยเหลือ", "LEGAL": "กฎหมาย",
+              "Privacy policy": "นโยบายความเป็นส่วนตัว", "Terms of use": "ข้อกำหนดการใช้งาน",
+              "The translator bot for LINE groups. Everyone types in their own language, and Foxi translates for the rest.":
+                  "บอทแปลภาษาสำหรับกลุ่ม LINE ทุกคนพิมพ์ภาษาของตัวเอง แล้ว Foxi แปลให้คนอื่นในกลุ่มเข้าใจ",
+              "© 2026 Foxi Translate. Made in Thailand.": "© 2026 Foxi Translate ผลิตในประเทศไทย",
+              "LINE is a trademark of LY Corporation.": "LINE เป็นเครื่องหมายการค้าของ LY Corporation"},
+        aria={"Foxi Translate home": "หน้าแรก Foxi Translate", "Menu": "เมนู", "Main": "เมนูหลัก", "Language": "ภาษา"},
+    ),
+    "my": dict(
+        anchors={"HowItWorks.dc.html": "#how", "Features.dc.html": "#features", "UseCases.dc.html": "#tone",
+                 "Pricing.dc.html": "#pricing", "FAQ.dc.html": "#faq"},
+        text={"How it works": "သုံးနည်း", "Features": "ဘာတွေလုပ်ပေးလဲ", "Use cases": "လုပ်ငန်းအလိုက်", "Pricing": "ဈေးနှုန်း",
+              "FAQ": "မေးလေ့ရှိတာများ", "Add Foxi on LINE": "Foxi ကို LINE မှာ ထည့်မယ်", "LANGUAGE": "ဘာသာစကား",
+              "PRODUCT": "Foxi အကြောင်း", "HELP": "အကူအညီ", "LEGAL": "ဥပဒေ",
+              "Privacy policy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ", "Terms of use": "စည်းမျဉ်းများ",
+              "The translator bot for LINE groups. Everyone types in their own language, and Foxi translates for the rest.":
+                  "LINE Group တွေအတွက် ဘာသာပြန် Bot ပါ။ ကိုယ့်ဘာသာစကားနဲ့ ရိုက်ရုံပါပဲ၊ ကျန်တဲ့သူတွေအတွက် Foxi က ဘာသာပြန်ပေးပါတယ်။",
+              "© 2026 Foxi Translate. Made in Thailand.": "© 2026 Foxi Translate။ ထိုင်းနိုင်ငံမှာ ဖန်တီးထားပါတယ်။",
+              "LINE is a trademark of LY Corporation.": "LINE သည် LY Corporation ၏ ကုန်အမှတ်တံဆိပ် ဖြစ်ပါတယ်။"},
+        aria={"Foxi Translate home": "Foxi Translate ပင်မစာမျက်နှာ", "Menu": "မီနူး", "Main": "ပင်မ မီနူး", "Language": "ဘာသာစကား"},
+    ),
+}
 
 
-def build(lang, p):
-    src = open(os.path.join(ROOT, f"design/landing-{lang}.dc.html"), encoding="utf-8").read()
+def parts(name):
+    """A design file's fonts link, CSS, body markup and (if any) DC logic."""
+    src = open(os.path.join(ROOT, f"design/{name}.dc.html"), encoding="utf-8").read()
     helmet = re.search(r"<helmet>([\s\S]*?)</helmet>", src).group(1)
     fonts = re.search(r'<link href="https://fonts\.googleapis\.com[^>]*>', helmet).group(0)
     style = re.search(r"<style>([\s\S]*?)</style>", helmet).group(1).strip()
-    logic = re.search(r'<script type="text/x-dc"[\s\S]*?</script>', src).group(0)
+    m = re.search(r'<script type="text/x-dc"[\s\S]*?</script>', src)
+    end = m.start() if m else src.index("</x-dc>")
+    body = src[src.index("</helmet>") + len("</helmet>"):end].replace("</x-dc>", "").strip()
+    return fonts, style, body, (m.group(0) if m else "")
+
+
+def header_footer(body):
+    h = re.search(r"<header[\s\S]*?</header>", body).group(0)
+    f = re.search(r"<footer[\s\S]*?</footer>", body).group(0)
+    return h, f
+
+
+def set_language(chrome, lang):
+    """Marks `lang` as the current language in the header's menus, and shows its code on the button."""
+    check = re.search(r'lang="en" style="[^"]*background: #2E2E2E">[\s\S]*?(<svg[\s\S]*?</svg>)</a>', chrome).group(1)
+
+    def item(m):
+        href, l, style, inner = m.groups()
+        style = style.replace("background: #2E2E2E", "").rstrip("; ")
+        inner = inner.replace(check, "")
+        if l == lang:
+            style += "; background: #2E2E2E"
+            inner += check
+        return f'<a href="{href}" lang="{l}" style="{style}">{inner}</a>'
+
+    chrome, n = re.subn(r'<a href="([^"]*)" lang="(\w+)" style="([^"]*border-radius: 10px[^"]*)">([\s\S]*?)</a>', item, chrome)
+    assert n == 3, n
+    chrome, n = re.subn(r'(lang="(\w+)" style="[^"]*border: 1px solid )#(?:FFEA00|2E2E2E)',
+                        lambda m: m.group(1) + ("#FFEA00" if m.group(2) == lang else "#2E2E2E"), chrome)
+    assert n == 3, n
+    return sub_once(chrome, r'(<details class="fx-lang"[^>]*><summary[^>]*>[\s\S]*?<span[^>]*>)[^<]+(</span>)',
+                    lambda m: m.group(1) + lang.upper() + m.group(2))
+
+
+def localize(chrome, lang):
+    """English header/footer -> Thai or Myanmar."""
+    c = CHROME[lang]
+    for f, a in c["anchors"].items():
+        chrome = chrome.replace(f'href="{f}"', f'href="{a}"')
+    chrome = re.sub(r'href="Landing\.dc\.html"(?! lang=)', f'href="{URLS[lang]}"', chrome)
+    chrome = chrome.replace('href="Landing.dc.html#start"', 'href="#start"')
+    for en, tr in c["text"].items():
+        chrome, n = re.subn(">" + re.escape(en) + "(?=<)", ">" + tr, chrome)
+        if not n:
+            sys.exit(f"{lang}: chrome text not found: {en}")
+    # Wide letter spacing suits English capitals but breaks up Thai and Myanmar script.
+    for label in ("LANGUAGE", "PRODUCT", "HELP", "LEGAL"):
+        chrome = chrome.replace(f'letter-spacing: 0.12em; color: #9A9A9A">{c["text"][label]}<', f'color: #9A9A9A">{c["text"][label]}<')
+    for en, tr in c["aria"].items():
+        chrome = chrome.replace(f'aria-label="{en}"', f'aria-label="{tr}"')
+    return chrome
+
+
+def fix_links(body, where):
+    body = re.sub(r'href="(?:[A-Za-z_]+\.dc\.html)?#start"', 'href="%%LINE_ADD_URL%%"', body)
+
+    def link(m):
+        if m.group(1) not in LINKS:
+            sys.exit(f"{where}: unknown link {m.group(1)}")
+        return f'href="{LINKS[m.group(1)]}{m.group(2) or ""}"'
+    return re.sub(r'href="([A-Za-z_]+\.dc\.html)(#[\w-]+)?"', link, body)
+
+
+def placeholders(body, where, qr_alt):
+    body = body.replace("max-width: 1200px", "max-width: 1280px")
+    body = body.replace("[YOUR LINE ID]", "%%LINE_ID%%")
+    body = re.sub(r'<div style="[^"]*">\[YOUR QR\]</div>', f"%%LINE_QR:{qr_alt}%%", body)
+    for leftover in ("[YOUR", "[CONFIRM", "[OWNER", "[ADDRESS", "[PAYMENT", "[REFUND", "ยืนยันก่อนเปิดตัว", "မစတင်မီ အတည်ပြုပါ", ".dc.html", "_blob", "{{"):
+        if leftover in body:
+            i = body.index(leftover)
+            sys.exit(f"{where}: leftover {leftover!r}: {body[i - 60:i + 60]}")
+    return body
+
+
+def pro_not_on_sale(body, button, soon):
+    """Pro can't be bought yet: its button is a disabled label."""
+    return sub_once(body, r'<a href="#start" style="([^"]*)">' + re.escape(button) + "</a>",
+                    lambda m: f'<span style="{m.group(1)}; cursor: default" aria-disabled="true">{soon}</span>')
+
+
+def business_contact(body, button, soon):
+    """Business: a mail link once CONTACT_EMAIL is set, otherwise "soon"."""
+    return sub_once(body, r'<a href="#start" style="([^"]*)">' + re.escape(button) + "</a>",
+                    lambda m: (f'%%IF_CONTACT%%<a href="%%CONTACT_HREF%%" style="{m.group(1)}">{button}</a>'
+                               f'%%ELSE%%<span style="{m.group(1)}; opacity: 0.6; cursor: default" aria-disabled="true">{soon}</span>%%END_CONTACT%%'))
+
+
+def price_toggle(body, logic):
+    """The Pro price follows the Monthly / Yearly toggle, without the design tool's runtime."""
     on = re.search(r'const on = "([^"]*)"', logic).group(1)
     off = re.search(r'const off = "([^"]*)"', logic).group(1)
     per_year, per_month = re.search(r"proPer: yearly \? '([^']*)' : '([^']*)'", logic).groups()
-
-    body = src[src.index("</helmet>") + len("</helmet>"):src.index('<script type="text/x-dc"')]
-    body = body.replace("</x-dc>", "").strip()
-
-    # Honest copy.
-    for old, new in p["fixes"]:
-        body = once(body, old, new)
-
-    # Language switcher and footer links.
-    for l, u in URLS.items():
-        name = {"en": "Landing.dc.html", "th": "Landing_th.dc.html", "my": "Landing_my.dc.html"}[l]
-        body = once(body, f'href="{name}"', f'href="{u}"')
-    body = once(body, f'href="#top" style="color: #BDBDBD; text-decoration: none">{p["privacy"]}<',
-                f'href="/privacy" style="color: #BDBDBD; text-decoration: none">{p["privacy"]}<')
-    body = once(body, f'href="#top" style="color: #BDBDBD; text-decoration: none">{p["terms"]}<',
-                f'href="/terms" style="color: #BDBDBD; text-decoration: none">{p["terms"]}<')
-
-    # Page width: 1280px containers (the design uses 1200px).
-    body = once(body, "max-width: 1200px", "max-width: 1280px", count=10)
-    # Free has no group limit: 50 translations a day in each group (src/plans.ts).
-    # Language button: short code (EN / TH / MY) instead of the full name.
-    body = sub_once(body, r'(<summary aria-label="Language"[^>]*>(?:(?!</summary>).)*?<span[^>]*>)[^<]+(</span>)',
-                    lambda m: m.group(1) + lang.upper() + m.group(2))
-    # Myanmar header button: shorter so the header fits one row on small phones.
-    if lang == "my":
-        body = once(body, ">LINE မှာ ထည့်မယ်</a></nav>", ">LINE မှာ ထည့်</a></nav>")
-    for old, new in FREE_WORDING[lang]:
-        body = once(body, old, new)
-    # Pro isn't on sale yet.
-    body = once(body, f">{p['badge']}</span>", f">{p['badge_soon']}</span>")
-    body = sub_once(body, r'<a href="#start" style="([^"]*)">' + re.escape(p["pro_button"]) + "</a>",
-                    lambda m: f'<span style="{m.group(1)}; cursor: default" aria-disabled="true">{p["pro_soon"]}</span>')
-    # Business: a mail link once CONTACT_EMAIL is set, otherwise "soon".
-    body = sub_once(body, r'<a href="#start" style="([^"]*)">' + re.escape(p["contact_button"]) + "</a>",
-                    lambda m: (f'%%IF_CONTACT%%<a href="%%CONTACT_HREF%%" style="{m.group(1)}">{p["contact_button"]}</a>'
-                               f'%%ELSE%%<span style="{m.group(1)}; opacity: 0.6; cursor: default" aria-disabled="true">{p["contact_soon"]}</span>%%END_CONTACT%%'))
-    # Every other "add" button opens Foxi in LINE.
-    body = body.replace('href="#start"', 'href="%%LINE_ADD_URL%%"')
-    body = once(body, "[YOUR LINE ID]", "%%LINE_ID%%")
-    body = sub_once(body, r'<div style="[^"]*">\[YOUR QR\]</div>', f"%%LINE_QR:{p['qr_alt']}%%")
-
-    # Pricing toggle without the design tool's runtime.
     body = once(body, 'onClick="{{ pickMonthly }}" style="{{ monthlyStyle }}"', f'data-period="month" aria-pressed="true" style="{on}"')
     body = once(body, 'onClick="{{ pickYearly }}" style="{{ yearlyStyle }}"', f'data-period="year" aria-pressed="false" style="{off}"')
     body = sub_once(body, r'(<span style="[^"]*")>\{\{ proPrice \}\}</span>', r'\1 id="pro-price">฿249</span>')
     body = sub_once(body, r'(<span style="[^"]*")>\{\{ proPer \}\}</span>', rf'\1 id="pro-per">{per_month}</span>')
-    if "{{" in body:
-        sys.exit(f"{lang}: unhandled {{{{ }}}} binding left")
-
-    # Alt text and small-screen header.
-    body = once(body, 'href="#top" style="text-decoration: none" aria-label="Foxi Translate"',
-                f'href="#top" style="text-decoration: none" aria-label="{p["logo_alt"]}"')
-    body = once(body, 'style="position: absolute; right: -18px; top: -78px" aria-hidden="true"',
-                f'style="position: absolute; right: -18px; top: -78px" role="img" aria-label="{p["mascot_alt"]}"')
-    body = sub_once(body, r'(<svg width="150" height="150" viewBox="0 0 240 240") aria-hidden="true">',
-                    rf'\1 role="img" aria-label="{p["mascot_alt"]}">')
-    body = once(body, '<div style="position: relative; background: #1C1C1C; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #2E2E2E">',
-                f'<div role="img" aria-label="{p["chat_alt"]}" style="position: relative; background: #1C1C1C; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #2E2E2E">')
-    for anchor in ("#how", "#features", "#pricing", "#faq"):
-        body = body.replace(f'<a href="{anchor}" style="color: #FFFFFF; text-decoration: none"',
-                            f'<a href="{anchor}" class="fx-nav-link" style="color: #FFFFFF; text-decoration: none"', 1)
-
-    for leftover in ("[YOUR", "[CONFIRM", "ยืนยันก่อนเปิดตัว", "မစတင်မီ အတည်ပြုပါ", ".dc.html", "_blob"):
-        if leftover in body:
-            sys.exit(f"{lang}: leftover {leftover!r}")
-
     script = f"""<script>
-// Pro price follows the billing toggle.
 (() => {{
   const on = {json.dumps(on)}, off = {json.dumps(off)};
   const text = {{ month: ["฿249", {json.dumps(per_month, ensure_ascii=False)}], year: ["฿2,490", {json.dumps(per_year, ensure_ascii=False)}] }};
@@ -275,12 +288,222 @@ def build(lang, p):
 }})();
 </script>
 """
-    html = head(lang, p, fonts, style) + body + "\n" + script + "</body>\n</html>\n"
-    out = os.path.join(ROOT, p["out"])
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8").write(html)
-    print(f"{p['out']}: {len(html):,} bytes")
+    return body, script
+
+
+def faq_ld(body):
+    """FAQPage structured data from the page's question list."""
+    qa = []
+    for q, a in re.findall(r"<details[^>]*><summary[^>]*>([\s\S]*?)</summary>\s*<p[^>]*>([\s\S]*?)</p>\s*</details>", body):
+        clean = lambda t: html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", t))).strip()
+        qa.append({"@type": "Question", "name": clean(q), "acceptedAnswer": {"@type": "Answer", "text": clean(a)}})
+    if not qa:
+        sys.exit("no FAQ questions found")
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}
+
+
+def head(lang, path, meta, fonts, style, ld, alternates=True):
+    links = ""
+    if alternates:
+        links = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l, u in URLS.items())
+        links += f'\n<link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    lds = "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{meta['title']}</title>
+<meta name="description" content="{meta['description']}">
+<link rel="canonical" href="{SITE}{path}">
+{links}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foxi Translate">
+<meta property="og:title" content="{meta.get('og_title', meta['title'])}">
+<meta property="og:description" content="{meta.get('og_description', meta['description'])}">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}/{meta.get('og_image', 'og-image.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{meta.get('locale', 'en_US')}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="/favicon-48.webp" type="image/webp" sizes="48x48">
+<link rel="icon" href="/favicon.webp" type="image/webp" sizes="192x192">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{fonts}
+<style>
+{style}
+a:focus-visible, summary:focus-visible, button:focus-visible {{ outline: 2px solid #FFEA00; outline-offset: 2px }}
+</style>
+<script>
+// Close the phone menu when one of its links is tapped (it may jump within the same page).
+document.addEventListener("click", (e) => {{ const a = e.target.closest(".fx-mob a"); if (a) a.closest("details").open = false; }});
+</script>
+{lds}
+</head>
+<body>
+"""
+
+
+def write(out, text):
+    path = os.path.join(ROOT, out)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w", encoding="utf-8").write(text)
+    print(f"{out}: {len(text):,} bytes")
+
+
+APP_LD = {
+    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Foxi Translate",
+    "applicationCategory": "CommunicationApplication", "operatingSystem": "LINE (iOS, Android)",
+    "description": "A translator bot for LINE groups. Everyone types in their own language and Foxi replies with the translation.",
+    "url": f"{SITE}/", "inLanguage": ["en", "th", "my"], "logo": f"{SITE}/icon-512.webp",
+    # Only the Free plan is on offer today; add Pro here once it can be bought.
+    "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "THB"}],
+}
+
+EN_FONTS, EN_STYLE, EN_BODY, _ = parts("landing-en")
+EN_HEADER, EN_FOOTER = header_footer(EN_BODY)
+CHROME_CSS = EN_STYLE[EN_STYLE.index("/* site chrome"):]
+
+
+def build_landing(lang, p):
+    fonts, style, body, logic = parts(f"landing-{lang}")
+    if lang != "en":
+        # Same header and footer as the English page, in this language.
+        h, f = header_footer(body)
+        new_h, new_f = localize(EN_HEADER + "<!--split-->" + EN_FOOTER, lang).split("<!--split-->")
+        body = body.replace(h, new_h).replace(f, new_f)
+        if "/* site chrome" not in style:
+            style += "\n" + CHROME_CSS
+    h, _ = header_footer(body)
+    body = body.replace(h, set_language(h, lang))
+
+    for old, new in p["fixes"] + FREE_WORDING[lang]:
+        body = once(body, old, new)
+    body = once(body, f">{p['badge']}</span>", f">{p['badge_soon']}</span>")
+    body = pro_not_on_sale(body, p["pro_button"], p["pro_soon"])
+    body = business_contact(body, p["contact_button"], p["contact_soon"])
+    body, script = price_toggle(body, logic)
+    body = fix_links(body, lang)
+
+    # Alt text.
+    body = once(body, 'style="position: absolute; right: -18px; top: -78px" aria-hidden="true"',
+                f'style="position: absolute; right: -18px; top: -78px" role="img" aria-label="{p["mascot_alt"]}"')
+    body = sub_once(body, r'(<svg width="150" height="150" viewBox="0 0 240 240") aria-hidden="true">',
+                    rf'\1 role="img" aria-label="{p["mascot_alt"]}">')
+    body = once(body, '<div style="position: relative; background: #1C1C1C; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #2E2E2E">',
+                f'<div role="img" aria-label="{p["chat_alt"]}" style="position: relative; background: #1C1C1C; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #2E2E2E">')
+    body = placeholders(body, lang, p["qr_alt"])
+    write(p["out"], head(lang, URLS[lang], p, fonts, style, [APP_LD]) + body + "\n" + script + "</body>\n</html>\n")
+
+
+# English-only pages. Each one keeps its design; the fixes keep it true to what Foxi does today.
+FEEDBACK_ROW = ('<tr><th scope="row" style="padding: 16px 20px; font-size: 16px; line-height: 1.5; text-align: left; vertical-align: top; font-family: ui-monospace, Menlo, monospace; font-weight: 600; color: #FFEA00">/feedback</th>'
+                '<td style="padding: 16px 20px; font-size: 16px; line-height: 1.5; color: #D6D6D6; vertical-align: top">Sends a note to the Foxi team. Up to 3 a day per group.</td>'
+                '<td style="padding: 16px 20px; font-size: 16px; line-height: 1.5; color: #D6D6D6; vertical-align: top">/feedback the Myanmar was too formal</td></tr>')
+
+SUBPAGES = {
+    "how-it-works": dict(
+        title="How Foxi Translate works · Translator bot for LINE groups",
+        description="Add Foxi to a LINE group in under a minute. See what happens to each message, and the commands for languages, tone and group type.",
+        name="How it works",
+        fixes=[("Lists all commands.</td><td style=\"padding: 16px 20px; font-size: 16px; line-height: 1.5; color: #D6D6D6; vertical-align: top\">/help</td></tr>",
+                "Lists all commands.</td><td style=\"padding: 16px 20px; font-size: 16px; line-height: 1.5; color: #D6D6D6; vertical-align: top\">/help</td></tr>" + FEEDBACK_ROW)],
+    ),
+    "features": dict(
+        title="Features · Foxi Translate, the translator bot for LINE groups",
+        description="Automatic language detection, several languages in one reply, tone and business wording, and a free plan with 50 translations a day per group.",
+        name="Features", fixes=[],
+    ),
+    "use-cases": dict(
+        title="Use cases · Foxi Translate for factories, hotels, agencies and more",
+        description="How factories, building sites, hotels, restaurants, recruitment agencies, logistics teams and families use Foxi to chat across Thai, Myanmar, English and more.",
+        name="Use cases", fixes=[],
+    ),
+    "pricing": dict(
+        title="Pricing · Foxi Translate",
+        description="Free in any number of LINE groups, with 50 translations a day per group. Pro, coming soon: ฿249 per group per month, unlimited translations and up to 5 languages.",
+        name="Pricing", faq=True,
+        fixes=[("Prices in Thai baht, VAT included. Pay with PromptPay or card. Cancel any time.",
+                "Prices in Thai baht, VAT included. Pro and Business open soon, with payment by PromptPay or card.")],
+    ),
+    "faq": dict(
+        title="FAQ · Foxi Translate",
+        description="Answers about adding Foxi to a LINE group, which languages work, what Foxi keeps, and the Free and Pro plans.",
+        name="FAQ", faq=True,
+        # Messages sent to Foxi's LINE are translated, not read by a person: /feedback reaches the team.
+        fixes=[("Can't find yours? Message Foxi Translate on LINE or email",
+                "Can't find yours? Type <strong style=\"color: #FFFFFF\">/feedback</strong> and your question in any chat with Foxi, or email")],
+    ),
+}
+
+
+def build_subpage(slug, p):
+    fonts, style, body, logic = parts(f"page-{slug}")
+    h, _ = header_footer(body)
+    body = body.replace(h, set_language(h, "en"))
+    for old, new in p["fixes"]:
+        body = once(body, old, new)
+    script = ""
+    if slug == "pricing":
+        body = pro_not_on_sale(body, "Coming soon", "Coming soon")
+        body = business_contact(body, "Contact us", "Contact us soon")
+        body, script = price_toggle(body, logic)
+    body = fix_links(body, slug)
+    body = placeholders(body, slug, "QR code to add Foxi Translate on LINE")
+    ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": p["name"], "item": f"{SITE}/{slug}"}]}]
+    if p.get("faq"):
+        ld.append(faq_ld(body))
+    write(f"public/{slug}.html", head("en", f"/{slug}", p, fonts, style, ld, alternates=False) + body + "\n" + script + "</body>\n</html>\n")
+
+
+# Privacy and terms: the designs already carry the current wording; owner and email come from legal.json.
+LEGAL = json.load(open(os.path.join(ROOT, "scripts/legal.json"), encoding="utf-8"))
+LI = '<li style="font-size: 17px; line-height: 1.7; color: #D6D6D6">'
+LEGAL_PAGES = {
+    "privacy": dict(
+        title="Privacy policy · Foxi Translate",
+        description="What Foxi Translate does with your LINE messages: it translates them and forgets them. What it keeps, for how long, and your rights under Thailand's PDPA.",
+        fixes=[(f"{LI}Stickers, images and emoji-only messages are not translated.</li>",
+                f"{LI}Stickers, images and emoji-only messages are not translated.</li>"
+                f"{LI}If someone types <strong style=\"color: #FFFFFF\">/feedback</strong> and a note, that note is sent to the Foxi team on LINE with the chat's scrambled code, group type and languages. It is not stored by Foxi and is never sent with anyone's name. Up to 3 notes a day per chat.</li>")],
+    ),
+    "terms": dict(
+        title="Terms of use · Foxi Translate",
+        description="The rules for using Foxi Translate, the translator bot for LINE groups: the Free plan, fair use, and why AI translations can be wrong.",
+        fixes=[],
+    ),
+}
+
+
+def build_legal(name, p):
+    fonts, style, body, _ = parts(name)
+    h, _ = header_footer(body)
+    body = body.replace(h, set_language(h, "en"))
+    for old, new in p["fixes"]:
+        body = once(body, old, new)
+    owner = LEGAL.get("owner")
+    if not owner:
+        sys.exit("scripts/legal.json: fill in owner first")
+    body = body.replace("[OWNER OR COMPANY NAME]", html.escape(owner))
+    address = LEGAL.get("address")
+    body = body.replace("[ADDRESS]", html.escape(address)) if address else body.replace(", [ADDRESS],", ",")
+    if 'href="#sharp"' in body and 'id="sharp"' not in body:
+        body = re.sub(r'(<div)( style="[^"]*">\s*<div[^>]*>In short)', r'\1 id="sharp"\2', body, count=1)
+    body = fix_links(body, name)
+    body = placeholders(body, name, "QR code to add Foxi Translate on LINE")
+    write(f"public/{name}.html", head("en", f"/{name}", p, fonts, style, [], alternates=False) + body + "\n</body>\n</html>\n")
 
 
 for lang, page in PAGES.items():
-    build(lang, page)
+    build_landing(lang, page)
+for slug, page in SUBPAGES.items():
+    build_subpage(slug, page)
+for name, page in LEGAL_PAGES.items():
+    build_legal(name, page)

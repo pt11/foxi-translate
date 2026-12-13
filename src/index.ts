@@ -47,8 +47,9 @@ const landing = async (c: Context<AppEnv>) => {
 app.get("/", landing);
 app.get("/th/", landing);
 app.get("/my/", landing);
-app.get("/privacy", landing);
-app.get("/terms", landing);
+for (const page of ["/privacy", "/terms", "/how-it-works", "/features", "/use-cases", "/pricing", "/faq"]) {
+  app.get(page, landing);
+}
 
 app.get("/health", (c) => c.text("Foxi Translate is running."));
 

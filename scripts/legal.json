@@ -1,5 +1,5 @@
 {
-  "_note": "Filled into the privacy and terms pages by scripts/build-legal.py. owner is required; address is optional (add a street address later for the PDPA).",
+  "_note": "Filled into the privacy and terms pages by scripts/build-site.py. owner is required; address is optional (add a street address later for the PDPA).",
   "owner": "the Foxi Translate team",
   "address": "",
   "email": "contact@foxitranslate.com"

@@ -42,7 +42,7 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
 
 ## Website
 
-- Three landing pages: English `/`, Thai `/th/`, Myanmar `/my/`. They are built from the brand kit designs in `design/` by `python3 -I scripts/build-site.py`, which adds SEO tags, hreflang and structured data, and corrects claims that aren't true yet (language count, Pro on sale). Re-export the designs from the canvas into `design/` and re-run it after design changes.
+- Website: home pages in English `/`, Thai `/th/` and Myanmar `/my/`; English pages `/how-it-works`, `/features`, `/use-cases`, `/pricing`, `/faq`; and `/privacy`, `/terms`. All are built from the brand kit designs in `design/` by `python3 -I scripts/build-site.py`, which adds SEO tags, hreflang and structured data, gives the Thai and Myanmar pages the shared header and footer in their language, and corrects claims that aren't true yet (Pro on sale). The owner name for the legal pages comes from `scripts/legal.json`. Re-export the designs from the canvas into `design/` and re-run it after design changes; add new pages to `public/sitemap.xml` and to the page list in `src/index.ts`.
 - Share images `og-image{,-th,-my}.png` come from `brand/og*.html` via `scripts/render-brand.sh`.
 
 - Files live in `public/`. The landing pages are templates: the Worker fills in `%%LINE_ADD_URL%%`, `%%LINE_ID%%` and `%%LINE_QR%%` from LINE's own record of the bot's ID (cached 6 hours), so the add-friend link and QR code are always right.

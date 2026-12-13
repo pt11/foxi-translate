@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://foxitranslate.com/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/"/>
     <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/"/>
     <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://foxitranslate.com/th/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/"/>
     <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/"/>
     <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/"/>
@@ -19,18 +19,38 @@
   </url>
   <url>
     <loc>https://foxitranslate.com/my/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://foxitranslate.com/"/>
     <xhtml:link rel="alternate" hreflang="th" href="https://foxitranslate.com/th/"/>
     <xhtml:link rel="alternate" hreflang="my" href="https://foxitranslate.com/my/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://foxitranslate.com/"/>
   </url>
   <url>
+    <loc>https://foxitranslate.com/how-it-works</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/features</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/use-cases</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/pricing</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://foxitranslate.com/faq</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
     <loc>https://foxitranslate.com/privacy</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://foxitranslate.com/terms</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>
