@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCommand } from "../src/commands";
+import { parseCommand, parseSettings } from "../src/commands";
 import { formatTranslations } from "../src/messages";
 import { bangkokDay } from "../src/store";
 
@@ -66,5 +66,23 @@ describe("bangkokDay", () => {
   it("rolls over at midnight Thailand time", () => {
     expect(bangkokDay(new Date("2026-12-12T16:59:00Z"))).toBe("2026-12-12");
     expect(bangkokDay(new Date("2026-12-12T17:00:00Z"))).toBe("2026-12-13");
+  });
+});
+
+describe("parseSettings", () => {
+  it("reads a combined command from Group settings", () => {
+    expect(parseSettings("/lang th my · /type logistics · /tone clear")).toEqual({ langs: ["th", "my"], type: "logistics", tone: "clear" });
+    expect(parseSettings("/type none · /lang en")).toEqual({ type: null, langs: ["en"] });
+  });
+  it("returns the first bad part's command so the usual error can be sent", () => {
+    expect(parseSettings("/lang th xx · /tone formal")).toEqual({ error: { kind: "setLanguages", langs: ["th"], unknown: ["xx"] } });
+    expect(parseSettings("/lang th · /tone loud")).toEqual({ error: { kind: "unknownTone", word: "loud" } });
+    expect(parseSettings("/lang th · /type spaceship")).toEqual({ error: { kind: "unknownType" } });
+  });
+  it("leaves single commands and other text alone", () => {
+    expect(parseSettings("/lang th my")).toBeNull();
+    expect(parseSettings("hello · world")).toBeNull();
+    expect(parseSettings("/lang th · /off")).toBeNull();
+    expect(parseSettings("/lang th · hello")).toBeNull();
   });
 });

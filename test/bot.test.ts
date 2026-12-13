@@ -125,6 +125,34 @@ describe("handleEvent", () => {
     expect(await store.getLanguages("G1")).toEqual(["en", "zh", "th"]);
   });
 
+  it("applies a combined command from Group settings and answers with the Settings saved card", async () => {
+    store.tones.set("G1", "casual");
+    await handleEvent(groupMessage("/lang th my · /type logistics · /tone clear"), deps);
+    expect(await store.getLanguages("G1")).toEqual(["th", "my"]);
+    expect(await store.getGroupType("G1")).toBe("logistics");
+    expect(await store.getTone("G1")).toBe("clear");
+    expect(replies).toHaveLength(1);
+    expect(replies[0]).toHaveLength(1);
+    expect(replies[0][0].flex?.altText).toBe(CARD_TEXT.th.savedAlt);
+    expect(translator.calls).toEqual([]);
+  });
+
+  it("applies a new type without a tone by resetting the tone, like /type", async () => {
+    store.tones.set("G1", "casual");
+    await handleEvent(groupMessage("/lang en · /type hotel"), deps);
+    expect(await store.getGroupType("G1")).toBe("hotel");
+    expect(await store.getTone("G1")).toBeNull();
+  });
+
+  it("changes nothing when a combined command asks for too many languages or has a bad part", async () => {
+    await handleEvent(groupMessage("/lang en zh th · /tone formal"), deps);
+    expect(replies[0][0].text).toContain("allows 2 languages");
+    await handleEvent(groupMessage("/lang th xx · /tone formal"), deps);
+    expect(replies[1][0].text).toContain("xx");
+    expect(await store.getLanguages("G1")).toEqual(["th", "en"]);
+    expect(await store.getTone("G1")).toBeNull();
+  });
+
   it("rejects unknown language codes without changing settings", async () => {
     await handleEvent(groupMessage("/lang en klingon"), deps);
     expect(await store.getLanguages("G1")).toEqual(["th", "en"]);

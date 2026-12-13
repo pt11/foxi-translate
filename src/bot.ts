@@ -1,6 +1,6 @@
-import { parseCommand } from "./commands";
+import { parseCommand, parseSettings, type Command, type SettingsChange } from "./commands";
 import { GROUP_TYPES } from "./groupType";
-import { cardLanguages, helpCard, limitCard, lineLanguage, welcomeCard } from "./cards";
+import { cardLanguages, helpCard, limitCard, lineLanguage, settingsSavedCard, welcomeCard } from "./cards";
 import { chatIdOf, type LineEvent, type OutgoingMessage } from "./line";
 import * as say from "./messages";
 import { PLAN_LIMITS } from "./plans";
@@ -81,7 +81,12 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   const text = event.message.text;
   const quoteToken = event.message.quoteToken;
 
-  const command = parseCommand(text);
+  const settings = parseSettings(text);
+  if (settings && !("error" in settings)) {
+    await applySettings(settings, chatId, kind, replyToken, deps);
+    return;
+  }
+  const command: Command | null = settings ? settings.error : parseCommand(text);
   if (command) {
     if (command.kind === "feedback") {
       await handleFeedback(command.text, chatId, kind, replyToken, deps);
@@ -161,6 +166,30 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     }),
     deps.alerts,
   );
+}
+
+/** A combined command from Group settings: all of it applies, or (over the plan's languages) none of it. */
+async function applySettings(change: SettingsChange, chatId: string, kind: ChatKind, replyToken: string, deps: BotDeps): Promise<void> {
+  const { store, reply } = deps;
+  const plan = await store.getPlan(chatId);
+  const { maxLanguages } = PLAN_LIMITS[plan];
+  if (change.langs && change.langs.length > maxLanguages) {
+    await reply(replyToken, [{ text: say.tooManyLanguages(maxLanguages) }]);
+    return;
+  }
+  if (change.langs) await store.setLanguages(chatId, change.langs);
+  // Same order as typing /type then /tone: a new type brings its own tone unless a tone is given too.
+  if (change.type !== undefined) {
+    await store.setGroupType(chatId, change.type);
+    await store.setTone(chatId, null);
+  }
+  if (change.tone) await store.setTone(chatId, change.tone);
+
+  const [langs, type, style] = await Promise.all([store.getLanguages(chatId), store.getGroupType(chatId), styleOf(store, chatId)]);
+  await reply(replyToken, [settingsSavedCard(langs, { langs, type, tone: style.tone, plan })]);
+  if (change.langs || change.type !== undefined) {
+    await track(deps.stats?.settings(chatId, kind, { langs: change.langs, type: change.type }) ?? Promise.resolve(), deps.alerts);
+  }
 }
 
 /** Languages for a card: in a one-to-one chat the person's LINE language, otherwise (or if LINE won't say) the chat's languages. */

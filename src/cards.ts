@@ -10,6 +10,9 @@ import { CARD_TEXT, type CardText } from "./cardText";
 import { LANGUAGES, tag } from "./languages";
 import type { OutgoingCard } from "./line";
 import * as say from "./messages";
+import { GROUP_TYPES, type GroupType } from "./groupType";
+import { PLAN_LIMITS, type Plan } from "./plans";
+import type { Tone } from "./tone";
 
 export type Card = OutgoingCard;
 
@@ -147,13 +150,20 @@ function progressBar(): Node {
   };
 }
 
-function bubble(header: Node, body: Node[], footer: Node): Card["flex"]["contents"] {
+/** A label on the left, its value on the right. */
+function row(label: string, value: string): Node {
+  return { type: "box", layout: "horizontal", spacing: "md", contents: [text(label, { color: MUTED, flex: 2 }), text(value, { weight: "bold", align: "end", flex: 3 })] };
+}
+
+function bubble(header: Node, body: Node[], footer?: Node): Card["flex"]["contents"] {
   return {
     type: "bubble",
     size: "mega",
     header,
     body: { type: "box", layout: "vertical", spacing: "md", paddingAll: "16px", contents: body },
-    footer: { type: "box", layout: "vertical", paddingStart: "16px", paddingEnd: "16px", paddingBottom: "16px", paddingTop: "0px", contents: [footer] },
+    ...(footer && {
+      footer: { type: "box", layout: "vertical", paddingStart: "16px", paddingEnd: "16px", paddingBottom: "16px", paddingTop: "0px", contents: [footer] },
+    }),
     styles: { header: { backgroundColor: CARD }, body: { backgroundColor: CARD }, footer: { backgroundColor: CARD } },
   };
 }
@@ -231,5 +241,35 @@ export function helpCard(groupLangs: string[]): Card {
       ),
     },
     fallback: say.HELP,
+  };
+}
+
+/** What a group has set now, shown on the Settings saved card. */
+export interface SavedSettings {
+  langs: string[];
+  type: GroupType | null;
+  tone: Tone;
+  plan: Plan;
+}
+
+/** Card 4: after a combined command from Group settings. Labelled in the group's first language. */
+export function settingsSavedCard(groupLangs: string[], s: SavedSettings, settings?: string): Card {
+  const langs = cardLanguages(groupLangs);
+  const first = words(langs[0]);
+  const daily = PLAN_LIMITS[s.plan].dailyTranslations;
+  const plan = s.plan === "pro" || daily === null ? first.savedPro : fill(first.savedFree, daily);
+  const rows = [row(first.savedLanguages, s.langs.map(tag).join(" · "))];
+  if (s.type) rows.push(row(first.savedType, GROUP_TYPES[s.type].label));
+  rows.push(row(first.savedTone, s.tone), row(first.savedPlan, plan));
+  return {
+    flex: {
+      altText: first.savedAlt,
+      contents: bubble(
+        plainHeader(first.savedLabel, first.savedTitle),
+        [...rows, separator, text(first.savedNote, { size: "xs", color: MUTED })],
+        settings ? linkButton(langs, "changeSettings", settings) : undefined,
+      ),
+    },
+    fallback: say.settingsSaved(s.langs, s.type, s.tone),
   };
 }

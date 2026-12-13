@@ -56,6 +56,12 @@ export function unknownLanguages(codes: string[]): string {
   return `I don't know ${codes.map((c) => `"${c}"`).join(", ")}. Try codes like en, th, zh, my, lo, km, ja, ko, vi.`;
 }
 
+/** Text version of the Settings saved card. */
+export function settingsSaved(langs: string[], type: GroupType | null, tone: Tone): string {
+  const typePart = type ? ` Group type: ${GROUP_TYPES[type].label}.` : "";
+  return `Done. Foxi now translates into ${langs.map(tag).join(" · ")}.${typePart} Tone: ${TONE_NAMES[tone]}.\n\nบันทึกการตั้งค่าแล้ว`;
+}
+
 export function tooManyLanguages(max: number): string {
   return `This group's plan allows ${max} languages. Pick ${max} or fewer, or upgrade to Pro for up to 5.`;
 }

@@ -56,3 +56,34 @@ export function parseCommand(text: string): Command | null {
   }
   return null;
 }
+
+export interface SettingsChange {
+  langs?: string[];
+  /** null: the group type is removed ("/type none"). */
+  type?: GroupType | null;
+  tone?: Tone;
+}
+
+/**
+ * Reads the combined command Group settings posts: two or more of /lang, /type and /tone joined by " · ",
+ * e.g. "/lang th my · /type logistics · /tone clear". Returns null for anything else (single commands included).
+ * If a part is wrong, returns that part's parsed command so the bot sends its usual error, and nothing changes.
+ */
+export function parseSettings(text: string): SettingsChange | { error: Command } | null {
+  const parts = text.trim().split(/\s+·\s+/u);
+  if (parts.length < 2) return null;
+  const change: SettingsChange = {};
+  let error: Command | null = null;
+  for (const part of parts) {
+    const c = parseCommand(part);
+    if (!c) return null;
+    if (c.kind === "setLanguages") {
+      if (c.unknown.length > 0 || c.langs.length === 0) error ??= c;
+      else change.langs = c.langs;
+    } else if (c.kind === "setType") change.type = c.type;
+    else if (c.kind === "setTone") change.tone = c.tone;
+    else if (c.kind === "unknownType" || c.kind === "unknownTone") error ??= c;
+    else return null;
+  }
+  return error ? { error } : change;
+}

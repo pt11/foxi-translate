@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardLanguages, helpCard, limitCard, lineLanguage, welcomeCard, type Card } from "../src/cards";
+import { cardLanguages, helpCard, limitCard, lineLanguage, settingsSavedCard, welcomeCard, type Card } from "../src/cards";
 import { CARD_TEXT } from "../src/cardText";
 import { LANGUAGES } from "../src/languages";
 
@@ -140,5 +140,31 @@ describe("every card", () => {
         expect([...m[1]].length).toBeLessThanOrEqual(20);
       }
     }
+  });
+});
+
+describe("Settings saved card", () => {
+  const saved = { langs: ["th", "my"], type: "logistics" as const, tone: "clear" as const, plan: "free" as const };
+
+  it("shows what is set now, labelled in the group's first language", () => {
+    const t = texts(settingsSavedCard(["th", "my"], saved));
+    expect(t).toContain(CARD_TEXT.th.savedTitle);
+    expect(t).toContain("TH · MY");
+    expect(t).toContain("logistics");
+    expect(t).toContain("clear");
+    expect(t).toContain(CARD_TEXT.th.savedFree.replace("{n}", "50"));
+    expect(t).toContain(CARD_TEXT.th.savedNote);
+    expect(t.join(" ")).not.toMatch(/unlimited/i);
+  });
+
+  it("shows Pro, and no type when none is set", () => {
+    const t = texts(settingsSavedCard(["en"], { ...saved, type: null, plan: "pro" }));
+    expect(t).toContain(CARD_TEXT.en.savedPro);
+    expect(t).not.toContain(CARD_TEXT.en.savedType);
+  });
+
+  it("opens Group settings only when given a link", () => {
+    expect(links(settingsSavedCard(["th"], saved))).toEqual([]);
+    expect(links(settingsSavedCard(["th"], saved, "https://liff.line.me/X?g=c"))).toEqual(["https://liff.line.me/X?g=c"]);
   });
 });
