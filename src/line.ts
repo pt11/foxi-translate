@@ -21,6 +21,8 @@ export interface LineEvent {
   message?: { type: string; id?: string; text?: string; quoteToken?: string };
   /** Present on postback events, e.g. rich menu taps. */
   postback?: { data: string };
+  /** Present on memberJoined events: who joined the group. */
+  joined?: { members: { type: string; userId?: string }[] };
   /** Present on webhook redeliveries. */
   deliveryContext?: { isRedelivery: boolean };
 }

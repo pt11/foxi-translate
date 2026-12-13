@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, toggleLanguage, toneFor, TYPE_TONES } from "../public/liff/logic.js";
+import { canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, toggleLanguage, toneFor, TYPE_TONES } from "../public/liff/logic.js";
 import { TEXT } from "../public/liff/text.js";
 import { GROUP_TYPES } from "../src/groupType";
 import { LANGUAGES } from "../src/languages";
@@ -65,11 +65,6 @@ describe("Group settings page logic", () => {
     expect(toggleLanguage(["my"], "th", ["th", "my"])).toEqual(["th", "my"]);
     expect(commandFor(before, { ...before, langs: toggleLanguage(toggleLanguage(before.langs, "th", before.langs), "th", before.langs) })).toBe("");
     expect(toggleLanguage(["th"], "ja", ["th", "my"])).toEqual(["th", "ja"]);
-  });
-
-  it("falls back to Copy when LINE won't send", () => {
-    expect(applyOutcome(null)).toBe("sent");
-    expect(applyOutcome(new Error("permission"))).toBe("copy");
   });
 
   it("shows the tone in effect: the group's own, else its type's, else auto", () => {

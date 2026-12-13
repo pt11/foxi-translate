@@ -87,7 +87,15 @@ app.get("/liff/api/qr", (c) => {
 /** Shared checks for the Group settings API: off without LIFF IDs; the person's token from the Authorization header. */
 function liffDeps(env: Env): LiffApiDeps | null {
   if (!env.LIFF_ID || !env.LIFF_CHANNEL_ID) return null;
-  return { fetch: (input, init) => fetch(input, init), botToken: env.LINE_CHANNEL_ACCESS_TOKEN, secret: env.LINE_CHANNEL_SECRET, channelId: env.LIFF_CHANNEL_ID, store: new KvStore(env.FOXI_KV) };
+  const memberships = new KvMemberships(env.FOXI_KV);
+  return {
+    fetch: (input, init) => fetch(input, init),
+    botToken: env.LINE_CHANNEL_ACCESS_TOKEN,
+    secret: env.LINE_CHANNEL_SECRET,
+    channelId: env.LIFF_CHANNEL_ID,
+    store: new KvStore(env.FOXI_KV),
+    remember: (userId, groupId) => memberships.remember(userId, groupId, bangkokDay()),
+  };
 }
 const bearer = (header: string | undefined) => (header ?? "").replace(/^Bearer\s+/i, "");
 
@@ -124,15 +132,11 @@ app.post("/liff/api/apply", async (c) => {
 });
 
 app.get("/liff/api/group", async (c) => {
-  const env = c.env;
-  if (!env.LIFF_ID || !env.LIFF_CHANNEL_ID) return c.text("Not found", 404);
+  const deps = liffDeps(c.env);
+  if (!deps) return c.text("Not found", 404);
   c.header("Cache-Control", "no-store");
-  const accessToken = (c.req.header("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   try {
-    const res = await groupSettingsFor(
-      { accessToken, code: c.req.query("g") ?? "" },
-      { fetch: (input, init) => fetch(input, init), botToken: env.LINE_CHANNEL_ACCESS_TOKEN, secret: env.LINE_CHANNEL_SECRET, channelId: env.LIFF_CHANNEL_ID, store: new KvStore(env.FOXI_KV) },
-    );
+    const res = await groupSettingsFor({ accessToken: bearer(c.req.header("Authorization")), code: c.req.query("g") ?? "" }, deps);
     return c.json(res);
   } catch (err) {
     // Status codes only: never tokens or group IDs.

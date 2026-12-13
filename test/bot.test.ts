@@ -203,6 +203,14 @@ describe("handleEvent", () => {
     expect(seen).toEqual(["U1@G1", "U1@G1"]);
   });
 
+  it("remembers people who join a group Foxi is in", async () => {
+    const seen: string[] = [];
+    deps.memberships = { remember: async (u, g) => void seen.push(`${u}@${g}`) };
+    await handleEvent({ type: "memberJoined", replyToken: "rt", source: { type: "group", groupId: "G1" }, joined: { members: [{ type: "user", userId: "U7" }, { type: "user", userId: "U8" }] } }, deps);
+    expect(seen).toEqual(["U7@G1", "U8@G1"]);
+    expect(replies).toEqual([]);
+  });
+
   it("keeps translating when remembering fails", async () => {
     deps.memberships = { remember: async () => { throw new Error("KV down"); } };
     await handleEvent(groupMessage("พรุ่งนี้เข้างาน"), deps);

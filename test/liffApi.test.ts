@@ -55,6 +55,16 @@ describe("groupSettingsFor", () => {
     expect(calls.find((c) => c.url.includes("/summary"))?.auth).toBe("Bearer bot-token");
   });
 
+  it("remembers the person in this group once LINE confirms they're in it (so the menu lists it)", async () => {
+    const { f } = fakeLine(OK_ROUTES);
+    const seen: string[] = [];
+    await groupSettingsFor({ accessToken: "t", code }, { ...deps(f), remember: async (u: string, g: string) => void seen.push(`${u}@${g}`) });
+    expect(seen).toEqual([`U1@${GROUP}`]);
+    const out = fakeLine({ ...OK_ROUTES, [`https://api.line.me/v2/bot/group/${GROUP}/member/U1`]: [404, {}] });
+    await groupSettingsFor({ accessToken: "t", code }, { ...deps(out.f), remember: async (u: string, g: string) => void seen.push(`${u}@${g}`) });
+    expect(seen).toHaveLength(1);
+  });
+
   it("answers badLink for an edited or garbage code, before asking LINE about the group", async () => {
     const { f, calls } = fakeLine(OK_ROUTES);
     for (const bad of ["", "abc", code.slice(0, -2) + "zz"]) {

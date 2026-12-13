@@ -1,9 +1,8 @@
-// Group settings (LIFF). Opened from a Foxi card in a group: https://liff.line.me/<LIFF ID>?g=<signed group code>,
-// it posts the change into the group as the person, with liff.sendMessages.
-// Opened from the rich menu (no g): "Which group?" lists the person's groups, and Apply asks the Worker to save
-// the change and post the Settings saved card in that group (it can't post as the person from outside the group).
+// Group settings (LIFF). Opened from a Foxi card in a group: https://liff.line.me/<LIFF ID>?g=<signed group code>.
+// Opened from the rich menu (no g): "Which group?" lists the person's groups first.
+// Apply asks the Worker to save the change; Foxi then posts the Settings saved card in the group, naming who changed it.
 // The Worker checks who is asking and which group (src/liffApi.ts); this page never decides that.
-import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, TONES, toggleLanguage, toneFor, TYPE_TONES } from "./logic.js";
+import { canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, TONES, toggleLanguage, toneFor, TYPE_TONES } from "./logic.js";
 import { TEXT } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
@@ -259,9 +258,9 @@ $("type-select").addEventListener("change", (e) => {
 function renderFooter() {
   const cmd = commandFor(before, after);
   $("command").textContent = cmd || "—";
-  $("t-willpost").textContent = cmd ? (fromMenu ? t.willPostMenu : t.willPost) : t.noChanges;
+  $("t-willpost").textContent = cmd ? t.willPostMenu : t.noChanges;
   const apply = $("apply");
-  apply.textContent = fromMenu ? t.applyMenu : t.apply;
+  apply.textContent = t.applyMenu;
   apply.disabled = !canApply(before, after, maxLanguages);
 }
 
@@ -271,20 +270,10 @@ $("apply").addEventListener("click", async () => {
   const apply = $("apply");
   apply.disabled = true;
   apply.textContent = t.sending;
-  if (fromMenu) return applyThroughFoxi(text);
-  let error = null;
-  try {
-    // sendMessages posts into the chat the page was opened from; only a group chat will do.
-    if (window.liff.getContext()?.type !== "group") throw new Error("not opened from a group");
-    await window.liff.sendMessages([{ type: "text", text }]);
-  } catch (err) {
-    error = err || new Error("send failed");
-  }
-  if (applyOutcome(error) === "sent") window.liff.closeWindow();
-  else show.copy(text);
+  return applyThroughFoxi(text);
 });
 
-/** From the menu: the Worker checks the person again, saves the change and posts the card in the group. */
+/** The Worker checks the person again, saves the change and posts Foxi's card in the group. */
 async function applyThroughFoxi(text) {
   let res;
   try {
@@ -299,7 +288,7 @@ async function applyThroughFoxi(text) {
   } catch {
     return show.copy(text);
   }
-  if (res.state === "applied") return show.done();
+  if (res.state === "applied") return fromMenu ? show.done() : window.liff.closeWindow();
   if (res.state === "tooMany") {
     maxLanguages = res.max;
     return renderSettings({ name: groupName, members: null });

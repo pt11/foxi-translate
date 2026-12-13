@@ -26,6 +26,8 @@ export interface LiffApiDeps {
   /** The LINE Login channel the LIFF app belongs to: access tokens must be issued for it. */
   channelId: string;
   store: Store;
+  /** Remembers that LINE confirmed this person is in this group (for "Which group?"). */
+  remember?: (userId: string, groupId: string) => Promise<void>;
 }
 
 const API = "https://api.line.me";
@@ -39,6 +41,8 @@ export async function groupSettingsFor(input: { accessToken: string; code: strin
 
   const found = await groupFor(groupId, person.userId, deps);
   if (found.state !== "ok") return found;
+  // Never let remembering break the page.
+  await deps.remember?.(person.userId, groupId).catch(() => undefined);
   const bot = { Authorization: `Bearer ${deps.botToken}` };
   const g = `${API}/v2/bot/group/${encodeURIComponent(groupId)}`;
   const groupName = found.name;

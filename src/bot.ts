@@ -65,6 +65,16 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     await track(stats.left(chatId, kind), deps.alerts);
     return;
   }
+  // Someone joined a group Foxi is in: remember them, so Group settings from the menu lists it. Foxi stays quiet.
+  if (event.type === "memberJoined") {
+    if (kind === "group" && deps.memberships) {
+      const day = bangkokDay(deps.now?.() ?? new Date());
+      for (const m of event.joined?.members ?? []) {
+        if (m.userId) await track(deps.memberships.remember(m.userId, chatId, day), deps.alerts);
+      }
+    }
+    return;
+  }
   if (!replyToken) return;
 
   if (event.type === "follow") {

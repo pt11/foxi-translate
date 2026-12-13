@@ -74,7 +74,3 @@ export function toggleLanguage(langs, code, saved) {
   return next.sort((a, b) => rank(a) - rank(b));
 }
 
-/** What to show after trying to post: sent (close the page) or copy (show the command to paste). */
-export function applyOutcome(error) {
-  return error ? "copy" : "sent";
-}
