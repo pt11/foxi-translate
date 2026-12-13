@@ -1,6 +1,8 @@
-# Foxi LIFF app (group settings, plan, usage, top-ups): design
+# LIFF app (group settings, plan, usage, top-ups) and rich menus: design
 
 Status: approved plan, not built yet (13 December 2026).
+
+Part of the roadmap: [README.md](README.md). The plan rules (allowance, top-ups, upgrading and downgrading) are in [plan.md](plan.md); the cards Foxi sends are in [flex-messages.md](flex-messages.md).
 
 ## Why
 
@@ -23,8 +25,7 @@ Status: approved plan, not built yet (13 December 2026).
 ## Anti-goals (a failure even if it "works")
 
 - Settings changing silently: group members must always see what changed and who changed it.
-- Selling Pro as "unlimited" while it has a limit.
-- Usage or limits that surprise a group mid-shift without warning.
+- Anything about money shown to the whole group (see [plan.md](plan.md)).
 
 ## Approaches considered
 
@@ -69,27 +70,6 @@ For changing settings from LIFF:
 - **Top-up packs** (for example 1,000 extra translations), paid by PromptPay QR or card.
 - Receipts, plus tax invoices for Business.
 
-### Changing plan (screens 8 and 9 on the canvas)
-- **Upgrade (Free → Pro, monthly → yearly):** starts right away and the billing period starts that day. For monthly → yearly, the unused days of the month are taken off the first year.
-- **Downgrade (Pro → Free, or cancel):** takes effect at the end of the paid period, with no refunds to calculate. Until then the screens show "Pro until <date>, then Free" with Undo.
-- **Too many languages:** if a downgraded group uses more languages than Free allows, the payer picks which 2 to keep. Foxi tells the group on the day of the change.
-- **Top-up balance:** kept on downgrade, and usable again if the group returns to Pro.
-- **Business:** not self-service ("Contact us").
-- **Failed renewal:** Pro keeps working for a few days while Foxi reminds the payer on LINE, then the group drops to Free.
-
-### Pro allowance and top-ups (pricing change)
-- Pro gets a **monthly** allowance per group, not daily, set so most groups never reach it.
-- Top-ups are per group, used only after the monthly allowance runs out, and carry over until used.
-- **Warnings:**
-  - at 80%, Foxi messages the payer privately
-  - at 100%, Foxi posts once in the group a neutral notice with no prices and no payer named (Flex card 3a), and sends the payer the top-up card one-to-one (Flex card 3b)
-- `src/plans.ts` gains the monthly Pro allowance and a top-up balance per group.
-
-### Before Pro goes on sale
-- Replace "unlimited" for Pro on the home, Pricing, Features and FAQ pages, in English, Thai and Myanmar (`design/`, `scripts/i18n/`).
-- Put the allowance and top-up rules in the Terms.
-- Add payment data and who processes it to the Privacy page.
-
 ## Screens (designed on the canvas)
 
 All designs are in the canvas "Foxi Translate brand kit": https://claude.ai/artifact/UUwH4T4A3NYzXYDVw9PM36. They're mockups at 390 × 844; build them to match, not pixel for pixel.
@@ -118,40 +98,17 @@ All designs are in the canvas "Foxi Translate brand kit": https://claude.ai/arti
 | D | Foxi isn't in this group any more | Foxi got a leave event. Settings are kept, so re-adding Foxi restores them. A Pro plan keeps running until cancelled |
 | E | Open this in LINE | Opened in a normal browser, where Foxi can't post commands. **Open in LINE** button, QR for computers |
 
-### LINE Flex messages page: cards Foxi sends
-
-Translations stay plain text. In a group, cards use the group's languages; one-to-one, the person's LINE language. **Nothing about money goes in a group** (amounts, who pays, payment method, receipts, failed payments).
-
-| # | Card | Where | Button |
-|---|---|---|---|
-| 1 | Welcome | Group | Group settings |
-| 2 | Free daily limit reached | Group | Upgrade to Pro, See prices |
-| 3a | Pro allowance used (neutral) | Group | None |
-| 3b | Pro allowance used, with top-up packs | Payer, one-to-one | Top up, Usage |
-| 4 | Settings saved | Group | Change settings |
-| 5 | /help | Group | Group settings |
-| 6 | Payment receipt | Payer, one-to-one | My plan, Download receipt |
-| 7 | Renewal reminder | Payer, one-to-one | Pay, Change plan |
-
-- **Build before LIFF:** cards 1 and 2, with buttons going to the how-to and pricing pages for now.
-- **Alt text** (notifications and the chat list) for each card is in the note on that page.
-
-**Which language each card is in**
-- **Group cards:** the group's `/lang` languages, in the order they were set, stacked one under the other, up to 3. Button label in the first language with the second in small text under it. Alt text in the first language. Example on the canvas: card 2 for a `/lang ja th` group.
-- **One-to-one cards:** the person's LINE app language, from their LINE profile (`ja`, `ko`, `zh-TW`…).
-- **Welcome card:** Thai, Myanmar and English, since no languages are set yet.
-- **Card text in all 22 languages:** a group can pick any of Foxi's languages, so every card's text is written once in English, translated ahead of time (not live per message), and kept in one file the bot reads. Native speakers check Thai, Myanmar, Japanese and both Chinese versions.
-- **Fonts:** Flex uses the phone's own fonts, so Japanese, Korean and Chinese need nothing extra.
-
 ### LINE assets page: rich menus
 
 - **6-tile set:** see "Rich menu (one per person)" above.
 - **8-tile option:** adds **Ask Foxi** (the support assistant) and **Feedback**. Tiles are 25% narrower. Only worth it once the assistant exists. Which set to launch with is still open.
 
+## Open decisions
+
+- **Rich menu:** launch with the 6-tile set, or the 8-tile set (only worth it once the AI assistant exists).
+- **LIFF languages (proposed, not confirmed):** Thai, Myanmar, English, Chinese (Simplified and Traditional) and Japanese; Lao falls back to Thai, Korean and others to English, with a language switch in the "…" menu.
+
 ## Left to the builder
 
-- **Allowance and pack prices:** the size of the Pro allowance and the top-up pack sizes and prices, worked out from the real cost per translation (Workers AI usage).
-- **Payment provider:** one that supports PromptPay, cards and Thai tax invoices.
-- **Who can manage a paid group:** whether a payer can hand a group over to someone else.
 - **LIFF details:** LIFF app sizes and the exact screens and wording in each language.
-- **Payment confirmation:** how payment confirmations reach the Worker (provider webhook) and are recorded in D1.
+- **Payments:** see [plan.md](plan.md).

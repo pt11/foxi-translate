@@ -6,6 +6,8 @@ It runs as a Cloudflare Worker (Hono) and translates with Workers AI: SEA-LION v
 
 Website: **https://foxitranslate.com** (the landing page from the brand kit, plus `/privacy` and `/terms`). The same Worker serves the site and the bot.
 
+Roadmap and plans (what's done, the next phases, open decisions): [docs/plans/](docs/plans/README.md).
+
 ## What it does
 
 - Translates every text message into the group's languages (default: Thai and English), quoting the original. Each line is a language tag, then the text: `[EN] Work starts at 8 am tomorrow.`

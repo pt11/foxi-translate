@@ -1,6 +1,8 @@
-# Foxi support assistant: design
+# AI assistant (Foxi support assistant): design
 
 Status: approved plan, not built yet (13 December 2026).
+
+Part of the roadmap: [README.md](README.md). Its "Ask Foxi" tile is on the 8-tile rich menu ([liff.md](liff.md)); hand-offs use the owner's LINE alerts ([superadmin.md](superadmin.md)).
 
 ## Why
 
@@ -58,9 +60,12 @@ Chosen: 1, plus a small part of 2. When a message is clearly addressed to Foxi (
 - **Limits:** a daily cap of questions per user, so it can't be abused or run up AI costs.
 - **Privacy:** no chat history is stored. A hand-off keeps only what's needed to deliver the owner's reply (the code, the chat, the customer's language) and deletes it after the reply or after a few days. The Privacy page must be updated before launch.
 
+## Open decisions
+
+- **The AI model:** a stronger model (such as Claude) for accuracy in four languages at a small cost per conversation, or Cloudflare's built-in model at no extra cost. Test both on real questions in each language before choosing.
+
 ## Left to the builder
 
-- The AI model: a stronger model (such as Claude) for accuracy in four languages at a small cost per conversation, or Cloudflare's built-in model at no extra cost. Test both on real questions in each language before choosing.
 - How long help mode lasts, the daily cap, and how long hand-off data is kept.
 - The wording of the help-mode messages in each language.
 - How to judge "clearly addressed to Foxi" for the "Did you mean to ask me?" button, keeping it rare.
