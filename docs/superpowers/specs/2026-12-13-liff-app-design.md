@@ -136,6 +136,13 @@ Translations stay plain text. In a group, cards use the group's languages; one-t
 - **Build before LIFF:** cards 1 and 2, with buttons going to the how-to and pricing pages for now.
 - **Alt text** (notifications and the chat list) for each card is in the note on that page.
 
+**Which language each card is in**
+- **Group cards:** the group's `/lang` languages, in the order they were set, stacked one under the other, up to 3. Button label in the first language with the second in small text under it. Alt text in the first language. Example on the canvas: card 2 for a `/lang ja th` group.
+- **One-to-one cards:** the person's LINE app language, from their LINE profile (`ja`, `ko`, `zh-TW`…).
+- **Welcome card:** Thai, Myanmar and English, since no languages are set yet.
+- **Card text in all 22 languages:** a group can pick any of Foxi's languages, so every card's text is written once in English, translated ahead of time (not live per message), and kept in one file the bot reads. Native speakers check Thai, Myanmar, Japanese and both Chinese versions.
+- **Fonts:** Flex uses the phone's own fonts, so Japanese, Korean and Chinese need nothing extra.
+
 ### LINE assets page: rich menus
 
 - **6-tile set:** see "Rich menu (one per person)" above.
