@@ -13,7 +13,6 @@
     "Privacy policy": "นโยบายความเป็นส่วนตัว",
     "Terms of use": "ข้อกำหนดการใช้งาน",
     "LEGAL": "กฎหมาย",
-    "Last updated 12 December 2026": "ปรับปรุงล่าสุด 12 ธันวาคม 2569",
     "Foxi Translate is a LINE bot that translates messages in LINE chats. This page explains what happens to your data, in plain words.": "Foxi Translate คือบอท LINE ที่แปลข้อความในแชท LINE หน้านี้อธิบายด้วยภาษาที่เข้าใจง่ายว่าเกิดอะไรขึ้นกับข้อมูลของคุณ",
     "ON THIS PAGE": "ในหน้านี้",
     "Who runs Foxi": "ใครเป็นผู้ดำเนินการ Foxi",
@@ -91,13 +90,14 @@
     "Messages sent to Foxi in a one-to-one chat are not translated and are never sent to the AI model.": "ข้อความที่ส่งหา Foxi ในแชทส่วนตัวจะไม่ถูกแปล และไม่ถูกส่งให้โมเดล AI เลย",
     "So that Group settings can be opened from Foxi's menu, Foxi also remembers which groups you have written in while Foxi was there: your LINE user ID and those groups' LINE IDs, nothing else. It forgets a group when you or Foxi leave it, and forgets the whole list 90 days after you last wrote in a group with Foxi.": "เพื่อให้เปิดการตั้งค่ากลุ่มจากเมนูของ Foxi ได้ Foxi จะจำด้วยว่าคุณเคยพิมพ์ในกลุ่มไหนบ้างขณะที่ Foxi อยู่ในกลุ่มนั้น โดยเก็บเพียง LINE user ID ของคุณและ LINE ID ของกลุ่มเหล่านั้น ไม่มีข้อมูลอื่น Foxi จะลืมกลุ่มนั้นเมื่อคุณหรือ Foxi ออกจากกลุ่ม และลบรายการทั้งหมดหลังจาก 90 วันนับจากครั้งล่าสุดที่คุณพิมพ์ในกลุ่มที่มี Foxi",
     "Which groups you have written in (for Group settings)": "กลุ่มที่คุณเคยพิมพ์ (สำหรับการตั้งค่ากลุ่ม)",
-    "90 days after you last wrote in a group with Foxi": "90 วันหลังจากครั้งล่าสุดที่คุณพิมพ์ในกลุ่มที่มี Foxi"
+    "90 days after you last wrote in a group with Foxi": "90 วันหลังจากครั้งล่าสุดที่คุณพิมพ์ในกลุ่มที่มี Foxi",
+    "LINE gives the admins of every LINE Official Account, including Foxi's, a chat inbox that can show messages from groups the account is in. We keep this inbox switched off and we never read group chats. Only the Foxi owner can change this setting.": "LINE ให้ผู้ดูแลบัญชี LINE Official Account ทุกบัญชี รวมถึงของ Foxi มีกล่องแชทที่แสดงข้อความจากกลุ่มที่บัญชีนั้นอยู่ได้ เราปิดกล่องแชทนี้ไว้ และไม่เคยอ่านแชทในกลุ่ม มีเพียงเจ้าของ Foxi เท่านั้นที่เปลี่ยนการตั้งค่านี้ได้",
+    "Last updated 13 December 2026": "ปรับปรุงล่าสุด 13 ธันวาคม 2569"
   },
   "my": {
     "Privacy policy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
     "Terms of use": "အသုံးပြုမှု စည်းမျဉ်းများ",
     "LEGAL": "ဥပဒေဆိုင်ရာ",
-    "Last updated 12 December 2026": "နောက်ဆုံး ပြင်ဆင်သည့်နေ့ ၂၀၂၆ ခုနှစ် ဒီဇင်ဘာလ ၁၂ ရက်",
     "Foxi Translate is a LINE bot that translates messages in LINE chats. This page explains what happens to your data, in plain words.": "Foxi Translate သည် LINE Chat ထဲက Message တွေကို ဘာသာပြန်ပေးတဲ့ LINE Bot ဖြစ်ပါတယ်။ သင့်အချက်အလက်တွေ ဘာဖြစ်သွားလဲဆိုတာကို ဒီစာမျက်နှာမှာ ရိုးရိုးရှင်းရှင်း ရှင်းပြထားပါတယ်။",
     "ON THIS PAGE": "ဒီစာမျက်နှာမှာ",
     "Who runs Foxi": "Foxi ကို ဘယ်သူ လုပ်ကိုင်လဲ",
@@ -175,6 +175,8 @@
     "Messages sent to Foxi in a one-to-one chat are not translated and are never sent to the AI model.": "Foxi နဲ့ တစ်ယောက်ချင်း Chat မှာ ပို့တဲ့စာတွေကို ဘာသာမပြန်ပါဘူး၊ AI Model ဆီလည်း ဘယ်တော့မှ မပို့ပါဘူး။",
     "So that Group settings can be opened from Foxi's menu, Foxi also remembers which groups you have written in while Foxi was there: your LINE user ID and those groups' LINE IDs, nothing else. It forgets a group when you or Foxi leave it, and forgets the whole list 90 days after you last wrote in a group with Foxi.": "Foxi ရဲ့ Menu ကနေ Group Setting ကို ဖွင့်လို့ရအောင် Foxi ရှိနေတုန်း သင် စာရေးခဲ့တဲ့ Group တွေကို Foxi က မှတ်ထားပါတယ်။ သင့် LINE user ID နဲ့ အဲဒီ Group တွေရဲ့ LINE ID ပဲ မှတ်ပြီး တခြား ဘာမှ မမှတ်ပါဘူး။ သင် ဒါမှမဟုတ် Foxi Group ကနေ ထွက်သွားရင် အဲဒီ Group ကို မေ့လိုက်ပြီး Foxi ရှိတဲ့ Group မှာ နောက်ဆုံး စာရေးပြီး ရက် 90 ကြာရင် စာရင်းတစ်ခုလုံးကို ဖျက်ပါတယ်။",
     "Which groups you have written in (for Group settings)": "သင် စာရေးခဲ့တဲ့ Group များ (Group Setting အတွက်)",
-    "90 days after you last wrote in a group with Foxi": "Foxi ရှိတဲ့ Group မှာ နောက်ဆုံး စာရေးပြီး ရက် 90"
+    "90 days after you last wrote in a group with Foxi": "Foxi ရှိတဲ့ Group မှာ နောက်ဆုံး စာရေးပြီး ရက် 90",
+    "LINE gives the admins of every LINE Official Account, including Foxi's, a chat inbox that can show messages from groups the account is in. We keep this inbox switched off and we never read group chats. Only the Foxi owner can change this setting.": "LINE က Foxi အပါအဝင် LINE Official Account တိုင်းရဲ့ Admin တွေကို Account ရှိနေတဲ့ Group တွေထဲက စာတွေကို ပြနိုင်တဲ့ Chat inbox တစ်ခု ပေးထားပါတယ်။ ကျွန်ုပ်တို့က ဒီ Inbox ကို ပိတ်ထားပြီး Group Chat တွေကို ဘယ်တော့မှ မဖတ်ပါဘူး။ ဒီ Setting ကို Foxi ပိုင်ရှင်တစ်ယောက်တည်းပဲ ပြောင်းနိုင်ပါတယ်။",
+    "Last updated 13 December 2026": "နောက်ဆုံး ပြင်ဆင်သည့်နေ့ ၂၀၂၆ ခုနှစ် ဒီဇင်ဘာလ ၁၃ ရက်"
   }
 }
