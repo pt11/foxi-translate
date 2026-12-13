@@ -317,6 +317,9 @@ SCRIPT_CSS = {
 """,
     "my": """h1, h2, h3, h4 { line-height: 1.6 !important; letter-spacing: 0 !important; overflow-wrap: anywhere }
 h1 { font-size: clamp(32px, 5.6vw, 64px) !important }
+h1, h2, h3, h4, a, button, summary, span[style*="font-size: 40px"] { word-break: keep-all; overflow-wrap: anywhere }
+span[style*="font-size: 40px"] { font-size: clamp(32px, 11vw, 40px) !important; letter-spacing: 0 !important }
+[style*="align-self: flex-start; gap: 4px; padding: 4px; border: 1px solid #2E2E2E; border-radius: 999px"] { flex-wrap: wrap; max-width: 100%; border-radius: 26px !important }
 h2[style*="clamp(34px"] { font-size: clamp(28px, 4.2vw, 46px) !important }
 h2[style*="clamp(30px"] { font-size: clamp(26px, 3.6vw, 38px) !important }
 h2[style*="font-size: 32px"] { font-size: 28px !important }
@@ -384,6 +387,27 @@ def narrow_screen_fixes(text):
     text = text.replace('<div style="display: flex; align-items: center; gap: 24px"><svg',
                         '<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px"><svg')
     text = text.replace(">contact@foxitranslate.com</a>", ">contact@<wbr>foxitranslate.com</a>")
+    if '<html lang="my">' in text:
+        # Browsers break Myanmar between any two syllables, so a button or heading could split a word
+        # ("ပြော / မယ်"). Each space-separated phrase becomes an inline block: it moves to the next line
+        # whole, and only breaks inside when it is wider than the line itself (very long words, small phones).
+        def keep_phrases(m):
+            words = m.group(2).split(" ")
+            if len(words) < 2 or not re.search("[\u1000-\u109F]", m.group(2)):
+                return m.group(0)
+            inner = " ".join(f'<span style="display: inline-block; max-width: 100%">{w}</span>' for w in words)
+            # One wrapper, so a flex button sees a single item and the phrases flow and wrap inside it.
+            return m.group(1) + f'<span style="text-align: center">{inner}</span></a>'
+        text = re.sub(r'(<a [^>]*border-radius: 999px[^>]*>)([^<]+)</a>', keep_phrases, text)
+        # Same for headings: wrap each run of text inside h1-h3 (which may contain highlight spans).
+        def phrases(run):
+            words = run.split(" ")
+            if len(words) < 2 or not re.search("[\u1000-\u109F]", run):
+                return run
+            return " ".join(f'<span style="display: inline-block; max-width: 100%">{w}</span>' if w else w for w in words)
+        def heading(m):
+            return m.group(1) + re.sub(r">([^<>]+)<", lambda t: ">" + phrases(t.group(1)) + "<", ">" + m.group(2) + "<")[1:-1] + m.group(3)
+        text = re.sub(r"(<h[1-3][^>]*>)([\s\S]*?)(</h[1-3]>)", heading, text)
     return text
 
 
