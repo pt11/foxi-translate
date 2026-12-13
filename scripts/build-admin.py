@@ -142,6 +142,7 @@ page = f"""<!doctype html>
 a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid #FFEA00;outline-offset:2px}}
 .empty{{color:#9A9A9A;font-size:14px;padding:12px 0}}
 [hidden]{{display:none !important}}
+@media (max-width: 1000px){{#sidebar{{position:static !important;height:auto !important;min-height:0 !important;max-width:none !important;flex-basis:100% !important;min-width:0 !important;width:100%;padding:12px !important;gap:12px !important;border-radius:20px !important;overflow:visible !important}}#sidebar nav{{flex-direction:row !important;overflow-x:auto;gap:6px !important;scrollbar-width:none;margin:0 -12px;padding:0 12px}}#sidebar nav::-webkit-scrollbar{{display:none}}#sidebar nav>*{{flex:0 0 auto;min-height:40px !important;padding:0 14px !important;gap:8px !important;font-size:14px !important}}#sidebar nav>span[aria-disabled]{{display:none !important}}#sidebar>div:last-child{{flex-direction:row !important;align-items:center;justify-content:space-between;margin-top:0 !important;padding-top:12px !important}}#sidebar>div:last-child>a{{flex:0 0 auto;padding:0 14px !important;min-height:40px !important}}}}
 </style>
 </head>
 <body>
