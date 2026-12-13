@@ -662,9 +662,96 @@ def build_404():
     write("public/404.html", page + body + "\n</body>\n</html>\n")
 
 
+COMING_SOON = {
+    "en": dict(
+        title="Foxi Translate – Coming soon",
+        description="Foxi Translate's new website is almost here. Foxi already translates LINE group chats: add it to your group and try it free.",
+        eyebrow="COMING SOON",
+        h1="Our new website is almost here.",
+        lead="Foxi already translates LINE group chats. Add it to your group and try it free while we finish the site.",
+        button="Add Foxi on LINE",
+        scan="Scan with LINE, or search <strong>%%LINE_ID%%</strong>.",
+        privacy="Privacy policy", terms="Terms of use", contact="Contact",
+    ),
+    "th": dict(
+        title="Foxi Translate – เร็วๆ นี้",
+        description="เว็บไซต์ใหม่ของ Foxi Translate ใกล้เสร็จแล้ว ระหว่างนี้ Foxi แปลแชทกลุ่ม LINE ได้แล้ว เพิ่มเข้ากลุ่มแล้วลองใช้ฟรี",
+        eyebrow="เร็วๆ นี้",
+        h1="เว็บไซต์ใหม่ใกล้เสร็จแล้ว",
+        lead="ระหว่างนี้ Foxi แปลแชทกลุ่ม LINE ได้แล้ว เพิ่ม Foxi เข้ากลุ่มแล้วลองใช้ฟรีได้เลย",
+        button="เพิ่ม Foxi ใน LINE",
+        scan="สแกน QR ด้วย LINE หรือค้นหา <strong>%%LINE_ID%%</strong>",
+        privacy="นโยบายความเป็นส่วนตัว", terms="ข้อกำหนดการใช้งาน", contact="ติดต่อเรา",
+    ),
+    "my": dict(
+        title="Foxi Translate – မကြာမီ",
+        description="Foxi Translate ရဲ့ Website အသစ် မကြာမီ ရောက်လာပါမယ်။ Foxi က LINE Group Chat တွေကို အခုကတည်းက ဘာသာပြန်ပေးနေပါပြီ။",
+        eyebrow="မကြာမီ",
+        h1="Website အသစ် မကြာမီ ရောက်လာပါမယ်။",
+        lead="Foxi က LINE Group Chat တွေကို အခုကတည်းက ဘာသာပြန်ပေးနေပါပြီ။ Website ပြီးအောင် လုပ်နေတုန်း Group ထဲ ထည့်ပြီး အခမဲ့ စမ်းသုံးကြည့်ပါ။",
+        button="Foxi ကို LINE မှာ ထည့်မယ်",
+        scan="LINE နဲ့ QR ကို Scan ဖတ်ပါ၊ ဒါမှမဟုတ် <strong>%%LINE_ID%%</strong> ကို ရှာပါ။",
+        privacy="ကိုယ်ရေးအချက်အလက် မူဝါဒ", terms="စည်းမျဉ်းများ", contact="ဆက်သွယ်ရန်",
+    ),
+}
+
+
+def build_coming_soon():
+    """Coming-soon pages (public/coming-soon.html, /th/, /my/). The Worker serves them in place of every page
+    except Privacy and Terms while COMING_SOON is "1" (wrangler.jsonc), filling in the LINE link and QR code."""
+    defs = re.search(r'<svg width="0" height="0" style="position: absolute" aria-hidden="true">[\s\S]*?</svg>(?=\s*<)', EN_BODY)
+    defs = defs.group(0) if defs else ""
+    assert 'id="sharp"' in defs and 'id="hd"' in defs, "logo/fox symbols not found"
+    logo = re.search(r'<a href="Landing\.dc\.html" style="text-decoration: none" aria-label="Foxi Translate home">[\s\S]*?</a>', EN_HEADER)
+    assert logo, "logo not found"
+    for lang, t in COMING_SOON.items():
+        fonts = parts(f"landing-{lang}")[0]
+        home = URLS[lang]
+        CURRENT = ' aria-current="page"'
+        langs = "".join(
+            f'<a href="{URLS[l]}" lang="{l}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; '
+            f'border-radius: 999px; font: 600 14px Inter, sans-serif; text-decoration: none; '
+            f'{"background: #FFEA00; color: #0A0A0A" if l == lang else "color: #D6D6D6"}"'
+            f'{CURRENT if l == lang else ""}>{l.upper()}</a>'
+            for l in URLS)
+        legal = "" if lang == "en" else f"/{lang}"
+        body = f"""{defs}
+<div style="min-height: 100vh; display: flex; flex-direction: column">
+<header style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 20px 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+{logo.group(0).replace('href="Landing.dc.html"', f'href="{home}"')}
+<nav aria-label="Language" style="display: flex; gap: 4px">{langs}</nav>
+</header>
+<main style="flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 48px 24px 80px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 48px">
+<div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
+<span style="display: inline-flex; padding: 6px 14px; border-radius: 999px; background: #FFEA00; color: #0A0A0A; font: 700 13px Inter, 'Noto Sans Thai', 'Noto Sans Myanmar', sans-serif; letter-spacing: {"0.08em" if lang == "en" else "0"}">{t["eyebrow"]}</span>
+<h1 style="margin: 0; font-family: Archivo, 'Noto Sans Thai', 'Noto Sans Myanmar', sans-serif; font-weight: 800; font-size: clamp(40px, 6.4vw, 76px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">{t["h1"]}</h1>
+<p style="margin: 0; max-width: 600px; font-size: 20px; line-height: 1.55; color: #D6D6D6">{t["lead"]}</p>
+<a href="%%LINE_ADD_URL%%" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #FFEA00; color: #0A0A0A; font: 600 17px Inter, 'Noto Sans Thai', 'Noto Sans Myanmar', sans-serif; text-decoration: none; text-align: center">{t["button"]}</a>
+</div>
+<div style="flex: 0 1 auto; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 32px; border-radius: 28px; background: #FFEA00; color: #0A0A0A">
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px"><svg width="150" height="150" viewBox="0 0 240 240" role="img" aria-label="{PAGES[lang]["mascot_alt"]}"><g transform="translate(120 130)"><use href="#hd"></use></g></svg>%%LINE_QR:{PAGES[lang]["qr_alt"]}%%</div>
+<p style="margin: 0; max-width: 360px; text-align: center; font-size: 16px; line-height: 1.5">{t["scan"]}</p>
+</div>
+</main>
+<footer style="border-top: 1px solid #2E2E2E">
+<div style="max-width: 1280px; margin: 0 auto; padding: 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; font-size: 14px; color: #9A9A9A">
+<nav aria-label="Legal" style="display: flex; flex-wrap: wrap; gap: 12px 24px"><a href="{legal}/privacy" style="color: #D6D6D6">{t["privacy"]}</a><a href="{legal}/terms" style="color: #D6D6D6">{t["terms"]}</a>%%IF_CONTACT%%<a href="mailto:contact@foxitranslate.com" style="color: #D6D6D6">{t["contact"]}: contact@foxitranslate.com</a>%%ELSE%%%%END_CONTACT%%</nav>
+<span>© 2026 Foxi Translate</span>
+</div>
+</footer>
+</div>"""
+        meta = dict(title=t["title"], description=t["description"], og_image=PAGES[lang]["og_image"], locale=PAGES[lang]["locale"])
+        css = ("body{margin:0;background:#0A0A0A;color:#FFFFFF;font-family:Inter,'Noto Sans Thai','Noto Sans Myanmar',sans-serif}"
+               "\na{color:#FFEA00}\n@media (max-width: 560px){main{padding-top:24px !important}}")
+        page = head(lang, home, meta, fonts, css, [], alternates=URLS)
+        out = "public/coming-soon.html" if lang == "en" else f"public/{lang}/coming-soon.html"
+        write(out, page + body + "\n</body>\n</html>\n")
+
+
 for lang, page in PAGES.items():
     build_landing(lang, page)
 build_404()
+build_coming_soon()
 for slug, page in SUBPAGES.items():
     build_page(slug, page, f"page-{slug}", prepare_subpage(page, slug))
 for name, page in LEGAL_PAGES.items():

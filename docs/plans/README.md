@@ -18,7 +18,7 @@ All screens and cards are on the canvas "Foxi Translate brand kit": https://clau
 - **Free plan:** 50 translations a day per group, any number of groups.
 - **Cards:** Welcome, Free limit reached and /help as Flex cards in the group's languages (Phase 1).
 - **Superadmin:** admin dashboard, problem alerts and feedback on the owner's LINE.
-- **Website:** foxitranslate.com in English, Thai and Myanmar (8 pages each), SEO, favicon, phone layouts checked.
+- **Website:** foxitranslate.com in English, Thai and Myanmar (8 pages each), SEO, favicon, phone layouts checked. **In coming-soon mode** since 13 December 2026: only the coming-soon page (with Add on LINE), Privacy and Terms are visible. Switch: `COMING_SOON` in `wrangler.jsonc`.
 
 ## Phases
 

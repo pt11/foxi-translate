@@ -34,6 +34,9 @@
     // Workers AI model for translation and language detection. Change it here, then redeploy.
     // If it fails, Foxi falls back to @cf/meta/m2m100-1.2b.
     "FOXI_MODEL": "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+    // "1": the website shows a coming-soon page (with Add on LINE) in place of every page except
+    // Privacy and Terms. Set to "0" and redeploy to bring the full site back. The bot is not affected.
+    "COMING_SOON": "1",
     // Where the website's Business "Contact us" buttons send email.
     "CONTACT_EMAIL": "contact@foxitranslate.com",
     // Cloudflare Access for admin.foxitranslate.com (not secrets: both are visible in Access's login redirect).

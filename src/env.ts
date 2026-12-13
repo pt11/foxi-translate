@@ -19,6 +19,8 @@ export interface Env {
   LINE_CHANNEL_ACCESS_TOKEN: string;
   /** Workers AI model used for translation and language detection (wrangler var). */
   FOXI_MODEL?: string;
+  /** "1" shows the coming-soon page in place of every page except Privacy and Terms (see wrangler.jsonc). */
+  COMING_SOON?: string;
   /** "1" turns on /dev routes. Only ever set in .dev.vars for local testing. */
   DEV_ROUTES?: string;
 }

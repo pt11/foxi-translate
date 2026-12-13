@@ -103,3 +103,18 @@ export function visitorScheme(header: string | null | undefined): string | null 
     return null;
   }
 }
+
+/** Pages that stay up while the site is in coming-soon mode: LINE and the law need them reachable. */
+const ALWAYS_UP = new Set(["privacy", "terms"]);
+
+/**
+ * In coming-soon mode (COMING_SOON = "1"), the page to show instead of `path`: the coming-soon page in the
+ * same language. Null for pages that stay up (Privacy, Terms).
+ */
+export function comingSoonPage(path: string): string | null {
+  const [first, second] = path.split("/").filter(Boolean);
+  const lang = first === "th" || first === "my" ? first : "";
+  const page = lang ? second : first;
+  if (page && ALWAYS_UP.has(page)) return null;
+  return lang ? `/${lang}/coming-soon` : "/coming-soon";
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addFriendUrl, canonicalRedirect, getLineAccount, renderHome, visitorScheme } from "../src/site";
+import { addFriendUrl, canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "../src/site";
 
 class FakeKv {
   data = new Map<string, string>();
@@ -81,5 +81,20 @@ describe("visitorScheme", () => {
     expect(visitorScheme(null)).toBeNull();
     expect(visitorScheme("not json")).toBeNull();
     expect(visitorScheme('{"scheme":1}')).toBeNull();
+  });
+});
+
+describe("comingSoonPage", () => {
+  it("replaces every page with the coming-soon page in the same language", () => {
+    expect(comingSoonPage("/")).toBe("/coming-soon");
+    expect(comingSoonPage("/pricing")).toBe("/coming-soon");
+    expect(comingSoonPage("/th/")).toBe("/th/coming-soon");
+    expect(comingSoonPage("/th/how-it-works")).toBe("/th/coming-soon");
+    expect(comingSoonPage("/my/faq")).toBe("/my/coming-soon");
+  });
+  it("keeps Privacy and Terms, in every language", () => {
+    for (const path of ["/privacy", "/terms", "/th/privacy", "/th/terms", "/my/privacy", "/my/terms"]) {
+      expect(comingSoonPage(path)).toBeNull();
+    }
   });
 });

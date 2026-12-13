@@ -7,7 +7,7 @@ import { feedbackText, type FeedbackNote } from "./feedback";
 import { helpCard, limitCard, welcomeCard } from "./cards";
 import { profileLanguage, pushText, replyText, verifySignature, withoutCards, type LineWebhookBody, type OutgoingMessage } from "./line";
 import { ensureRichMenu } from "./richmenu";
-import { canonicalRedirect, getLineAccount, renderHome, visitorScheme } from "./site";
+import { canonicalRedirect, comingSoonPage, getLineAccount, renderHome, visitorScheme } from "./site";
 import { admin } from "./adminRoutes";
 import { chatHash, cleanUpStats, D1Stats } from "./stats";
 import { bangkokDay, KvStore } from "./store";
@@ -37,7 +37,9 @@ app.use("*", async (c, next) => {
 
 /** Landing pages (English, Thai, Myanmar), with the live LINE add-friend link and QR code filled in. */
 const landing = async (c: Context<AppEnv>) => {
-  const asset = await c.env.ASSETS.fetch(new URL(c.req.path, c.req.url));
+  // Coming-soon mode: every page but Privacy and Terms shows the coming-soon page in its language.
+  const soon = c.env.COMING_SOON === "1" ? comingSoonPage(c.req.path) : null;
+  const asset = await c.env.ASSETS.fetch(new URL(soon ?? c.req.path, c.req.url));
   if (!asset.ok) return asset; // e.g. a language version that doesn't exist: keep the 404
   const template = await asset.text();
   const account = await getLineAccount(c.env.FOXI_KV, c.env.LINE_CHANNEL_ACCESS_TOKEN).catch(() => null);
