@@ -56,6 +56,7 @@ For changing settings from LIFF:
 - Pick languages by tapping flags with names in their own script (🇹🇭 ไทย, 🇲🇲 မြန်မာ, 🇨🇳 中文 …), plus tone and group type.
 - The page shows the current settings, and the plan's language limit (Free 2, Pro 5) with an upgrade hint.
 - **Apply** posts the matching commands into the group as the user (`/lang …`, `/tone …`, `/type …`). Foxi's normal replies confirm them.
+- **Opened from the rich menu** (no group known): show "Which group?" (screen B), listing groups where Foxi has seen this person send a message.
 - **Fallback:** if LIFF can't post to that chat, it shows the commands with a **Copy** button and "paste this in your group".
 
 ### My groups (payers)
@@ -81,13 +82,64 @@ For changing settings from LIFF:
 - Top-ups are per group, used only after the monthly allowance runs out, and carry over until used.
 - **Warnings:**
   - at 80%, Foxi messages the payer privately
-  - at 100%, Foxi posts once in the group: "This group has used this month's translations. [Top up]"
+  - at 100%, Foxi posts once in the group a neutral notice with no prices and no payer named (Flex card 3a), and sends the payer the top-up card one-to-one (Flex card 3b)
 - `src/plans.ts` gains the monthly Pro allowance and a top-up balance per group.
 
 ### Before Pro goes on sale
 - Replace "unlimited" for Pro on the home, Pricing, Features and FAQ pages, in English, Thai and Myanmar (`design/`, `scripts/i18n/`).
 - Put the allowance and top-up rules in the Terms.
 - Add payment data and who processes it to the Privacy page.
+
+## Screens (designed on the canvas)
+
+All designs are in the canvas "Foxi Translate brand kit": https://claude.ai/artifact/UUwH4T4A3NYzXYDVw9PM36. They're mockups at 390 × 844; build them to match, not pixel for pixel.
+
+### LINE LIFF page, row 1: settings and plan
+
+| # | Screen | Who | What it shows |
+|---|---|---|---|
+| 1 | Group settings | Everyone | Group name and members, language chips (current ones on, Free limit 2 with "Pro: up to 5"), tone, group type, the commands that will be posted, **Apply in group** |
+| 2 | Group chat after Apply | Everyone | The commands posted as the person ("Sent from Group settings") and Foxi's replies |
+| 3 | My groups | Payers | Each group with plan, usage bar, renewal date and a "Running low" warning; **Add Foxi to another group** |
+| 4 | Group plan and usage | Payers | "2,450 of 3,000 this month", top-up left, reset date, daily chart, run-out forecast with **Top up**, links to Group settings, Receipts, Manage plan |
+| 5 | Top up | Payers | Pack choice, PromptPay or card, total |
+| 6 | Pay | Payers | PromptPay QR and amount |
+| 7 | Limit reached | Payers | What happens when the allowance is used up, and the ways to continue |
+| 8 | Manage plan | Payers | Monthly or yearly toggle; Pro (current), Free (**Switch to Free**), Business (**Contact us**) |
+| 9 | Confirm switch to Free | Payers | "Pro until 1 Jan 2027", what changes, top-up kept, pick the 2 languages to keep, **Switch to Free on 1 Jan** or **Keep Pro** |
+
+### LINE LIFF page, row 2: first open, other ways in, and when it can't open
+
+| # | Screen | When |
+|---|---|---|
+| A | LINE's permission screen | First open, once per person. LINE draws it; Foxi chooses the permissions (profile, send messages) and the "add as friend" box |
+| B | Which group? | Opened from the rich menu. Lists the person's groups; tapping one opens screen 1 for it |
+| C | This link is for another group | The signed code is valid but the person isn't in that group (a forwarded link) |
+| D | Foxi isn't in this group any more | Foxi got a leave event. Settings are kept, so re-adding Foxi restores them. A Pro plan keeps running until cancelled |
+| E | Open this in LINE | Opened in a normal browser, where Foxi can't post commands. **Open in LINE** button, QR for computers |
+
+### LINE Flex messages page: cards Foxi sends
+
+Translations stay plain text. In a group, cards use the group's languages; one-to-one, the person's LINE language. **Nothing about money goes in a group** (amounts, who pays, payment method, receipts, failed payments).
+
+| # | Card | Where | Button |
+|---|---|---|---|
+| 1 | Welcome | Group | Group settings |
+| 2 | Free daily limit reached | Group | Upgrade to Pro, See prices |
+| 3a | Pro allowance used (neutral) | Group | None |
+| 3b | Pro allowance used, with top-up packs | Payer, one-to-one | Top up, Usage |
+| 4 | Settings saved | Group | Change settings |
+| 5 | /help | Group | Group settings |
+| 6 | Payment receipt | Payer, one-to-one | My plan, Download receipt |
+| 7 | Renewal reminder | Payer, one-to-one | Pay, Change plan |
+
+- **Build before LIFF:** cards 1 and 2, with buttons going to the how-to and pricing pages for now.
+- **Alt text** (notifications and the chat list) for each card is in the note on that page.
+
+### LINE assets page: rich menus
+
+- **6-tile set** (chosen design so far): see "Rich menu (one per person)" above.
+- **8-tile option:** adds **Ask Foxi** (the support assistant) and **Feedback**. Tiles are 25% narrower. Only worth it once the assistant exists.
 
 ## Left to the builder
 
