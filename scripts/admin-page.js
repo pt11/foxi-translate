@@ -199,6 +199,43 @@
     $("alerts-code").hidden = false;
   });
 
+  // The sidebar shows one view at a time instead of jumping down the page.
+  const r4 = document.querySelector("section.r4");
+  const charts = r4.nextElementSibling;
+  const info = $("alerts").nextElementSibling;
+  const [langs, groups, alerts, retention] = [$("languages"), $("groups"), $("alerts"), $("retention")];
+  const blocks = [r4, charts, langs, groups, alerts, info];
+  const VIEWS = {
+    overview: [r4, charts, info],
+    groups: [groups],
+    languages: [langs],
+    retention: [langs],
+    alerts: [alerts, info],
+  };
+  const links = [...document.querySelectorAll('#sidebar nav a[href^="#"]')];
+  function showView() {
+    const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
+    blocks.forEach((b) => { b.hidden = !VIEWS[name].includes(b); });
+    // Languages shows languages and business types; Retention shows only its table.
+    [...langs.children].forEach((c) => { c.hidden = name === "retention" ? c !== retention : c === retention; });
+    langs.style.gridTemplateColumns = name === "retention" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))";
+    links.forEach((a) => {
+      const on = a.getAttribute("href") === `#${name}`;
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      a.style.background = on ? "#FFEA00" : "transparent";
+      a.style.color = on ? "#0A0A0A" : "#D6D6D6";
+      a.style.fontWeight = on ? "600" : "500";
+    });
+    window.scrollTo(0, 0);
+  }
+  links.forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    history.pushState(null, "", a.getAttribute("href"));
+    showView();
+  }));
+  window.addEventListener("popstate", showView);
+  showView();
+
   load();
   loadAlerts();
   setInterval(load, 5 * 60 * 1000);

@@ -39,6 +39,10 @@ once('font-size: 14px; flex-shrink: 0">A</div>', 'font-size: 14px; flex-shrink: 
 once('white-space: nowrap">[YOUR EMAIL]</span>', 'white-space: nowrap" title="%%EMAIL%%">%%EMAIL%%</span>')
 once('<a href="Login.dc.html"', '<a href="/cdn-cgi/access/logout"')
 
+# Sidebar: full height and stays put while the page scrolls; menu labels never wrap.
+once("align-self: flex-start; min-height: 1080px\">", "align-self: flex-start; position: sticky; top: 24px; height: calc(100vh - 48px); min-height: 560px; overflow-y: auto\" id=\"sidebar\">")
+once('<nav aria-label="Admin" style="', '<nav aria-label="Admin" style="white-space: nowrap; ')
+
 # Date range and CSV.
 once('role="group" aria-label="Date range"', 'role="group" aria-label="Date range" id="range"')
 for label, days in [("Today", 1), ("7 days", 7), ("30 days", 30), ("90 days", 90)]:
@@ -137,6 +141,7 @@ page = f"""<!doctype html>
 #range button[aria-pressed=true]{{background:#FFFFFF;color:#0A0A0A;font-weight:600}}
 a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid #FFEA00;outline-offset:2px}}
 .empty{{color:#9A9A9A;font-size:14px;padding:12px 0}}
+[hidden]{{display:none !important}}
 </style>
 </head>
 <body>
