@@ -352,8 +352,8 @@ def head(lang, path, meta, fonts, style, ld, alternates=None):
 <meta property="og:locale" content="{meta.get('locale', 'en_US')}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="icon" href="/favicon-48.webp" type="image/webp" sizes="48x48">
-<link rel="icon" href="/favicon.webp" type="image/webp" sizes="192x192">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -373,9 +373,24 @@ document.addEventListener("click", (e) => {{ const a = e.target.closest(".fx-mob
 """
 
 
+def narrow_screen_fixes(text):
+    """Layout fixes for small phones, applied to every built page.
+    - Card grids: a column never asks for more than the screen width (minmax(320px) overflowed 320px phones).
+    - The fox + QR code row wraps instead of pushing the QR code off screen.
+    - Long email addresses may break after the @."""
+    if not text.lstrip().startswith("<!doctype html>"):
+        return text
+    text = re.sub(r"minmax\((\d+)px, 1fr\)", r"minmax(min(\1px, 100%), 1fr)", text)
+    text = text.replace('<div style="display: flex; align-items: center; gap: 24px"><svg',
+                        '<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px"><svg')
+    text = text.replace(">contact@foxitranslate.com</a>", ">contact@<wbr>foxitranslate.com</a>")
+    return text
+
+
 def write(out, text):
     path = os.path.join(ROOT, out)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    text = narrow_screen_fixes(text) if out.endswith(".html") else text
     open(path, "w", encoding="utf-8").write(text)
     print(f"{out}: {len(text):,} bytes")
 

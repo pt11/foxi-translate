@@ -71,3 +71,35 @@ export function renderHome(template: string, account: LineAccount | null, contac
     }
   });
 }
+
+/**
+ * The one public address for every page is https://foxitranslate.com/...
+ * Returns where to redirect (http -> https, www. dropped, in one hop), or null when the URL is already right.
+ * `visitorScheme` is the scheme the visitor really used, from Cloudflare's cf-visitor header. Without it
+ * (local development, where wrangler reports the production host over http) the scheme is left alone.
+ */
+export function canonicalRedirect(raw: string, visitorScheme?: string | null): string | null {
+  const url = new URL(raw);
+  let changed = false;
+  if (visitorScheme === "http") {
+    url.protocol = "https:";
+    changed = true;
+  }
+  if (url.hostname.startsWith("www.")) {
+    url.hostname = url.hostname.slice(4);
+    url.protocol = "https:";
+    changed = true;
+  }
+  return changed ? url.toString() : null;
+}
+
+/** The scheme from Cloudflare's cf-visitor header ({"scheme":"https"}), or null if absent or unreadable. */
+export function visitorScheme(header: string | null | undefined): string | null {
+  if (!header) return null;
+  try {
+    const scheme = (JSON.parse(header) as { scheme?: unknown }).scheme;
+    return typeof scheme === "string" ? scheme : null;
+  } catch {
+    return null;
+  }
+}

@@ -6,7 +6,7 @@ import { groupCode } from "./admin";
 import { feedbackText, type FeedbackNote } from "./feedback";
 import { pushText, replyText, verifySignature, type LineWebhookBody } from "./line";
 import { ensureRichMenu } from "./richmenu";
-import { getLineAccount, renderHome } from "./site";
+import { canonicalRedirect, getLineAccount, renderHome, visitorScheme } from "./site";
 import { admin } from "./adminRoutes";
 import { chatHash, cleanUpStats, D1Stats } from "./stats";
 import { bangkokDay, KvStore } from "./store";
@@ -19,13 +19,10 @@ type AppEnv = { Bindings: Env; Variables: { rawBody: string } };
 
 const app = new Hono<AppEnv>();
 
-/** www.foxitranslate.com -> foxitranslate.com, keeping the path. */
+/** http -> https and www.foxitranslate.com -> foxitranslate.com, keeping the path (see canonicalRedirect). */
 app.use("*", async (c, next) => {
-  const url = new URL(c.req.url);
-  if (url.hostname.startsWith("www.")) {
-    url.hostname = url.hostname.slice(4);
-    return c.redirect(url.toString(), 301);
-  }
+  const to = canonicalRedirect(c.req.url, visitorScheme(c.req.header("cf-visitor")));
+  if (to) return c.redirect(to, 301);
   await next();
 });
 

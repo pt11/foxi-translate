@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addFriendUrl, getLineAccount, renderHome } from "../src/site";
+import { addFriendUrl, canonicalRedirect, getLineAccount, renderHome, visitorScheme } from "../src/site";
 
 class FakeKv {
   data = new Map<string, string>();
@@ -52,5 +52,34 @@ describe("renderHome", () => {
     expect(html).toContain("<span>Contact us soon</span>");
     expect(html).not.toContain("mailto");
     expect(html).not.toContain("%%");
+  });
+});
+
+describe("canonicalRedirect", () => {
+  it("sends visitors who used http to https", () => {
+    expect(canonicalRedirect("http://foxitranslate.com/th/pricing?x=1", "http")).toBe("https://foxitranslate.com/th/pricing?x=1");
+  });
+  it("drops www and upgrades to https in one hop", () => {
+    expect(canonicalRedirect("http://www.foxitranslate.com/faq", "http")).toBe("https://foxitranslate.com/faq");
+    expect(canonicalRedirect("https://www.foxitranslate.com/", "https")).toBe("https://foxitranslate.com/");
+  });
+  it("leaves the canonical address alone", () => {
+    expect(canonicalRedirect("https://foxitranslate.com/", "https")).toBeNull();
+  });
+  it("leaves the scheme alone without Cloudflare's header (local development)", () => {
+    expect(canonicalRedirect("http://foxitranslate.com/th/", null)).toBeNull();
+    expect(canonicalRedirect("http://localhost:8787/th/")).toBeNull();
+  });
+});
+
+describe("visitorScheme", () => {
+  it("reads cf-visitor", () => {
+    expect(visitorScheme('{"scheme":"http"}')).toBe("http");
+    expect(visitorScheme('{"scheme":"https"}')).toBe("https");
+  });
+  it("is null when missing or malformed", () => {
+    expect(visitorScheme(null)).toBeNull();
+    expect(visitorScheme("not json")).toBeNull();
+    expect(visitorScheme('{"scheme":1}')).toBeNull();
   });
 });
