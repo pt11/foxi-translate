@@ -149,11 +149,10 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
   }
 
   // Privacy: Foxi translates only in groups. Messages sent to it one-to-one never go to the AI.
-  // The one-to-one chat is for questions, the menu and sales (the owner may be replying there), so the
-  // "Foxi translates in groups" hint goes out at most once a day. One-to-one chats have no daily limit
-  // notice of their own (nothing is translated there), so that once-a-day flag is reused for it.
+  // The one-to-one chat is for the menu, help and sales, never translation. Nobody types replies there
+  // (Chat is off in LINE Official Account Manager), so every message gets this answer; replies are free.
   if (kind === "user") {
-    if (await store.claimLimitNotice(chatId, bangkokDay(deps.now?.() ?? new Date()))) await reply(replyToken, [{ text: say.ONE_TO_ONE }]);
+    await reply(replyToken, [{ text: say.ONE_TO_ONE }]);
     return;
   }
 

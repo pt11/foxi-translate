@@ -26,6 +26,7 @@ export const TEXT = {
     outsideTitle: "Open this in LINE", outsideBody: "Group settings work inside the LINE app, so Foxi can post your changes in the group.", outsideComputer: "On a computer? Scan this with your phone's LINE app.", openInLine: "Open in LINE",
     noGroupTitle: "Open it from your group", noGroupBody: "Group settings open from inside a group. In your group, type /help and tap Group settings.",
     errorTitle: "Something went wrong", errorBody: "Foxi couldn't load this group's settings. Try again in a moment.", retry: "Try again",
+    pickTitle: "Which group?", pickBody: "Pick the group to change. Foxi lists the groups you've written in while Foxi was there.", noGroupsTitle: "No groups yet", noGroupsBody: "Foxi hasn't seen you in a group yet. To add Foxi: open your group, tap ≡ > Invite and pick Foxi Translate. Already in a group with Foxi? Send any message there, then open this again.", willPostMenu: "Foxi will save this and post it in the group, with your name:", applyMenu: "Save and post in group", doneTitle: "Saved", doneBody: "Foxi posted the change in {group}.", otherGroup: "Choose another group",
     uiLanguage: "Language",
   },
   th: {
@@ -51,6 +52,7 @@ export const TEXT = {
     outsideTitle: "เปิดใน LINE", outsideBody: "ตั้งค่ากลุ่มใช้ได้ในแอป LINE เพื่อให้ Foxi ส่งการเปลี่ยนแปลงในกลุ่มได้", outsideComputer: "ใช้คอมพิวเตอร์อยู่? สแกนด้วย LINE ในมือถือ", openInLine: "เปิดใน LINE",
     noGroupTitle: "เปิดจากในกลุ่ม", noGroupBody: "ตั้งค่ากลุ่มเปิดได้จากในกลุ่ม พิมพ์ /help ในกลุ่มแล้วแตะ ตั้งค่ากลุ่ม",
     errorTitle: "มีบางอย่างผิดพลาด", errorBody: "Foxi โหลดการตั้งค่าของกลุ่มนี้ไม่ได้ ลองใหม่อีกครั้ง", retry: "ลองใหม่",
+    pickTitle: "กลุ่มไหน?", pickBody: "เลือกกลุ่มที่จะเปลี่ยน Foxi แสดงกลุ่มที่คุณเคยพิมพ์ขณะที่ Foxi อยู่ในกลุ่มนั้น", noGroupsTitle: "ยังไม่มีกลุ่ม", noGroupsBody: "Foxi ยังไม่เห็นคุณในกลุ่มไหนเลย วิธีเพิ่ม Foxi: เปิดกลุ่ม แตะ ≡ > เชิญ แล้วเลือก Foxi Translate ถ้าอยู่ในกลุ่มที่มี Foxi แล้ว ให้พิมพ์ข้อความอะไรก็ได้ในกลุ่มนั้น แล้วเปิดหน้านี้อีกครั้ง", willPostMenu: "Foxi จะบันทึกและโพสต์ในกลุ่ม พร้อมชื่อของคุณ:", applyMenu: "บันทึกและโพสต์ในกลุ่ม", doneTitle: "บันทึกแล้ว", doneBody: "Foxi โพสต์การเปลี่ยนแปลงใน {group} แล้ว", otherGroup: "เลือกกลุ่มอื่น",
     uiLanguage: "ภาษา",
   },
   my: {
@@ -76,6 +78,7 @@ export const TEXT = {
     outsideTitle: "LINE မှာ ဖွင့်ပါ", outsideBody: "Group Setting က LINE App ထဲမှာပဲ အလုပ်လုပ်တယ်။ ဒါမှ Foxi က Group ထဲ ပို့ပေးနိုင်မယ်။", outsideComputer: "ကွန်ပျူတာ သုံးနေလား? ဖုန်းထဲက LINE နဲ့ Scan ဖတ်ပါ။", openInLine: "LINE မှာ ဖွင့်မယ်",
     noGroupTitle: "Group ထဲကနေ ဖွင့်ပါ", noGroupBody: "Group Setting ကို Group ထဲကနေပဲ ဖွင့်လို့ရတယ်။ Group ထဲမှာ /help ရိုက်ပြီး Group Setting ကို နှိပ်ပါ။",
     errorTitle: "တစ်ခုခု မှားသွားတယ်", errorBody: "ဒီ Group ရဲ့ Setting ကို Foxi မဖွင့်နိုင်ပါ။ ခဏနေ ပြန်စမ်းပါ။", retry: "ပြန်စမ်းမယ်",
+    pickTitle: "ဘယ် Group လဲ?", pickBody: "ပြောင်းချင်တဲ့ Group ကို ရွေးပါ။ Foxi ရှိနေတုန်း သင် စာရေးခဲ့တဲ့ Group တွေကို ပြပေးပါတယ်။", noGroupsTitle: "Group မရှိသေးပါ", noGroupsBody: "Foxi က သင့်ကို Group ထဲမှာ မတွေ့ရသေးပါ။ Foxi ထည့်နည်း - Group ကိုဖွင့်၊ ≡ > Invite ကိုနှိပ်ပြီး Foxi Translate ကို ရွေးပါ။ Foxi ရှိတဲ့ Group ထဲမှာ ရှိပြီးသားဆိုရင် အဲဒီမှာ စာတစ်ခုခု ပို့ပြီး ဒီစာမျက်နှာကို ပြန်ဖွင့်ပါ။", willPostMenu: "Foxi က သိမ်းပြီး သင့်နာမည်နဲ့အတူ Group ထဲ တင်ပေးပါမယ်:", applyMenu: "သိမ်းပြီး Group ထဲ တင်မယ်", doneTitle: "သိမ်းပြီးပြီ", doneBody: "Foxi က {group} ထဲမှာ ပြောင်းလဲမှုကို တင်ပြီးပါပြီ။", otherGroup: "တခြား Group ရွေးမယ်",
     uiLanguage: "ဘာသာစကား",
   },
   zh: {
@@ -101,6 +104,7 @@ export const TEXT = {
     outsideTitle: "请在 LINE 中打开", outsideBody: "群设置需要在 LINE 应用里使用，这样 Foxi 才能把更改发到群里。", outsideComputer: "在电脑上？用手机 LINE 扫一扫。", openInLine: "在 LINE 中打开",
     noGroupTitle: "请从群里打开", noGroupBody: "群设置只能从群里打开。在群里输入 /help，然后点「群设置」。",
     errorTitle: "出了点问题", errorBody: "Foxi 无法加载这个群的设置。请稍后再试。", retry: "重试",
+    pickTitle: "哪个群？", pickBody: "选择要更改的群。这里列出 Foxi 在群里时你发过言的群。", noGroupsTitle: "还没有群", noGroupsBody: "Foxi 还没在任何群里见过你。添加 Foxi：打开群，点 ≡ > 邀请，选择 Foxi Translate。已经在有 Foxi 的群里？在那里随便发一条消息，然后再打开这里。", willPostMenu: "Foxi 会保存并以你的名字发到群里：", applyMenu: "保存并发到群里", doneTitle: "已保存", doneBody: "Foxi 已在 {group} 发布了更改。", otherGroup: "选择其他群",
     uiLanguage: "语言",
   },
   "zh-tw": {
@@ -126,6 +130,7 @@ export const TEXT = {
     outsideTitle: "請在 LINE 中開啟", outsideBody: "群組設定需要在 LINE 應用程式裡使用，這樣 Foxi 才能把變更傳到群組裡。", outsideComputer: "在電腦上？用手機 LINE 掃描。", openInLine: "在 LINE 中開啟",
     noGroupTitle: "請從群組開啟", noGroupBody: "群組設定只能從群組裡開啟。在群組裡輸入 /help，然後點「群組設定」。",
     errorTitle: "發生問題", errorBody: "Foxi 無法載入這個群組的設定。請稍後再試。", retry: "重試",
+    pickTitle: "哪個群組？", pickBody: "選擇要變更的群組。這裡列出 Foxi 在群組裡時你發過言的群組。", noGroupsTitle: "還沒有群組", noGroupsBody: "Foxi 還沒在任何群組裡看過你。加入 Foxi：打開群組，點 ≡ > 邀請，選擇 Foxi Translate。已經在有 Foxi 的群組裡？在那裡隨便傳一則訊息，然後再打開這裡。", willPostMenu: "Foxi 會儲存並以你的名字發到群組：", applyMenu: "儲存並發到群組", doneTitle: "已儲存", doneBody: "Foxi 已在 {group} 發布了變更。", otherGroup: "選擇其他群組",
     uiLanguage: "語言",
   },
   ja: {
@@ -151,6 +156,7 @@ export const TEXT = {
     outsideTitle: "LINE で開いてください", outsideBody: "グループ設定は LINE アプリ内で使えます。Foxi が変更をグループに送るためです。", outsideComputer: "パソコンの場合は、スマホの LINE で読み取ってください。", openInLine: "LINE で開く",
     noGroupTitle: "グループから開いてください", noGroupBody: "グループ設定はグループ内から開きます。グループで /help と入力し、「グループ設定」をタップしてください。",
     errorTitle: "問題が発生しました", errorBody: "このグループの設定を読み込めませんでした。少し待ってからもう一度お試しください。", retry: "もう一度",
+    pickTitle: "どのグループ？", pickBody: "変更するグループを選んでください。Foxi がいる間にあなたが発言したグループが表示されます。", noGroupsTitle: "まだグループがありません", noGroupsBody: "Foxi はまだグループであなたを見ていません。Foxi の追加方法：グループを開き、≡ > 招待 で Foxi Translate を選びます。すでに Foxi のいるグループにいる場合は、そこで何かメッセージを送ってから、もう一度開いてください。", willPostMenu: "Foxi が保存し、あなたの名前でグループに投稿します：", applyMenu: "保存してグループに投稿", doneTitle: "保存しました", doneBody: "Foxi が {group} に変更を投稿しました。", otherGroup: "別のグループを選ぶ",
     uiLanguage: "言語",
   },
 };

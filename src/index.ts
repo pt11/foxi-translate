@@ -165,7 +165,7 @@ app.post("/webhook", (c) => {
   // A signed request proves LINE is set up, so make sure the rich menu is installed
   // (a no-op once the current version is in place).
   c.executionCtx.waitUntil(
-    ensureRichMenus({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, images: { en: richMenuEn, th: richMenuTh, my: richMenuMy } }).catch(async (err: unknown) => {
+    ensureRichMenus({ kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN, images: { en: richMenuEn, th: richMenuTh, my: richMenuMy }, liffId: env.LIFF_ID || undefined }).catch(async (err: unknown) => {
       const message = err instanceof Error ? err.message : "unknown error";
       console.error(`Rich menu setup failed: ${message}`);
       await alerts.notify("rich_menu", message);

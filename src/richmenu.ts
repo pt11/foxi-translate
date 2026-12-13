@@ -6,7 +6,7 @@
  * Foxi installs them itself with the token the Worker already holds, after a signed LINE webhook
  * (e.g. the console's Verify button), only when RICH_MENU_VERSION changes. Bump it after changing an image or tile.
  */
-export const RICH_MENU_VERSION = "2";
+export const RICH_MENU_VERSION = "3";
 
 export const MENU_LANGUAGES = ["en", "th", "my"] as const;
 export type MenuLanguage = (typeof MENU_LANGUAGES)[number];
@@ -24,8 +24,11 @@ const LABELS: Record<MenuLanguage, Record<(typeof TILES)[number], string>> = {
 
 const CHAT_BAR: Record<MenuLanguage, string> = { en: "Menu · เมนู", th: "เมนู · Menu", my: "Menu · မီနူး" };
 
-/** 2500 x 1686, 3 columns x 2 rows, matching assets/line/richmenu-<lang>.png. Taps send postbacks "menu=<tile>". */
-export function richMenuDefinition(lang: MenuLanguage) {
+/**
+ * 2500 x 1686, 3 columns x 2 rows, matching assets/line/richmenu-<lang>.png. Taps send postbacks "menu=<tile>",
+ * except Group settings, which opens the LIFF page ("Which group?") when a LIFF ID is set.
+ */
+export function richMenuDefinition(lang: MenuLanguage, liffId?: string) {
   return {
     size: { width: 2500, height: 1686 },
     selected: true,
@@ -36,7 +39,10 @@ export function richMenuDefinition(lang: MenuLanguage) {
       const row = Math.floor(i / 3);
       return {
         bounds: { x: WIDTHS.slice(0, col).reduce((a, b) => a + b, 0), y: row * HEIGHT, width: WIDTHS[col], height: HEIGHT },
-        action: { type: "postback", data: `menu=${id}`, displayText: LABELS[lang][id] },
+        action:
+          id === "settings" && liffId
+            ? { type: "uri", uri: `https://liff.line.me/${liffId}`, label: LABELS[lang][id] }
+            : { type: "postback", data: `menu=${id}`, displayText: LABELS[lang][id] },
       };
     }),
   };
@@ -56,6 +62,8 @@ interface LineCallDeps {
 
 export interface RichMenuDeps extends LineCallDeps {
   images: Record<MenuLanguage, ArrayBuffer>;
+  /** Group settings (LIFF) app; without it the Group settings tile answers with instructions. */
+  liffId?: string;
 }
 
 const DONE_KEY = `richmenu:v${RICH_MENU_VERSION}`;
@@ -86,7 +94,7 @@ export async function ensureRichMenus(deps: RichMenuDeps): Promise<string> {
 
   const ids = {} as Record<MenuLanguage, string>;
   for (const lang of MENU_LANGUAGES) {
-    const { richMenuId } = await call("POST", "https://api.line.me/v2/bot/richmenu", JSON.stringify(richMenuDefinition(lang)), {
+    const { richMenuId } = await call("POST", "https://api.line.me/v2/bot/richmenu", JSON.stringify(richMenuDefinition(lang, deps.liffId)), {
       "Content-Type": "application/json",
     });
     await call("POST", `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`, images[lang], { "Content-Type": "image/png" });

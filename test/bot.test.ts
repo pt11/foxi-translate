@@ -229,9 +229,11 @@ describe("handleEvent", () => {
     expect(translator.calls).toEqual([]);
     expect(replies).toHaveLength(1);
     expect(replies[0][0].text).toContain("group");
-    // The one-to-one chat is for talking to the Foxi team: the hint goes out once a day, not on every message.
+    expect(replies[0][0].text).toContain("contact@foxitranslate.com");
+    // Nobody types replies in this chat (Chat is off), so every message gets an answer.
     await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U2" }, message: { type: "text", id: "m10", text: "how much is Pro?" } }, deps);
-    expect(replies).toHaveLength(1);
+    expect(replies).toHaveLength(2);
+    expect(translator.calls).toEqual([]);
   });
 
   it("rejects unknown language codes without changing settings", async () => {

@@ -1,5 +1,7 @@
-// Group settings (LIFF). Opened from a Foxi card in a group: https://liff.line.me/<LIFF ID>?g=<signed group code>.
-// Shows the group's settings and posts the change into the group as the person, with liff.sendMessages.
+// Group settings (LIFF). Opened from a Foxi card in a group: https://liff.line.me/<LIFF ID>?g=<signed group code>,
+// it posts the change into the group as the person, with liff.sendMessages.
+// Opened from the rich menu (no g): "Which group?" lists the person's groups, and Apply asks the Worker to save
+// the change and post the Settings saved card in that group (it can't post as the person from outside the group).
 // The Worker checks who is asking and which group (src/liffApi.ts); this page never decides that.
 import { applyOutcome, canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, TONES, toggleLanguage, toneFor, TYPE_TONES } from "./logic.js";
 import { TEXT } from "./text.js";
@@ -22,6 +24,8 @@ let after = null; // as the person has changed them
 let maxLanguages = 2;
 let plan = "free";
 let showAll = false;
+let fromMenu = false; // opened from the rich menu: Apply goes through the Worker
+let groupName = "";
 
 /* ---------- language ---------- */
 
@@ -72,6 +76,8 @@ function message(title, body, actions = [], extra = {}) {
   $("msg-body").textContent = typeof body === "function" ? body() : body;
   $("msg-qr").hidden = !extra.qr;
   if (extra.qr) $("msg-qr-img").src = extra.qr;
+  $("msg-list").hidden = !extra.list;
+  $("msg-list").replaceChildren(...(extra.list ? extra.list() : []));
   $("msg-copy").hidden = !extra.copy;
   if (extra.copy) $("msg-copy").textContent = extra.copy;
   $("msg-actions").replaceChildren(...actions.map((a) => a()).filter(Boolean));
@@ -83,11 +89,17 @@ const show = {
     message(() => t.outsideTitle, () => `${t.outsideBody} ${t.outsideComputer}`, [() => link(t.openInLine, settingsLink())], {
       qr: code ? `/liff/api/qr?g=${encodeURIComponent(code)}` : null,
     }),
-  noGroup: () => message(() => t.noGroupTitle, () => t.noGroupBody, [closeButton]),
+  noGroups: () => message(() => t.noGroupsTitle, () => t.noGroupsBody, [closeButton]),
+  pick: (groups) => message(() => t.pickTitle, () => t.pickBody, [closeButton], { list: () => groups.map(groupRow) }),
+  done: () =>
+    message(() => t.doneTitle, () => fill(t.doneBody, { group: groupName }), [
+      () => button(t.otherGroup, () => loadGroups(), "secondary"),
+      closeButton,
+    ]),
   badLink: () => message(() => t.badLinkTitle, () => t.badLinkBody, [closeButton]),
   notMember: () => message(() => t.notMemberTitle, () => t.notMemberBody, [closeButton]),
   removed: () => message(() => t.removedTitle, () => t.removedBody, [() => (config.addUrl ? link(t.addFoxi, config.addUrl) : null), closeButton]),
-  error: () => message(() => t.errorTitle, () => t.errorBody, [() => button(t.retry, () => load()), closeButton]),
+  error: () => message(() => t.errorTitle, () => t.errorBody, [() => button(t.retry, () => (code ? load() : loadGroups())), closeButton]),
   copy: (text) =>
     message(() => t.copyTitle, () => t.copyBody, [
       () =>
@@ -108,6 +120,31 @@ function settingsLink() {
 }
 
 /* ---------- screen 1: the settings ---------- */
+
+function groupRow(g) {
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "grouprow";
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = initials(g.name);
+  const text = document.createElement("div");
+  text.className = "group-text";
+  const name = document.createElement("div");
+  name.className = "group-name";
+  name.textContent = g.name;
+  const members = document.createElement("div");
+  members.className = "hint";
+  members.textContent = g.members === null ? "" : fill(t.members, { n: g.members });
+  text.append(name, members);
+  row.append(avatar, text);
+  row.addEventListener("click", () => {
+    code = g.code;
+    load();
+  });
+  return row;
+}
 
 function initials(name) {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -222,9 +259,9 @@ $("type-select").addEventListener("change", (e) => {
 function renderFooter() {
   const cmd = commandFor(before, after);
   $("command").textContent = cmd || "—";
-  $("t-willpost").textContent = cmd ? t.willPost : t.noChanges;
+  $("t-willpost").textContent = cmd ? (fromMenu ? t.willPostMenu : t.willPost) : t.noChanges;
   const apply = $("apply");
-  apply.textContent = t.apply;
+  apply.textContent = fromMenu ? t.applyMenu : t.apply;
   apply.disabled = !canApply(before, after, maxLanguages);
 }
 
@@ -234,6 +271,7 @@ $("apply").addEventListener("click", async () => {
   const apply = $("apply");
   apply.disabled = true;
   apply.textContent = t.sending;
+  if (fromMenu) return applyThroughFoxi(text);
   let error = null;
   try {
     // sendMessages posts into the chat the page was opened from; only a group chat will do.
@@ -245,6 +283,46 @@ $("apply").addEventListener("click", async () => {
   if (applyOutcome(error) === "sent") window.liff.closeWindow();
   else show.copy(text);
 });
+
+/** From the menu: the Worker checks the person again, saves the change and posts the card in the group. */
+async function applyThroughFoxi(text) {
+  let res;
+  try {
+    const r = mock
+      ? mockApply()
+      : await fetch("/liff/api/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${window.liff.getAccessToken() || ""}` },
+          body: JSON.stringify({ g: code, command: text }),
+        });
+    res = await r.json();
+  } catch {
+    return show.copy(text);
+  }
+  if (res.state === "applied") return show.done();
+  if (res.state === "tooMany") {
+    maxLanguages = res.max;
+    return renderSettings({ name: groupName, members: null });
+  }
+  if (res.state === "badCommand" || res.state === "error") return show.copy(text);
+  return (show[res.state] || show.error)();
+}
+
+/** "Which group?": the groups Foxi has seen this person write in, checked with LINE by the Worker. */
+async function loadGroups() {
+  fromMenu = true;
+  show.loading();
+  let res;
+  try {
+    const r = mock ? mockGroups() : await fetch("/liff/api/groups", { headers: { Authorization: `Bearer ${window.liff.getAccessToken() || ""}` } });
+    res = await r.json();
+  } catch {
+    return show.error();
+  }
+  if (res.state !== "ok") return show.error();
+  if (res.groups.length === 0) return show.noGroups();
+  return show.pick(res.groups);
+}
 
 /* ---------- start ---------- */
 
@@ -278,6 +356,7 @@ async function load() {
   maxLanguages = s.maxLanguages;
   before = { langs: s.langs, type: s.type, tone: toneFor(s) };
   after = { ...before, langs: [...before.langs] };
+  groupName = res.group.name;
   renderSettings(res.group);
 }
 
@@ -300,8 +379,9 @@ async function start() {
   code = found;
 
   if (!window.liff.isInClient()) return show.outside();
-  if (!code) return show.noGroup();
   if (!window.liff.isLoggedIn()) return window.liff.login({ redirectUri: location.href });
+  // No group in the link: opened from Foxi's menu, so ask which group.
+  if (!code) return loadGroups();
   await load();
 }
 
@@ -321,9 +401,22 @@ function installMockLiff() {
   };
 }
 
+function mockGroups() {
+  const groups = mock === "nogroups" ? [] : [
+    { code: "mock.1", name: "Bang Na Warehouse Team", members: 24 },
+    { code: "mock.2", name: "Family 🏠", members: 6 },
+  ];
+  return { json: async () => ({ state: "ok", groups }) };
+}
+
+function mockApply() {
+  console.log("apply", code);
+  return { json: async () => ({ state: "applied" }) };
+}
+
 function mockApi() {
   const body =
-    mock === "ok" || mock === "nosend"
+    mock === "ok" || mock === "nosend" || mock === "groups"
       ? { state: "ok", group: { name: "Bang Na Warehouse Team", members: 24 }, settings: { langs: ["th", "my"], tone: null, type: "logistics", plan: "free", maxLanguages: 2 } }
       : mock === "error"
         ? null

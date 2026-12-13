@@ -38,6 +38,16 @@ describe("richMenuDefinition", () => {
   });
 });
 
+describe("richMenuDefinition with Group settings switched on", () => {
+  it("opens the Group settings page straight from the tile, labelled for each language", () => {
+    for (const lang of ["en", "th", "my"] as const) {
+      const tile = richMenuDefinition(lang, "2013155189-abc").areas[1];
+      expect(tile.action).toEqual({ type: "uri", uri: "https://liff.line.me/2013155189-abc", label: expect.any(String) });
+    }
+    expect(richMenuDefinition("en").areas[1].action).toMatchObject({ type: "postback", data: "menu=settings" });
+  });
+});
+
 describe("menuLanguage", () => {
   it("picks Thai or Myanmar from the LINE language, English for everyone else", () => {
     expect(menuLanguage("th")).toBe("th");
@@ -55,7 +65,7 @@ describe("ensureRichMenus", () => {
       { name: "foxi-free-th", richMenuId: "old2" },
       { name: "someone-else", richMenuId: "other" },
     ]);
-    const deps = { kv: kv as never, token: "t", images, fetch: f };
+    const deps = { kv: kv as never, token: "t", images, fetch: f, liffId: "L1" };
 
     expect(await ensureRichMenus(deps)).toBe("installed");
     expect(calls).toEqual([

@@ -149,7 +149,7 @@ export const MENU_HOW_IT_WORKS =
 /** Any message sent to Foxi one-to-one that isn't a command: Foxi translates only in groups. */
 export const ONE_TO_ONE =
   "Foxi translates in groups, not in this chat. To use it, add Foxi to a group: open the group, tap the menu (≡), then Invite, and pick Foxi Translate.\n" +
-  "Use the menu below for help and settings.\n\n" +
+  "Use the menu below for help, pricing and settings. Questions about plans or anything else: contact@foxitranslate.com\n\n" +
   "Foxi แปลในกลุ่มเท่านั้น เพิ่ม Foxi เข้ากลุ่มเพื่อเริ่มใช้งาน\n\n" +
   "Foxi က group ထဲမှာပဲ ဘာသာပြန်ပါတယ်။ Foxi ကို group ထဲ ထည့်ပါ။";
 

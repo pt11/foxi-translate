@@ -64,6 +64,10 @@
   .command { font: 500 14px ui-monospace, Menlo, monospace; color: var(--yellow); overflow-wrap: anywhere; }
   .primary { width: 100%; min-height: 52px; border: none; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; }
   .primary:disabled { background: var(--grey); color: var(--muted); cursor: default; }
+  .grouplist { width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .grouprow { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--grey); border-radius: 16px; background: transparent; color: #FFFFFF; font: inherit; text-align: left; cursor: pointer; }
+  .grouprow .avatar { flex: none; }
+  .grouprow .group-name { font-size: 16px; }
   .secondary { width: 100%; min-height: 48px; border: 1px solid var(--grey); border-radius: 999px; background: transparent; color: #FFFFFF; font-size: 15px; font-weight: 600; }
 
   .message { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px 24px; text-align: center; }
@@ -89,6 +93,7 @@
   <p id="msg-body"></p>
   <div class="qr" id="msg-qr" hidden><img id="msg-qr-img" alt=""></div>
   <div class="copybox" id="msg-copy" hidden></div>
+  <div class="grouplist" id="msg-list" hidden></div>
   <div class="actions" id="msg-actions"></div>
 </section>
 
