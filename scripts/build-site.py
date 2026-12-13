@@ -308,6 +308,23 @@ def faq_ld(body):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}
 
 
+# Thai and Myanmar letters carry marks above and below the line, so the tight
+# line spacing and negative letter spacing of the English headings make lines
+# collide. These override the inline styles copied from the English design.
+SCRIPT_CSS = {
+    "th": """h1, h2, h3, h4 { line-height: 1.35 !important; letter-spacing: 0 !important }
+[style*="line-height: 1.2"] { line-height: 1.4 !important }
+""",
+    "my": """h1, h2, h3, h4 { line-height: 1.6 !important; letter-spacing: 0 !important; overflow-wrap: anywhere }
+h1 { font-size: clamp(32px, 5.6vw, 64px) !important }
+h2[style*="clamp(34px"] { font-size: clamp(28px, 4.2vw, 46px) !important }
+h2[style*="clamp(30px"] { font-size: clamp(26px, 3.6vw, 38px) !important }
+h2[style*="font-size: 32px"] { font-size: 28px !important }
+p, li, summary, [style*="line-height: 1.2"], [style*="line-height: 1.4"], [style*="line-height: 1.5"] { line-height: 1.75 !important }
+""",
+}
+
+
 def head(lang, path, meta, fonts, style, ld, alternates=None):
     """<head> with SEO tags. `alternates` maps language -> path of this page in that language."""
     links = ""
@@ -345,7 +362,7 @@ def head(lang, path, meta, fonts, style, ld, alternates=None):
 <style>
 {style}
 a:focus-visible, summary:focus-visible, button:focus-visible {{ outline: 2px solid #FFEA00; outline-offset: 2px }}
-</style>
+{SCRIPT_CSS.get(lang, "")}</style>
 <script>
 // Close the phone menu when one of its links is tapped (it may jump within the same page).
 document.addEventListener("click", (e) => {{ const a = e.target.closest(".fx-mob a"); if (a) a.closest("details").open = false; }});
