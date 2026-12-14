@@ -28,6 +28,8 @@ export const TEXT = {
     errorTitle: "Something went wrong", errorBody: "Foxi couldn't load this group's settings. Try again in a moment.", retry: "Try again",
     pickTitle: "Which group?", pickBody: "Pick the group to change. Foxi lists the groups you've written in while Foxi was there.", noGroupsTitle: "No groups yet", noGroupsBody: "Foxi hasn't seen you in a group yet. To add Foxi: open your group, tap ≡ > Invite and pick Foxi Translate. Already in a group with Foxi? Send any message there, then open this again.", willPostMenu: "Foxi will save this and post it in the group, with your name:", applyMenu: "Save and post in group", doneTitle: "Saved", doneBody: "Foxi posted the change in {group}.", otherGroup: "Choose another group",
     uiLanguage: "Language",
+    // Commands page (?view=commands): opened from the help card's How it works.
+    cmdTitle: "How to use Foxi", cmdIntro: "Type these in your group chat. Anyone in the group can use them, and Foxi answers there.", cmdShow: "See what's set now", cmdLangSet: "Translate into Thai and Myanmar. Free: 2 languages. Pro: up to 5.", cmdCodes: "Language codes", cmdTypeSet: "Tell Foxi what the group is for. Its words fit your work, and the tone changes to match.", cmdTypeNone: "Remove the group type", cmdPause: "Pause", cmdOff: "Pause Foxi in this group", cmdOn: "Turn Foxi back on", cmdOther: "More", cmdFeedback: "Send a note to the Foxi team", cmdHelp: "Show the commands card in the chat", cmdTip: "Rather tap than type? In a group, type /help and tap {settings}.", cmdWebsite: "How it works on the website",
   },
   th: {
     title: "ตั้งค่ากลุ่ม", loading: "กำลังโหลด…", members: "สมาชิก {n} คน", free: "ฟรี", pro: "Pro",
@@ -54,6 +56,8 @@ export const TEXT = {
     errorTitle: "มีบางอย่างผิดพลาด", errorBody: "Foxi โหลดการตั้งค่าของกลุ่มนี้ไม่ได้ ลองใหม่อีกครั้ง", retry: "ลองใหม่",
     pickTitle: "กลุ่มไหน?", pickBody: "เลือกกลุ่มที่จะเปลี่ยน Foxi แสดงกลุ่มที่คุณเคยพิมพ์ขณะที่ Foxi อยู่ในกลุ่มนั้น", noGroupsTitle: "ยังไม่มีกลุ่ม", noGroupsBody: "Foxi ยังไม่เห็นคุณในกลุ่มไหนเลย วิธีเพิ่ม Foxi: เปิดกลุ่ม แตะ ≡ > เชิญ แล้วเลือก Foxi Translate ถ้าอยู่ในกลุ่มที่มี Foxi แล้ว ให้พิมพ์ข้อความอะไรก็ได้ในกลุ่มนั้น แล้วเปิดหน้านี้อีกครั้ง", willPostMenu: "Foxi จะบันทึกและโพสต์ในกลุ่ม พร้อมชื่อของคุณ:", applyMenu: "บันทึกและโพสต์ในกลุ่ม", doneTitle: "บันทึกแล้ว", doneBody: "Foxi โพสต์การเปลี่ยนแปลงใน {group} แล้ว", otherGroup: "เลือกกลุ่มอื่น",
     uiLanguage: "ภาษา",
+    // Commands page (?view=commands): opened from the help card's How it works.
+    cmdTitle: "วิธีใช้ Foxi", cmdIntro: "พิมพ์คำสั่งเหล่านี้ในแชทกลุ่ม ทุกคนในกลุ่มใช้ได้ และ Foxi จะตอบในกลุ่ม", cmdShow: "ดูค่าที่ตั้งไว้ตอนนี้", cmdLangSet: "แปลเป็นภาษาไทยและภาษาพม่า แพ็กเกจฟรี: 2 ภาษา Pro: สูงสุด 5 ภาษา", cmdCodes: "รหัสภาษา", cmdTypeSet: "บอก Foxi ว่ากลุ่มนี้ใช้ทำอะไร คำแปลจะเหมาะกับงานของคุณ และโทนจะปรับตาม", cmdTypeNone: "ลบประเภทกลุ่ม", cmdPause: "หยุดชั่วคราว", cmdOff: "หยุด Foxi ในกลุ่มนี้", cmdOn: "เปิด Foxi อีกครั้ง", cmdOther: "อื่นๆ", cmdFeedback: "ส่งข้อความถึงทีม Foxi", cmdHelp: "แสดงการ์ดคำสั่งในแชท", cmdTip: "อยากแตะมากกว่าพิมพ์? ในกลุ่ม พิมพ์ /help แล้วแตะ {settings}", cmdWebsite: "วิธีใช้บนเว็บไซต์",
   },
   my: {
     title: "Group Setting", loading: "ဖွင့်နေတယ်…", members: "အဖွဲ့ဝင် {n} ယောက်", free: "အခမဲ့", pro: "Pro",
@@ -80,6 +84,8 @@ export const TEXT = {
     errorTitle: "တစ်ခုခု မှားသွားတယ်", errorBody: "ဒီ Group ရဲ့ Setting ကို Foxi မဖွင့်နိုင်ပါ။ ခဏနေ ပြန်စမ်းပါ။", retry: "ပြန်စမ်းမယ်",
     pickTitle: "ဘယ် Group လဲ?", pickBody: "ပြောင်းချင်တဲ့ Group ကို ရွေးပါ။ Foxi ရှိနေတုန်း သင် စာရေးခဲ့တဲ့ Group တွေကို ပြပေးပါတယ်။", noGroupsTitle: "Group မရှိသေးပါ", noGroupsBody: "Foxi က သင့်ကို Group ထဲမှာ မတွေ့ရသေးပါ။ Foxi ထည့်နည်း - Group ကိုဖွင့်၊ ≡ > Invite ကိုနှိပ်ပြီး Foxi Translate ကို ရွေးပါ။ Foxi ရှိတဲ့ Group ထဲမှာ ရှိပြီးသားဆိုရင် အဲဒီမှာ စာတစ်ခုခု ပို့ပြီး ဒီစာမျက်နှာကို ပြန်ဖွင့်ပါ။", willPostMenu: "Foxi က သိမ်းပြီး သင့်နာမည်နဲ့အတူ Group ထဲ တင်ပေးပါမယ်:", applyMenu: "သိမ်းပြီး Group ထဲ တင်မယ်", doneTitle: "သိမ်းပြီးပြီ", doneBody: "Foxi က {group} ထဲမှာ ပြောင်းလဲမှုကို တင်ပြီးပါပြီ။", otherGroup: "တခြား Group ရွေးမယ်",
     uiLanguage: "ဘာသာစကား",
+    // Commands page (?view=commands): opened from the help card's How it works.
+    cmdTitle: "Foxi သုံးနည်း", cmdIntro: "ဒါတွေကို Group Chat ထဲမှာ ရိုက်ပါ။ Group ထဲက ဘယ်သူမဆို သုံးလို့ရပြီး Foxi က Group ထဲမှာပဲ ပြန်ဖြေပေးတယ်။", cmdShow: "အခု သတ်မှတ်ထားတာကို ပြပေးတယ်", cmdLangSet: "ထိုင်းနဲ့ မြန်မာလို ဘာသာပြန်ပေးတယ်။ အခမဲ့မှာ ၂ မျိုး၊ Pro မှာ ၅ မျိုးအထိ။", cmdCodes: "ဘာသာစကား ကုဒ်", cmdTypeSet: "Group ကို ဘာအတွက် သုံးလဲ Foxi ကို ပြောပြပါ။ သင့်အလုပ်နဲ့ ကိုက်တဲ့ စကားလုံးတွေ သုံးပြီး လေသံကိုလည်း လိုက်ပြောင်းပေးတယ်။", cmdTypeNone: "Group အမျိုးအစားကို ဖယ်ပေးတယ်", cmdPause: "ခဏရပ်", cmdOff: "ဒီ Group မှာ Foxi ကို ခဏရပ်ထားတယ်", cmdOn: "Foxi ကို ပြန်ဖွင့်တယ်", cmdOther: "တခြား", cmdFeedback: "Foxi အဖွဲ့ဆီ စာပို့တယ်", cmdHelp: "Command ကတ်ကို Chat ထဲမှာ ပြပေးတယ်", cmdTip: "ရိုက်တာထက် နှိပ်ရတာ ပိုကြိုက်လား? Group ထဲမှာ /help ရိုက်ပြီး {settings} ကို နှိပ်ပါ။", cmdWebsite: "ဝဘ်ဆိုက်မှာ သုံးနည်း ကြည့်ရန်",
   },
   zh: {
     title: "群设置", loading: "加载中…", members: "{n} 位成员", free: "免费", pro: "Pro",
@@ -106,6 +112,8 @@ export const TEXT = {
     errorTitle: "出了点问题", errorBody: "Foxi 无法加载这个群的设置。请稍后再试。", retry: "重试",
     pickTitle: "哪个群？", pickBody: "选择要更改的群。这里列出 Foxi 在群里时你发过言的群。", noGroupsTitle: "还没有群", noGroupsBody: "Foxi 还没在任何群里见过你。添加 Foxi：打开群，点 ≡ > 邀请，选择 Foxi Translate。已经在有 Foxi 的群里？在那里随便发一条消息，然后再打开这里。", willPostMenu: "Foxi 会保存并以你的名字发到群里：", applyMenu: "保存并发到群里", doneTitle: "已保存", doneBody: "Foxi 已在 {group} 发布了更改。", otherGroup: "选择其他群",
     uiLanguage: "语言",
+    // Commands page (?view=commands): opened from the help card's How it works.
+    cmdTitle: "Foxi 使用方法", cmdIntro: "在群聊中输入以下命令。群里任何人都可以使用，Foxi 会在群里回复。", cmdShow: "查看当前设置", cmdLangSet: "翻译成泰语和缅甸语。免费版：2 种语言，Pro：最多 5 种。", cmdCodes: "语言代码", cmdTypeSet: "告诉 Foxi 这个群的用途，翻译用词会贴合你的工作，语气也会随之调整。", cmdTypeNone: "移除群类型", cmdPause: "暂停", cmdOff: "在本群暂停 Foxi", cmdOn: "重新开启 Foxi", cmdOther: "其他", cmdFeedback: "给 Foxi 团队留言", cmdHelp: "在聊天中显示命令卡片", cmdTip: "想点选而不是输入？在群里输入 /help，然后点「{settings}」。", cmdWebsite: "在网站上查看使用方法",
   },
   "zh-tw": {
     title: "群組設定", loading: "載入中…", members: "{n} 位成員", free: "免費", pro: "Pro",
@@ -132,6 +140,8 @@ export const TEXT = {
     errorTitle: "發生問題", errorBody: "Foxi 無法載入這個群組的設定。請稍後再試。", retry: "重試",
     pickTitle: "哪個群組？", pickBody: "選擇要變更的群組。這裡列出 Foxi 在群組裡時你發過言的群組。", noGroupsTitle: "還沒有群組", noGroupsBody: "Foxi 還沒在任何群組裡看過你。加入 Foxi：打開群組，點 ≡ > 邀請，選擇 Foxi Translate。已經在有 Foxi 的群組裡？在那裡隨便傳一則訊息，然後再打開這裡。", willPostMenu: "Foxi 會儲存並以你的名字發到群組：", applyMenu: "儲存並發到群組", doneTitle: "已儲存", doneBody: "Foxi 已在 {group} 發布了變更。", otherGroup: "選擇其他群組",
     uiLanguage: "語言",
+    // Commands page (?view=commands): opened from the help card's How it works.
+    cmdTitle: "Foxi 使用方式", cmdIntro: "在群組聊天中輸入以下指令。群組裡任何人都能使用，Foxi 會在群組裡回覆。", cmdShow: "查看目前設定", cmdLangSet: "翻譯成泰文和緬甸文。免費版：2 種語言，Pro：最多 5 種。", cmdCodes: "語言代碼", cmdTypeSet: "告訴 Foxi 這個群組的用途，翻譯用詞會貼近你的工作，語氣也會跟著調整。", cmdTypeNone: "移除群組類型", cmdPause: "暫停", cmdOff: "在這個群組暫停 Foxi", cmdOn: "重新開啟 Foxi", cmdOther: "其他", cmdFeedback: "給 Foxi 團隊留言", cmdHelp: "在聊天中顯示指令卡片", cmdTip: "想用點的而不是打字？在群組中輸入 /help，再點「{settings}」。", cmdWebsite: "在網站上看使用方式",
   },
   ja: {
     title: "グループ設定", loading: "読み込み中…", members: "メンバー {n} 人", free: "無料", pro: "Pro",
@@ -158,5 +168,7 @@ export const TEXT = {
     errorTitle: "問題が発生しました", errorBody: "このグループの設定を読み込めませんでした。少し待ってからもう一度お試しください。", retry: "もう一度",
     pickTitle: "どのグループ？", pickBody: "変更するグループを選んでください。Foxi がいる間にあなたが発言したグループが表示されます。", noGroupsTitle: "まだグループがありません", noGroupsBody: "Foxi はまだグループであなたを見ていません。Foxi の追加方法：グループを開き、≡ > 招待 で Foxi Translate を選びます。すでに Foxi のいるグループにいる場合は、そこで何かメッセージを送ってから、もう一度開いてください。", willPostMenu: "Foxi が保存し、あなたの名前でグループに投稿します：", applyMenu: "保存してグループに投稿", doneTitle: "保存しました", doneBody: "Foxi が {group} に変更を投稿しました。", otherGroup: "別のグループを選ぶ",
     uiLanguage: "言語",
+    // Commands page (?view=commands): opened from the help card's How it works.
+    cmdTitle: "Foxi の使い方", cmdIntro: "グループチャットで次のコマンドを入力してください。グループの誰でも使えて、Foxi はグループ内で返信します。", cmdShow: "今の設定を見る", cmdLangSet: "タイ語とミャンマー語に翻訳します。無料プラン：2 言語、Pro：最大 5 言語。", cmdCodes: "言語コード", cmdTypeSet: "グループの用途を Foxi に伝えます。仕事に合った言葉で訳し、トーンもそれに合わせて変わります。", cmdTypeNone: "グループの種類を解除", cmdPause: "一時停止", cmdOff: "このグループで Foxi を一時停止", cmdOn: "Foxi を再開", cmdOther: "その他", cmdFeedback: "Foxi チームにメッセージを送る", cmdHelp: "コマンドカードをチャットに表示", cmdTip: "入力よりタップしたい場合は、グループで /help と入力して「{settings}」をタップ。", cmdWebsite: "ウェブサイトで使い方を見る",
   },
 };

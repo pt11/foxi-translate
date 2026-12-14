@@ -164,8 +164,17 @@ describe("handleEvent", () => {
     expect(uris[0][0]).toBe("https://liff.line.me/X?g=G1");
     expect(uris[1][0]).toBe("https://liff.line.me/X?g=G1");
     expect(uris[2]).toEqual(["https://liff.line.me/X?g=G1"]);
-    expect(uris[3].some((u) => u.includes("liff"))).toBe(false);
+    expect(uris[3].some((u) => u.includes("?g="))).toBe(false);
     expect(asked).toEqual(["G1", "G1", "G1"]);
+  });
+
+  it("links the help card's How it works to the Commands page in LINE, in groups and one-to-one", async () => {
+    deps.liffId = "X";
+    await handleEvent(groupMessage("/help"), deps);
+    await handleEvent({ type: "message", replyToken: "rt", source: { type: "user", userId: "U1" }, message: { type: "text", id: "m2", text: "/help" } }, deps);
+    await handleEvent({ type: "postback", replyToken: "rt", source: { type: "user", userId: "U1" }, postback: { data: "menu=help" } }, deps);
+    const uris = replies.map((r) => [...JSON.stringify(r[0].flex).matchAll(/"uri":"([^"]+)"/g)].map((m) => m[1]));
+    for (const u of uris) expect(u.at(-1)).toMatch(/^https:\/\/liff\.line\.me\/X\?view=commands&lang=\w+$/);
   });
 
   it("still answers when the Group settings link can't be made", async () => {

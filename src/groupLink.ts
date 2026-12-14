@@ -52,3 +52,8 @@ export async function readGroup(code: string, secret: string): Promise<string | 
 export function settingsUrl(liffId: string, code: string): string {
   return `https://liff.line.me/${liffId}?g=${code}`;
 }
+
+/** The Commands page (same LIFF app, no group needed): every command, in `lang` when the page speaks it. */
+export function commandsUrl(liffId: string, lang: string): string {
+  return `https://liff.line.me/${liffId}?view=commands&lang=${encodeURIComponent(lang)}`;
+}

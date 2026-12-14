@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readGroup, settingsUrl, signGroup } from "../src/groupLink";
+import { commandsUrl, readGroup, settingsUrl, signGroup } from "../src/groupLink";
 
 const SECRET = "channel-secret";
 const GROUP = "C4af4980629d7f4f1d0b8f3fbbd8ba3e9";
@@ -34,5 +34,9 @@ describe("group codes", () => {
 
   it("builds the LIFF link", () => {
     expect(settingsUrl("2013155189-aO2bwlT8", "abc.def")).toBe("https://liff.line.me/2013155189-aO2bwlT8?g=abc.def");
+  });
+
+  it("opens the Commands page in the card's language", () => {
+    expect(commandsUrl("2013155189-aO2bwlT8", "th")).toBe("https://liff.line.me/2013155189-aO2bwlT8?view=commands&lang=th");
   });
 });

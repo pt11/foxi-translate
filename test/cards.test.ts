@@ -119,6 +119,14 @@ describe("helpCard", () => {
     expect(links(helpCard(["ja"]))).toEqual(["https://foxitranslate.com/how-it-works"]);
     expect(links(helpCard(["my", "th"]))).toEqual(["https://foxitranslate.com/my/how-it-works"]);
   });
+
+  it("opens the Commands page in LINE when there is one, after Group settings", () => {
+    expect(links(helpCard(["my", "th"], undefined, "LIFF"))).toEqual(["https://liff.line.me/LIFF?view=commands&lang=my"]);
+    expect(links(helpCard(["th"], "https://liff.line.me/LIFF?g=G", "LIFF"))).toEqual([
+      "https://liff.line.me/LIFF?g=G",
+      "https://liff.line.me/LIFF?view=commands&lang=th",
+    ]);
+  });
 });
 
 describe("every card", () => {

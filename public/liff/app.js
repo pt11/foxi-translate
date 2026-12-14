@@ -2,7 +2,7 @@
 // Opened from the rich menu (no g): "Which group?" lists the person's groups first.
 // Apply asks the Worker to save the change; Foxi then posts the Settings saved card in the group, naming who changed it.
 // The Worker checks who is asking and which group (src/liffApi.ts); this page never decides that.
-import { canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, TONES, toggleLanguage, toneFor, TYPE_TONES } from "./logic.js";
+import { canApply, commandFor, commandsLanguage, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, TONES, toggleLanguage, toneFor, TYPE_TONES } from "./logic.js";
 import { TEXT } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
@@ -70,6 +70,7 @@ function closeButton() {
 function message(title, body, actions = [], extra = {}) {
   view = () => message(title, body, actions, extra);
   $("screen-settings").hidden = true;
+  $("screen-commands").hidden = true;
   $("screen-message").hidden = false;
   $("msg-title").textContent = typeof title === "function" ? title() : title;
   $("msg-body").textContent = typeof body === "function" ? body() : body;
@@ -118,6 +119,69 @@ function settingsLink() {
   return `https://liff.line.me/${config.liffId}${code ? `?g=${encodeURIComponent(code)}` : ""}`;
 }
 
+/* ---------- the Commands page (?view=commands), from the help card's How it works ---------- */
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/** One command in yellow, with what it does under it. */
+function cmdRow(command, what) {
+  const row = el("div", "cmd");
+  row.append(el("code", "", command), el("span", "", what));
+  return row;
+}
+
+function cmdSection(title, rows, extra) {
+  const s = el("section", "cmd-section");
+  s.append(el("h2", "", title), ...rows);
+  if (extra) s.append(extra);
+  return s;
+}
+
+/** Every command, explained in the page's language. Commands stay in English: that is what people type. */
+function renderCommands() {
+  view = renderCommands;
+  document.title = `${t.cmdTitle} · Foxi Translate`;
+  $("screen-message").hidden = true;
+  $("screen-settings").hidden = true;
+  $("screen-commands").hidden = false;
+
+  const codes = el("div", "codes");
+  codes.setAttribute("aria-label", t.cmdCodes);
+  for (const [c, name] of Object.entries(LANGUAGE_NAMES)) {
+    const item = el("div");
+    item.lang = c === "zh-tw" ? "zh-Hant" : c;
+    item.append(el("b", "", c), name);
+    codes.append(item);
+  }
+  const types = el("div", "codes types");
+  for (const k of Object.keys(TYPE_TONES)) {
+    const item = el("div");
+    item.append(el("b", "", k), t.types[k]);
+    types.append(item);
+  }
+
+  const site = ["th", "my"].includes(ui) ? `https://foxitranslate.com/${ui}/how-it-works` : "https://foxitranslate.com/how-it-works";
+  const actions = el("div", "actions");
+  actions.append(...[link(t.cmdWebsite, site, "secondary"), closeButton()].filter(Boolean));
+
+  $("screen-commands").replaceChildren(
+    el("h1", "", t.cmdTitle),
+    el("p", "intro", t.cmdIntro),
+    cmdSection(t.languages, [cmdRow("/lang", t.cmdShow), cmdRow("/lang th my", t.cmdLangSet)], codes),
+    cmdSection(t.tone, [cmdRow("/tone", t.cmdShow), ...TONES.map((tone) => cmdRow(`/tone ${tone}`, `${t.tones[tone]}: ${t.toneHints[tone]}`))]),
+    cmdSection(t.type, [cmdRow("/type", t.cmdShow), cmdRow("/type factory", t.cmdTypeSet), cmdRow("/type none", t.cmdTypeNone)], types),
+    cmdSection(t.cmdPause, [cmdRow("/off", t.cmdOff), cmdRow("/on", t.cmdOn)]),
+    cmdSection(t.cmdOther, [cmdRow("/feedback …", t.cmdFeedback), cmdRow("/help", t.cmdHelp)]),
+    el("p", "hint", fill(t.cmdTip, { settings: t.title })),
+    actions,
+  );
+}
+
 /* ---------- screen 1: the settings ---------- */
 
 function groupRow(g) {
@@ -154,6 +218,7 @@ function initials(name) {
 function renderSettings(group) {
   view = () => renderSettings(group);
   $("screen-message").hidden = true;
+  $("screen-commands").hidden = true;
   $("screen-settings").hidden = false;
 
   $("group-initials").textContent = initials(group.name);
@@ -365,6 +430,12 @@ async function start() {
   if (!saved) setUi(pickUiLanguage(window.liff.getLanguage?.() || navigator.language));
   const found = linkCode(location.search);
   if (found === null) return; // LIFF is moving the page to its real address; it loads again there
+  // The Commands page needs no group and no sign-in, so it works in any browser too.
+  const commandsLang = commandsLanguage(location.search);
+  if (commandsLang !== null) {
+    if (commandsLang && !saved) setUi(commandsLang);
+    return renderCommands();
+  }
   code = found;
 
   if (!window.liff.isInClient()) return show.outside();

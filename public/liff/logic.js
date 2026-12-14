@@ -61,6 +61,16 @@ export function linkCode(search) {
   return params.get("g") || "";
 }
 
+/**
+ * The Commands page's language when the link is liff.line.me/<id>?view=commands&lang=xx: one of the page's
+ * languages, or "" to pick it as usual. null for Group settings links, and while LIFF is still redirecting.
+ */
+export function commandsLanguage(search) {
+  const params = new URLSearchParams(search);
+  if (params.has("liff.state") || params.get("view") !== "commands") return null;
+  return params.get("lang") ? pickUiLanguage(params.get("lang")) : "";
+}
+
 /** After the API says signed out: sign in again only outside LINE (inside, LIFF signs in by itself), and once. */
 export function signedOutAction(inClient, alreadyTried) {
   return inClient || alreadyTried ? "error" : "login";

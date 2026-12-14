@@ -12,6 +12,7 @@ import type { OutgoingCard } from "./line";
 import * as say from "./messages";
 import { GROUP_TYPES, type GroupType } from "./groupType";
 import { PLAN_LIMITS, type Plan } from "./plans";
+import { commandsUrl } from "./groupLink";
 import type { Tone } from "./tone";
 
 export type Card = OutgoingCard;
@@ -229,8 +230,11 @@ export function limitCard(groupLangs: string[], limit: number): Card {
   };
 }
 
-/** Card 5: /help. Commands labelled in the first language; links to How it works. */
-export function helpCard(groupLangs: string[], settings?: string): Card {
+/**
+ * Card 5: /help. Commands labelled in the first language. How it works opens the Commands page in LINE
+ * when `liffId` is set (every command, explained), otherwise the website's How it works page.
+ */
+export function helpCard(groupLangs: string[], settings?: string, liffId?: string): Card {
   const langs = cardLanguages(groupLangs);
   const first = words(langs[0]);
   return {
@@ -249,7 +253,7 @@ export function helpCard(groupLangs: string[], settings?: string): Card {
           separator,
           text(`${first.helpCodes}: th en zh my lo km ja ko vi id ms tl hi …`, { size: "xs", color: MUTED }),
         ],
-        buttons(langs, settings, "howItWorks", siteUrl(langs[0], "how-it-works")),
+        buttons(langs, settings, "howItWorks", liffId ? commandsUrl(liffId, langs[0]) : siteUrl(langs[0], "how-it-works")),
       ),
     },
     fallback: say.HELP,

@@ -22,6 +22,8 @@ export interface BotDeps {
   profileLanguage?: (userId: string) => Promise<string | null>;
   /** The Group settings (LIFF) link for a group, or null when LIFF isn't set up. */
   settingsUrl?: (chatId: string) => Promise<string | null>;
+  /** The LIFF app's ID: the help card's How it works opens its Commands page. */
+  liffId?: string;
   /** Shows a person the rich menu in their LINE language. */
   linkMenu?: (userId: string) => Promise<void>;
   /** Sends messages without a reply token (Group settings applied from the menu). Uses LINE's message quota. */
@@ -117,7 +119,7 @@ export async function handleEvent(event: LineEvent, deps: BotDeps): Promise<void
     } else if (command.kind === "alerts") {
       await handleAlertsCommand(command.arg, event.source?.userId, kind, replyToken, deps);
     } else if (command.kind === "help") {
-      await reply(replyToken, [helpCard(await cardLangsFor(chatId, kind, event.source?.userId, deps), await settingsLink(chatId, kind, deps))]);
+      await reply(replyToken, [helpCard(await cardLangsFor(chatId, kind, event.source?.userId, deps), await settingsLink(chatId, kind, deps), deps.liffId)]);
     } else if (command.kind === "off") {
       await store.setPaused(chatId, true);
       await reply(replyToken, [{ text: say.PAUSED }]);
@@ -286,7 +288,7 @@ async function styleOf(store: Store, chatId: string): Promise<{ tone: Tone; cont
 async function handlePostback(data: string, replyToken: string, langs: () => Promise<string[]>, deps: BotDeps): Promise<void> {
   const tile = new URLSearchParams(data).get("menu");
   if (tile === "help") {
-    await deps.reply(replyToken, [helpCard(await langs())]);
+    await deps.reply(replyToken, [helpCard(await langs(), undefined, deps.liffId)]);
     return;
   }
   const answers: Record<string, () => string> = {

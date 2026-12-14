@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canApply, commandFor, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, toggleLanguage, toneFor, TYPE_TONES } from "../public/liff/logic.js";
+import { canApply, commandFor, commandsLanguage, LANGUAGE_NAMES, linkCode, pickUiLanguage, signedOutAction, toggleLanguage, toneFor, TYPE_TONES } from "../public/liff/logic.js";
 import { TEXT } from "../public/liff/text.js";
 import { GROUP_TYPES } from "../src/groupType";
 import { LANGUAGES } from "../src/languages";
@@ -52,6 +52,14 @@ describe("Group settings page logic", () => {
     expect(linkCode("?liff.state=%3Fg%3Dabc.def")).toBeNull();
     expect(linkCode("?g=abc.def")).toBe("abc.def");
     expect(linkCode("")).toBe("");
+  });
+
+  it("opens the Commands page from ?view=commands, in the language the link asks for", () => {
+    expect(commandsLanguage("?view=commands&lang=my")).toBe("my");
+    expect(commandsLanguage("?view=commands&lang=lo")).toBe("th");
+    expect(commandsLanguage("?view=commands")).toBe("");
+    expect(commandsLanguage("?g=abc.def")).toBeNull();
+    expect(commandsLanguage("?liff.state=%3Fview%3Dcommands")).toBeNull();
   });
 
   it("signs in again only outside LINE, and only once; inside LINE it shows the error", () => {
