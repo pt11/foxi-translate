@@ -36,7 +36,7 @@
     "FOXI_MODEL": "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
     // "1": the website shows a coming-soon page (with Add on LINE) in place of every page except
     // Privacy and Terms. Set to "0" and redeploy to bring the full site back. The bot is not affected.
-    "COMING_SOON": "1",
+    "COMING_SOON": "0",
     // Group settings (LIFF). Both are public IDs from the LINE Login channel "Foxi Translate".
     // Leave them empty to turn Group settings off: cards go back to their website buttons.
     "LIFF_ID": "2013155189-aO2bwlT8",
