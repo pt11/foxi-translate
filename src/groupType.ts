@@ -6,7 +6,8 @@ import type { Tone } from "./tone";
  */
 export type GroupType =
   | "hotel" | "restaurant" | "realestate" | "factory" | "construction"
-  | "business" | "recruitment" | "logistics" | "tour" | "family" | "friends";
+  | "business" | "recruitment" | "logistics" | "healthcare" | "tour"
+  | "class" | "parents" | "students" | "bible" | "community" | "family" | "friends";
 
 export interface GroupTypeInfo {
   /** Short English label for Foxi's replies. */
@@ -50,9 +51,33 @@ export const GROUP_TYPES: Record<GroupType, GroupTypeInfo> = {
     label: "logistics", labelTh: "ขนส่ง", tone: "clear",
     context: "Context: a logistics, delivery or warehouse team with dispatchers, drivers and loaders. Keep messages short and practical. Truck and route numbers, addresses, places, times, quantities, order and tracking numbers stay exact.",
   },
+  healthcare: {
+    label: "healthcare", labelTh: "การแพทย์และการดูแล", tone: "clear",
+    context: "Context: a clinic, hospital or care team with patients, families or caregivers. Medicine names, doses, times, symptoms, allergies and appointment dates stay exact. Never guess or soften medical information; if something is unclear, keep it as written.",
+  },
   tour: {
     label: "tour", labelTh: "ทัวร์", tone: "auto",
     context: "Context: a tour guide and travelers. Be friendly and polite. Meeting times, places and prices stay exact.",
+  },
+  class: {
+    label: "class", labelTh: "ห้องเรียน", tone: "clear",
+    context: "Context: a teacher and students in a class or course. Homework, assignments, page and exercise numbers, deadlines, exam dates, times and rooms stay exact. Use the correct subject terms.",
+  },
+  parents: {
+    label: "parents and teacher", labelTh: "ผู้ปกครองและครู", tone: "formal",
+    context: "Context: a teacher or school with students' parents. Be polite and respectful both ways. School events, dates, times, fees, things to bring and children's names stay exact. Translate news about a child's health, behaviour or progress exactly, never softer or harsher than written.",
+  },
+  students: {
+    label: "students", labelTh: "นักเรียน", tone: "casual",
+    context: "Context: students chatting with each other: classmates, a study group or a club. Keep it natural and friendly. Subject terms, homework, deadlines and exam dates stay exact.",
+  },
+  bible: {
+    label: "Bible study", labelTh: "ศึกษาพระคัมภีร์", tone: "auto",
+    context: "Context: a Bible study or church group. Use the words each language's churches normally use for God, Jesus, the Holy Spirit and other Bible terms. Book names, chapter and verse numbers (John 3:16) stay exact; translate quoted verses faithfully, without paraphrasing. Translate prayer requests gently and exactly.",
+  },
+  community: {
+    label: "community", labelTh: "ชุมชน", tone: "auto",
+    context: "Context: a community group: neighbours, a village, a condo or a volunteer team. Notices, dates, times, places, fees and rules stay exact.",
   },
   family: {
     label: "family", labelTh: "ครอบครัว", tone: "casual",
@@ -77,6 +102,19 @@ const ALIASES: Record<string, GroupType | "none"> = {
   logistics: "logistics", delivery: "logistics", transport: "logistics", warehouse: "logistics", shipping: "logistics", drivers: "logistics",
   ขนส่ง: "logistics", โลจิสติกส์: "logistics", คลังสินค้า: "logistics", โกดัง: "logistics",
   tour: "tour", travel: "tour", guide: "tour", ทัวร์: "tour",
+  healthcare: "healthcare", health: "healthcare", clinic: "healthcare", hospital: "healthcare", care: "healthcare",
+  caregiver: "healthcare", caregivers: "healthcare", nurse: "healthcare", medical: "healthcare",
+  คลินิก: "healthcare", โรงพยาบาล: "healthcare", การแพทย์: "healthcare",
+  class: "class", classroom: "class", school: "class", teacher: "class", course: "class", lesson: "class",
+  studentandteacher: "class", studentsandteacher: "class", teacherandstudents: "class", ห้องเรียน: "class", ครู: "class", โรงเรียน: "class",
+  parents: "parents", parent: "parents", parentsandteacher: "parents", parentandteacher: "parents", parentteacher: "parents",
+  parentsandteachers: "parents", pta: "parents", ผู้ปกครอง: "parents",
+  students: "students", student: "students", classmates: "students", studygroup: "students", club: "students",
+  นักเรียน: "students", นักศึกษา: "students",
+  bible: "bible", biblestudy: "bible", church: "bible", fellowship: "bible", cellgroup: "bible", christian: "bible",
+  พระคัมภีร์: "bible", ศึกษาพระคัมภีร์: "bible", คริสตจักร: "bible",
+  community: "community", neighbours: "community", neighbors: "community", village: "community", volunteers: "community",
+  volunteer: "community", ชุมชน: "community", หมู่บ้าน: "community",
   family: "family", ครอบครัว: "family",
   friends: "friends", friend: "friends", เพื่อน: "friends",
   none: "none", clear: "none", other: "none", ไม่มี: "none",
@@ -92,4 +130,4 @@ export function isGroupType(value: unknown): value is GroupType {
   return typeof value === "string" && value in GROUP_TYPES;
 }
 
-export const GROUP_TYPE_LIST = "hotel, restaurant, realestate, factory, construction, business, recruitment, logistics, tour, family, friends";
+export const GROUP_TYPE_LIST = Object.keys(GROUP_TYPES).join(", ");

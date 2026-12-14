@@ -12,7 +12,8 @@ export const LANGUAGE_NAMES = {
 /** The tone each group type brings (src/groupType.ts). */
 export const TYPE_TONES = {
   hotel: "formal", restaurant: "formal", realestate: "formal", factory: "clear", construction: "clear",
-  business: "formal", recruitment: "clear", logistics: "clear", tour: "auto", family: "casual", friends: "casual",
+  business: "formal", recruitment: "clear", logistics: "clear", healthcare: "clear", tour: "auto",
+  class: "clear", parents: "formal", students: "casual", bible: "auto", community: "auto", family: "casual", friends: "casual",
 };
 
 export const TONES = ["auto", "formal", "clear", "casual"];

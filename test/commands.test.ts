@@ -47,6 +47,19 @@ describe("parseCommand /type", () => {
     expect(parseCommand("/type office")).toEqual({ kind: "setType", type: "business" });
     expect(parseCommand("/type none")).toEqual({ kind: "setType", type: null });
     expect(parseCommand("/type spaceship")).toEqual({ kind: "unknownType" });
+  });
+
+  it("reads the school, church, care and community types", () => {
+    expect(parseCommand("/type bible study")).toEqual({ kind: "setType", type: "bible" });
+    expect(parseCommand("/type church")).toEqual({ kind: "setType", type: "bible" });
+    expect(parseCommand("/type class")).toEqual({ kind: "setType", type: "class" });
+    expect(parseCommand("/type teacher")).toEqual({ kind: "setType", type: "class" });
+    expect(parseCommand("/type students")).toEqual({ kind: "setType", type: "students" });
+    expect(parseCommand("/type parents and teacher")).toEqual({ kind: "setType", type: "parents" });
+    expect(parseCommand("/type ผู้ปกครอง")).toEqual({ kind: "setType", type: "parents" });
+    expect(parseCommand("/type clinic")).toEqual({ kind: "setType", type: "healthcare" });
+    expect(parseCommand("/type community")).toEqual({ kind: "setType", type: "community" });
+    expect(parseCommand("/type หมู่บ้าน")).toEqual({ kind: "setType", type: "community" });
     expect(parseCommand("/tone clear")).toEqual({ kind: "setTone", tone: "clear" });
   });
 });
@@ -84,5 +97,16 @@ describe("parseSettings", () => {
     expect(parseSettings("hello · world")).toBeNull();
     expect(parseSettings("/lang th · /off")).toBeNull();
     expect(parseSettings("/lang th · hello")).toBeNull();
+  });
+});
+
+describe("group type lists", () => {
+  it("name every group type in /help and in the type list", async () => {
+    const { GROUP_TYPES, GROUP_TYPE_LIST } = await import("../src/groupType");
+    const { HELP } = await import("../src/messages");
+    for (const k of Object.keys(GROUP_TYPES)) {
+      expect(GROUP_TYPE_LIST.split(", ")).toContain(k);
+      expect(HELP).toContain(k);
+    }
   });
 });
