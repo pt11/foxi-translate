@@ -44,7 +44,7 @@ Foxi stores only each chat's language setting, plan, and a daily counter in Clou
 
 ## Website
 
-**Coming-soon mode** is on (`COMING_SOON` in `wrangler.jsonc`): every page except Privacy and Terms shows a coming-soon page with Add on LINE, in English, Thai and Myanmar. Set it to `"0"` and run `npx wrangler deploy` to bring the full site back.
+**The full site is public** (since 14 December 2026). To hide it again behind a coming-soon page (Privacy and Terms stay up), set `COMING_SOON` to `"1"` in `wrangler.jsonc` and run `npx wrangler deploy`.
 
 - Website: every page in English, Thai (`/th/…`) and Myanmar (`/my/…`): home, `/how-it-works`, `/features`, `/use-cases`, `/pricing`, `/faq`, `/privacy`, `/terms`. All are built from the brand kit designs in `design/` by `python3 -I scripts/build-site.py`, which adds SEO tags, hreflang, structured data and the sitemap, and corrects claims that aren't true yet (Pro on sale). Thai and Myanmar text for the inner pages lives in `scripts/i18n/<page>.json`; the build stops if a design changes and a piece of text has no translation (re-extract the English list to `<page>.en.json` and translate the new pieces). The owner name for the legal pages comes from `scripts/legal.json`. New pages also go in the page list in `src/index.ts`.
 - Share images `og-image{,-th,-my}.png` come from `brand/og*.html` via `scripts/render-brand.sh`.
