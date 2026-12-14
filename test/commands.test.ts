@@ -60,6 +60,10 @@ describe("parseCommand /type", () => {
     expect(parseCommand("/type clinic")).toEqual({ kind: "setType", type: "healthcare" });
     expect(parseCommand("/type community")).toEqual({ kind: "setType", type: "community" });
     expect(parseCommand("/type หมู่บ้าน")).toEqual({ kind: "setType", type: "community" });
+    expect(parseCommand("/type couple")).toEqual({ kind: "setType", type: "couple" });
+    expect(parseCommand("/type bf gf")).toEqual({ kind: "setType", type: "couple" });
+    expect(parseCommand("/type boyfriend")).toEqual({ kind: "setType", type: "couple" });
+    expect(parseCommand("/type แฟน")).toEqual({ kind: "setType", type: "couple" });
     expect(parseCommand("/tone clear")).toEqual({ kind: "setTone", tone: "clear" });
   });
 });

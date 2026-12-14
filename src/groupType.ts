@@ -7,7 +7,7 @@ import type { Tone } from "./tone";
 export type GroupType =
   | "hotel" | "restaurant" | "realestate" | "factory" | "construction"
   | "business" | "recruitment" | "logistics" | "healthcare" | "tour"
-  | "class" | "parents" | "students" | "bible" | "community" | "family" | "friends";
+  | "class" | "parents" | "students" | "bible" | "community" | "family" | "couple" | "friends";
 
 export interface GroupTypeInfo {
   /** Short English label for Foxi's replies. */
@@ -83,6 +83,10 @@ export const GROUP_TYPES: Record<GroupType, GroupTypeInfo> = {
     label: "family", labelTh: "ครอบครัว", tone: "casual",
     context: "Context: a family chat. Use the natural family words of each language (grandma, auntie, son and so on).",
   },
+  couple: {
+    label: "couple", labelTh: "คู่รัก", tone: "casual",
+    context: "Context: a couple (boyfriend and girlfriend, or partners) who speak different languages. Translate feelings warmly and naturally, as a loving partner would say them in that language. Keep pet names, sweet words, teasing and emojis; never make a message colder, more formal or more dramatic than written. Plans, times and places stay exact.",
+  },
   friends: {
     label: "friends", labelTh: "เพื่อน", tone: "casual",
     context: "Context: friends chatting.",
@@ -116,6 +120,9 @@ const ALIASES: Record<string, GroupType | "none"> = {
   community: "community", neighbours: "community", neighbors: "community", village: "community", volunteers: "community",
   volunteer: "community", ชุมชน: "community", หมู่บ้าน: "community",
   family: "family", ครอบครัว: "family",
+  couple: "couple", couples: "couple", lovers: "couple", lover: "couple", love: "couple", dating: "couple",
+  boyfriend: "couple", girlfriend: "couple", bf: "couple", gf: "couple", bfgf: "couple", gfbf: "couple",
+  boyfriendgirlfriend: "couple", girlfriendboyfriend: "couple", แฟน: "couple", คู่รัก: "couple",
   friends: "friends", friend: "friends", เพื่อน: "friends",
   none: "none", clear: "none", other: "none", ไม่มี: "none",
 };
