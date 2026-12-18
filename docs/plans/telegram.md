@@ -1,6 +1,6 @@
 # Foxi on Telegram
 
-Planned 18 December 2026. Not built yet. Status: plan only (bot and Mini App UI), waiting on the owner's go-ahead for step 1.
+Planned 18 December 2026. Status: step 1 (shared core) done 18 December 2026. The bot exists: @FoxiTranslateBot, privacy mode off, token saved as the `TELEGRAM_BOT_TOKEN` secret.
 
 ## Why
 
@@ -36,7 +36,10 @@ Planned 18 December 2026. Not built yet. Status: plan only (bot and Mini App UI)
 
 Each step is usable and tested on its own.
 
-### Step 1: Shared core (refactor, nothing visible changes)
+### Step 1: Shared core (refactor, nothing visible changes): done
+
+Built as `src/core.ts` (`handleIncoming(incoming, chat, reply, deps)`, `applySettingsFromOutside`) and `src/bot.ts` as the LINE adapter (`toLine` renders cards as Flex). Cards are abstract (`{ card: "welcome" | "help" | "limit" | "settingsSaved", … }`); text replies carry `quote: true` for translations.
+
 - Split `src/bot.ts` into a platform-free core (commands, translation, limits, group types, tone, stats, memberships) and a LINE adapter (webhook parsing, reply and push, Flex cards, rich menu, LIFF links).
 - The core talks to the platform through one interface: send a reply under a message, send a card (as an abstract card the adapter renders: Flex on LINE, HTML plus buttons on Telegram), and say which chat kind it is.
 - Chat IDs in storage get a platform prefix for Telegram (`tg:-100123…`); LINE IDs stay as they are, so no LINE data moves.
