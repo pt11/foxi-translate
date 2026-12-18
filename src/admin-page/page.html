@@ -82,6 +82,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
 </div>
 </div>
 
+<section id="quota" hidden aria-label="LINE replies this month" style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">LINE replies this month</h2>
+<span id="q-badge" style="padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #2E2E2E; color: #FFFFFF"></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px"><span id="q-used" style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em">–</span><span id="q-allowance" style="font-size: 16px; color: #9A9A9A"></span></div>
+<div role="progressbar" id="q-bar" aria-label="Share of the free allowance used" aria-valuemin="0" aria-valuemax="100" style="height: 10px; border-radius: 5px; background: #2E2E2E; overflow: hidden"><div id="q-fill" style="height: 100%; width: 0; border-radius: 5px; background: #FFEA00"></div></div>
+<div id="q-note" style="font-size: 13px; color: #9A9A9A"></div>
+</section>
 <section class="r4" aria-label="Key numbers" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
 <div style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Groups joined</div>
@@ -216,7 +225,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
 <section class="r21" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px">
 <div style="border: 1px solid #2E2E2E; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px; color: #FFEA00">What this page counts</h2>
-<div style="font-size: 14px; line-height: 1.6; color: #D6D6D6">Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time · average reply time</div>
+<div style="font-size: 14px; line-height: 1.6; color: #D6D6D6">Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time · average reply time · LINE replies and push messages per day</div>
 </div>
 <div style="border: 1px solid #2E2E2E; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px">Never stored or shown here</h2>
@@ -260,6 +269,24 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
     setText("k-retention", o.retention === null ? "–" : `${o.retention}%`);
     setText("k-retention-note", o.retention === null ? "Shows once groups have had Foxi for a week" : "Average of the last 4 join weeks");
     setText("k-limit", fmt(o.limitHitToday));
+  }
+
+  /** This month's LINE replies against the 25,000 free (from 1 Feb 2027); white, then red, as it fills. */
+  function renderQuota(o) {
+    const q = o.lineMessages;
+    $("quota").dataset.ready = q ? "1" : "";
+    if (!q) return;
+    const colour = q.level === "over" ? "#FF5A4E" : q.level === "warn" ? "#FFFFFF" : "#FFEA00";
+    setText("q-used", fmt(q.used));
+    setText("q-allowance", `/ ${fmt(q.allowance)} free`);
+    setText("q-badge", q.level === "over" ? "Over the free allowance" : q.level === "warn" ? `${q.pct}% · nearly used` : `${q.pct}% used`);
+    $("q-badge").style.background = q.level === "ok" ? "#2E2E2E" : colour;
+    $("q-badge").style.color = q.level === "ok" ? "#FFFFFF" : "#0A0A0A";
+    $("q-fill").style.width = `${Math.min(100, q.pct)}%`;
+    $("q-fill").style.background = colour;
+    $("q-bar").setAttribute("aria-valuenow", String(Math.min(100, q.pct)));
+    setText("q-note", `On track for ~${fmt(q.projected)} by month end · ${fmt(q.replyCalls)} reply calls · ${fmt(q.pushMessages)} push messages · counted since 18 Dec 2026`);
+    showView();
   }
 
   function renderPerDay(o) {
@@ -379,6 +406,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
       data = await api(`/api/overview?days=${days}`);
       const o = data.overview;
       renderKpis(o);
+      renderQuota(o);
       renderPerDay(o);
       renderJoins(o);
       $("langs").innerHTML = bars(o.languages.map((l) => ({ name: l.name, v: l.pct })), "#FFEA00", "%");
@@ -434,9 +462,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
   const charts = r4.nextElementSibling;
   const info = $("alerts").nextElementSibling;
   const [langs, groups, alerts, retention] = [$("languages"), $("groups"), $("alerts"), $("retention")];
-  const blocks = [r4, charts, langs, groups, alerts, info];
+  const quota = $("quota");
+  const blocks = [quota, r4, charts, langs, groups, alerts, info];
   const VIEWS = {
-    overview: [r4, charts, info],
+    overview: [quota, r4, charts, info],
     groups: [groups],
     languages: [langs],
     retention: [langs],
@@ -445,7 +474,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
   const links = [...document.querySelectorAll('#sidebar nav a[href^="#"]')];
   function showView() {
     const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
-    blocks.forEach((b) => { b.hidden = !VIEWS[name].includes(b); });
+    blocks.forEach((b) => { b.hidden = !VIEWS[name].includes(b) || (b === quota && !quota.dataset.ready); });
     // Languages shows languages and business types; Retention shows only its table.
     [...langs.children].forEach((c) => { c.hidden = name === "retention" ? c !== retention : c === retention; });
     langs.style.gridTemplateColumns = name === "retention" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))";
@@ -456,12 +485,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
       a.style.color = on ? "#0A0A0A" : "#D6D6D6";
       a.style.fontWeight = on ? "600" : "500";
     });
-    window.scrollTo(0, 0);
   }
   links.forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
     history.pushState(null, "", a.getAttribute("href"));
     showView();
+    window.scrollTo(0, 0);
   }));
   window.addEventListener("popstate", showView);
   showView();

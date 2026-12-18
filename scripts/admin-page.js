@@ -32,6 +32,24 @@
     setText("k-limit", fmt(o.limitHitToday));
   }
 
+  /** This month's LINE replies against the 25,000 free (from 1 Feb 2027); white, then red, as it fills. */
+  function renderQuota(o) {
+    const q = o.lineMessages;
+    $("quota").dataset.ready = q ? "1" : "";
+    if (!q) return;
+    const colour = q.level === "over" ? "#FF5A4E" : q.level === "warn" ? "#FFFFFF" : "#FFEA00";
+    setText("q-used", fmt(q.used));
+    setText("q-allowance", `/ ${fmt(q.allowance)} free`);
+    setText("q-badge", q.level === "over" ? "Over the free allowance" : q.level === "warn" ? `${q.pct}% · nearly used` : `${q.pct}% used`);
+    $("q-badge").style.background = q.level === "ok" ? "#2E2E2E" : colour;
+    $("q-badge").style.color = q.level === "ok" ? "#FFFFFF" : "#0A0A0A";
+    $("q-fill").style.width = `${Math.min(100, q.pct)}%`;
+    $("q-fill").style.background = colour;
+    $("q-bar").setAttribute("aria-valuenow", String(Math.min(100, q.pct)));
+    setText("q-note", `On track for ~${fmt(q.projected)} by month end · ${fmt(q.replyCalls)} reply calls · ${fmt(q.pushMessages)} push messages · counted since 18 Dec 2026`);
+    showView();
+  }
+
   function renderPerDay(o) {
     const vals = o.perDay.map((d) => d.n);
     const step = niceStep(Math.max(...vals));
@@ -149,6 +167,7 @@
       data = await api(`/api/overview?days=${days}`);
       const o = data.overview;
       renderKpis(o);
+      renderQuota(o);
       renderPerDay(o);
       renderJoins(o);
       $("langs").innerHTML = bars(o.languages.map((l) => ({ name: l.name, v: l.pct })), "#FFEA00", "%");
@@ -204,9 +223,10 @@
   const charts = r4.nextElementSibling;
   const info = $("alerts").nextElementSibling;
   const [langs, groups, alerts, retention] = [$("languages"), $("groups"), $("alerts"), $("retention")];
-  const blocks = [r4, charts, langs, groups, alerts, info];
+  const quota = $("quota");
+  const blocks = [quota, r4, charts, langs, groups, alerts, info];
   const VIEWS = {
-    overview: [r4, charts, info],
+    overview: [quota, r4, charts, info],
     groups: [groups],
     languages: [langs],
     retention: [langs],
@@ -215,7 +235,7 @@
   const links = [...document.querySelectorAll('#sidebar nav a[href^="#"]')];
   function showView() {
     const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
-    blocks.forEach((b) => { b.hidden = !VIEWS[name].includes(b); });
+    blocks.forEach((b) => { b.hidden = !VIEWS[name].includes(b) || (b === quota && !quota.dataset.ready); });
     // Languages shows languages and business types; Retention shows only its table.
     [...langs.children].forEach((c) => { c.hidden = name === "retention" ? c !== retention : c === retention; });
     langs.style.gridTemplateColumns = name === "retention" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))";
@@ -226,12 +246,12 @@
       a.style.color = on ? "#0A0A0A" : "#D6D6D6";
       a.style.fontWeight = on ? "600" : "500";
     });
-    window.scrollTo(0, 0);
   }
   links.forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
     history.pushState(null, "", a.getAttribute("href"));
     showView();
+    window.scrollTo(0, 0);
   }));
   window.addEventListener("popstate", showView);
   showView();

@@ -117,7 +117,19 @@ once('<section class="r21" style="display: grid; grid-template-columns: minmax(0
 
 # Privacy notes: honest about what Foxi keeps.
 once("Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time",
-     "Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time · average reply time")
+     "Groups joined and removed · translations per group per day · language pair · business type · plan · free-limit hits · last active time · average reply time · LINE replies and push messages per day")
+
+# LINE replies this month, against the free Reply API allowance (Thailand, from 1 February 2027).
+once('<section class="r4"', '''<section id="quota" hidden aria-label="LINE replies this month" style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 20px">LINE replies this month</h2>
+<span id="q-badge" style="padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #2E2E2E; color: #FFFFFF"></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px"><span id="q-used" style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em">–</span><span id="q-allowance" style="font-size: 16px; color: #9A9A9A"></span></div>
+<div role="progressbar" id="q-bar" aria-label="Share of the free allowance used" aria-valuemin="0" aria-valuemax="100" style="height: 10px; border-radius: 5px; background: #2E2E2E; overflow: hidden"><div id="q-fill" style="height: 100%; width: 0; border-radius: 5px; background: #FFEA00"></div></div>
+<div id="q-note" style="font-size: 13px; color: #9A9A9A"></div>
+</section>
+<section class="r4"''')
 once('<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px">Never stored</h2>',
      '<h2 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px">Never stored or shown here</h2>')
 once("Message text · translations · member names · profile photos · group names · LINE user IDs",

@@ -1,5 +1,6 @@
 import { LANGUAGES } from "./languages";
 import { GROUP_TYPES, isGroupType } from "./groupType";
+import { quotaStatus, REPLY_ALLOWANCE } from "./quota";
 
 /** Days as "YYYY-MM-DD", oldest first, ending today (Thailand time). */
 export function lastDays(today: string, n: number): string[] {
@@ -49,6 +50,22 @@ export interface GroupRow {
   translations7d: number;
   lastActive: number | null;
   status: Status;
+}
+
+/** This month's LINE messages (Thailand time) against the Reply API allowance. Counted from 18 December 2026. */
+export async function lineUsage(db: D1Database, today: string) {
+  const month = today.slice(0, 7);
+  const r =
+    (await db
+      .prepare(
+        `SELECT COALESCE(SUM(CASE WHEN name = 'reply_messages' THEN n END), 0) AS replyMessages,
+                COALESCE(SUM(CASE WHEN name = 'reply_calls' THEN n END), 0) AS replyCalls,
+                COALESCE(SUM(CASE WHEN name = 'push_messages' THEN n END), 0) AS pushMessages
+           FROM event_days WHERE day >= ?1 AND day <= ?2`,
+      )
+      .bind(`${month}-01`, today)
+      .first<{ replyMessages: number; replyCalls: number; pushMessages: number }>()) ?? { replyMessages: 0, replyCalls: 0, pushMessages: 0 };
+  return { month, replyCalls: r.replyCalls, pushMessages: r.pushMessages, ...quotaStatus(r.replyMessages, REPLY_ALLOWANCE, today) };
 }
 
 /** Everything the Overview page shows, for the chosen period. */
@@ -131,6 +148,7 @@ export async function overview(db: D1Database, today: string, days: number) {
     languages,
     types,
     weeks,
+    lineMessages: await lineUsage(db, today),
   };
 }
 

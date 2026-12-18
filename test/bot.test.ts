@@ -79,6 +79,7 @@ class RecordingStats implements Stats {
   async translated(id: string, kind: ChatKind, t: unknown) { this.calls.push(["translated", id, kind, t]); }
   async limitHit(id: string, kind: ChatKind) { this.calls.push(["limitHit", id, kind]); }
   async settings(id: string, kind: ChatKind, s: unknown) { this.calls.push(["settings", id, kind, s]); }
+  async sent() {}
 }
 
 describe("handleEvent", () => {

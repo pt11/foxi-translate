@@ -3,7 +3,7 @@ import { applySettingsFromMenu, handleEvent, type BotDeps } from "./bot";
 import { KvMemberships } from "./memberships";
 import type { Env } from "./env";
 import { alertOwner, kvAlertOwner, LineAlerts } from "./alerts";
-import { groupCode } from "./admin";
+import { groupCode, lineUsage } from "./admin";
 import { feedbackText, type FeedbackNote } from "./feedback";
 import { helpCard, limitCard, welcomeCard } from "./cards";
 import { applyFromMenu, groupSettingsFor, myGroupsFor, type LiffApiDeps } from "./liffApi";
@@ -243,11 +243,23 @@ export default {
         await lineAlerts(env).notify("cleanup", message);
       }),
     );
+    // Once a day: warn the owner on LINE when this month's replies pass 80% of the free allowance.
+    ctx.waitUntil(
+      lineUsage(env.STATS, bangkokDay())
+        .then(async (u) => {
+          if (u.level !== "ok") await lineAlerts(env).notify("quota", `${u.used.toLocaleString("en-US")} of ${u.allowance.toLocaleString("en-US")} this month`);
+        })
+        .catch((err: unknown) => console.error(`Quota check failed: ${err instanceof Error ? err.message : "unknown error"}`)),
+    );
   },
 } satisfies ExportedHandler<Env>;
 
 /** Everything the bot needs, shared by the webhook and Group settings applied from the menu. */
 function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
+  const stats = env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined;
+  // Counts what LINE accepted, for the monthly Reply API allowance. A counting failure never blocks a reply.
+  const count = (api: "reply" | "push", n: number) =>
+    stats?.sent(api, n).catch((err: unknown) => alerts.notify("stats", err instanceof Error ? err.message : "unknown error"));
   return {
     store: new KvStore(env.FOXI_KV),
     translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
@@ -259,13 +271,14 @@ function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
         status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, withoutCards(messages));
       }
       if (status >= 300) await alerts.notify("reply_failed", `LINE status ${status}`);
+      else await count("reply", messages.length);
     },
     profileLanguage: (userId: string) => profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null),
     linkMenu: async (userId: string) =>
       linkMenu(userId, await profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null), { kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN }),
     liffId: env.LIFF_ID || undefined,
     settingsUrl: env.LIFF_ID ? async (chatId: string) => settingsUrl(env.LIFF_ID!, await signGroup(chatId, env.LINE_CHANNEL_SECRET)) : undefined,
-    stats: env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined,
+    stats,
     alerts,
     alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
     feedback: {
@@ -284,6 +297,7 @@ function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
         status = await pushMessages(env.LINE_CHANNEL_ACCESS_TOKEN, to, withoutCards(messages));
       }
       if (status >= 300) throw new Error(`LINE push failed: ${status}`);
+      await count("push", messages.length);
     },
   };
 }

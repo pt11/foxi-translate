@@ -4,7 +4,7 @@
  * "/alerts <code>" to Foxi in a one-to-one chat. Alerts carry error codes only, never message text.
  * Each kind of problem alerts at most once every 6 hours; the next alert says how many were skipped.
  */
-export type AlertKind = "backup_model" | "translation_failed" | "reply_failed" | "crash" | "rich_menu" | "stats" | "cleanup" | "test";
+export type AlertKind = "backup_model" | "translation_failed" | "reply_failed" | "crash" | "rich_menu" | "stats" | "cleanup" | "quota" | "test";
 
 const COOLDOWN_SECONDS = 6 * 60 * 60;
 const CODE_SECONDS = 10 * 60;
@@ -18,6 +18,7 @@ const TITLES: Record<AlertKind, [string, string]> = {
   rich_menu: ["Rich menu setup failed", "The menu under the chat may be missing or out of date."],
   stats: ["Usage counting failed", "Translations still work; the dashboard numbers may be short."],
   cleanup: ["Nightly clean-up failed", "Old usage counts weren't deleted tonight. It will try again tomorrow."],
+  quota: ["LINE reply allowance nearly used", "Foxi has used 80% or more of this month's 25,000 free LINE replies. Past the allowance, LINE stops Foxi's replies until next month unless the account is on the ฿5,000-a-month Unlimited plan, bought through a LINE agency."],
   test: ["Test alert", "Alerts are working. This is what a problem alert looks like."],
 };
 

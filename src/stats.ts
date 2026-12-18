@@ -8,6 +8,8 @@ export interface Stats {
   translated(chatId: string, kind: ChatKind, t: { source: string; targets: string[]; langs: string[]; plan: Plan; ms: number }): Promise<void>;
   limitHit(chatId: string, kind: ChatKind): Promise<void>;
   settings(chatId: string, kind: ChatKind, s: { type?: GroupType | null; langs?: string[] }): Promise<void>;
+  /** A reply or push LINE accepted, with how many messages it carried (for the monthly allowance). */
+  sent(api: "reply" | "push", messages: number): Promise<void>;
 }
 
 export type ChatKind = "group" | "room" | "user";
@@ -19,6 +21,7 @@ export const noStats: Stats = {
   async translated() {},
   async limitHit() {},
   async settings() {},
+  async sent() {},
 };
 
 /**
@@ -126,5 +129,14 @@ export class D1Stats implements Stats {
     if (s.type !== undefined) updates.push(this.db.prepare("UPDATE chats SET type = ?2 WHERE hash = ?1").bind(hash, s.type));
     if (s.langs) updates.push(this.db.prepare("UPDATE chats SET langs = ?2 WHERE hash = ?1").bind(hash, s.langs.join(",")));
     await this.db.batch(updates);
+  }
+
+  async sent(api: "reply" | "push", messages: number): Promise<void> {
+    const day = this.today();
+    await this.db.batch(
+      api === "reply"
+        ? [this.event(day, "reply_calls"), this.event(day, "reply_messages", messages)]
+        : [this.event(day, "push_messages", messages)],
+    );
   }
 }
