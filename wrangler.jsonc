@@ -41,6 +41,8 @@
     // Leave them empty to turn Group settings off: cards go back to their website buttons.
     "LIFF_ID": "2013155189-aO2bwlT8",
     "LIFF_CHANNEL_ID": "2013155189",
+    // Foxi's Telegram bot (public). The token is the secret TELEGRAM_BOT_TOKEN.
+    "TELEGRAM_BOT_USERNAME": "FoxiTranslateBot",
     // Where the website's Business "Contact us" buttons send email.
     "CONTACT_EMAIL": "contact@foxitranslate.com",
     // Cloudflare Access for admin.foxitranslate.com (not secrets: both are visible in Access's login redirect).
@@ -50,5 +52,5 @@
   // Admin site (admin.foxitranslate.com) stays locked until these two are set as vars:
   //   ACCESS_TEAM_DOMAIN (e.g. "yourteam.cloudflareaccess.com") and ACCESS_AUD (the Access app's AUD tag).
   // Secrets (set with `npx wrangler secret put <NAME>`, never in this file):
-  //   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN
+  //   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN, TELEGRAM_BOT_TOKEN
 }

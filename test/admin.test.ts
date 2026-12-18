@@ -48,10 +48,10 @@ describe("dashboard labels", () => {
 
   it("exports groups as CSV without IDs", () => {
     const csv = toCsv([
-      { code: "G-7F3A", type: "Factory", languages: "Thai ↔ Myanmar", plan: "Free", joined: null, translations7d: 12, lastActive: null, status: "Quiet" },
+      { code: "G-7F3A", platform: "Telegram", type: "Factory", languages: "Thai ↔ Myanmar", plan: "Free", joined: null, translations7d: 12, lastActive: null, status: "Quiet" },
     ]);
-    expect(csv.split("\n")[0]).toBe("group,business_type,languages,plan,joined,translations_7d,last_active,status");
-    expect(csv).toContain('"G-7F3A","Factory","Thai ↔ Myanmar","Free","before tracking","12","","Quiet"');
+    expect(csv.split("\n")[0]).toBe("group,app,business_type,languages,plan,joined,translations_7d,last_active,status");
+    expect(csv).toContain('"G-7F3A","Telegram","Factory","Thai ↔ Myanmar","Free","before tracking","12","","Quiet"');
   });
 });
 

@@ -96,6 +96,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
 <div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Groups joined</div>
 <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em" id="k-groups">–</div>
 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9A9A9A"><span style="padding: 2px 8px; border-radius: 8px; background: #FFEA00; color: #0A0A0A; font-weight: 600" id="k-week">–</span>joined this week</div>
+<div style="font-size: 13px; color: #9A9A9A" id="k-platforms"></div>
 </div>
 <div style="background: #1C1C1C; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 14px; font-weight: 500; color: #D6D6D6">Active groups · last 7 days</div>
@@ -261,6 +262,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
   function renderKpis(o) {
     setText("k-groups", fmt(o.groups.present));
     setText("k-week", `+${fmt(o.groups.joinedThisWeek)}`);
+    if (o.platforms) setText("k-platforms", `LINE ${fmt(o.platforms.line.groups)} · Telegram ${fmt(o.platforms.telegram.groups)}`);
     setText("k-active", fmt(o.active7));
     setText("k-active-pct", o.groups.present ? `${Math.round((o.active7 / o.groups.present) * 100)}%` : "–");
     setText("k-today", fmt(o.translationsToday));
@@ -374,7 +376,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFEA
     const plan = g.plan === "Pro"
       ? '<span style="padding: 2px 8px; border-radius: 6px; background: #FFFFFF; color: #0A0A0A; font-size: 12px; font-weight: 600">Pro</span>'
       : `<span style="padding: 2px 8px; border-radius: 6px; border: 1px solid #2E2E2E; color: ${gone ? "#9A9A9A" : "#D6D6D6"}; font-size: 12px; font-weight: 600">Free</span>`;
-    return `<tr><th scope="row" style="text-align: left; padding: 14px 12px 14px 0; font-family: ui-monospace, Menlo, monospace; font-weight: 500${dim}">${esc(g.code)}</th><td style="${td}${dim}">${esc(g.type)}</td><td style="${td}${dim}">${esc(g.languages)}</td><td style="${td}">${plan}</td><td style="${td}; color: ${gone ? "#9A9A9A" : "#D6D6D6"}">${g.joined ? esc(dayLabel(g.joined)) : "Before tracking"}</td><td style="text-align: right; ${td}; ${gone ? "color: #9A9A9A" : "font-weight: 600"}">${fmt(g.translations7d)}</td><td style="${td}; color: ${gone ? "#9A9A9A" : "#D6D6D6"}">${esc(ago(g.lastActive))}</td><td style="padding: 14px 0 14px 12px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; ${STATUS[g.status]}; font-size: 12px; font-weight: 600">${esc(g.status)}</span></td></tr>`;
+    return `<tr><th scope="row" style="text-align: left; padding: 14px 12px 14px 0; font-family: ui-monospace, Menlo, monospace; font-weight: 500${dim}">${esc(g.code)}<div style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #9A9A9A">${esc(g.platform ?? "LINE")}</div></th><td style="${td}${dim}">${esc(g.type)}</td><td style="${td}${dim}">${esc(g.languages)}</td><td style="${td}">${plan}</td><td style="${td}; color: ${gone ? "#9A9A9A" : "#D6D6D6"}">${g.joined ? esc(dayLabel(g.joined)) : "Before tracking"}</td><td style="text-align: right; ${td}; ${gone ? "color: #9A9A9A" : "font-weight: 600"}">${fmt(g.translations7d)}</td><td style="${td}; color: ${gone ? "#9A9A9A" : "#D6D6D6"}">${esc(ago(g.lastActive))}</td><td style="padding: 14px 0 14px 12px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; ${STATUS[g.status]}; font-size: 12px; font-weight: 600">${esc(g.status)}</span></td></tr>`;
   }
 
   function renderGroups() {

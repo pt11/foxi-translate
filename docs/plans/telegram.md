@@ -1,6 +1,6 @@
 # Foxi on Telegram
 
-Planned 18 December 2026. Status: step 1 (shared core) done 18 December 2026. The bot exists: @FoxiTranslateBot, privacy mode off, token saved as the `TELEGRAM_BOT_TOKEN` secret.
+Planned 18 December 2026. Status: steps 1 (shared core) and 2 (Telegram MVP) done 18 December 2026. The bot exists: @FoxiTranslateBot, privacy mode off, token saved as the `TELEGRAM_BOT_TOKEN` secret.
 
 ## Why
 
@@ -45,7 +45,10 @@ Built as `src/core.ts` (`handleIncoming(incoming, chat, reply, deps)`, `applySet
 - Chat IDs in storage get a platform prefix for Telegram (`tg:-100123…`); LINE IDs stay as they are, so no LINE data moves.
 - Done when all existing tests pass unchanged and LINE works as before.
 
-### Step 2: Telegram MVP
+### Step 2: Telegram MVP: done
+
+Built as `src/telegram.ts` (API, webhook secret, HTML rendering of cards) and `src/telegramBot.ts` (adapter). The webhook secret is derived from the bot token, so there is no second secret. `setWebhook` and `setMyCommands` run from `/health`, the LINE webhook and the daily cron until they succeed once (KV flag `tg-setup:…`). A group that upgrades to a supergroup keeps its settings. Stats: `chats.platform` (migration 0002); the dashboard shows LINE and Telegram group counts and an app label per group.
+
 - `/telegram/webhook` route, the secret header check, and `setWebhook` at deploy (or one-off script).
 - Translation in groups and supergroups, replying under each message; the same daily Free limit per group.
 - All commands, the welcome message when Foxi is added, the /help message and the Free limit message, in the group's languages (reusing `src/cardText.ts`).

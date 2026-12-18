@@ -129,6 +129,34 @@ export function formatTranslations(translations: { language: string; text: strin
   return translations.map((t) => `[${tag(t.language)}] ${t.text}`).join("\n");
 }
 
+/* Telegram: the one-to-one chat (Foxi joins a group from a t.me link, not LINE's Invite). */
+
+const addToGroupLink = (botUsername: string) => `https://t.me/${botUsername}?startgroup=1`;
+
+/** Sent on /start in the one-to-one chat. Its one job: get Foxi into a group. */
+export function tgGreeting(botUsername: string): string {
+  return (
+    "Hi, I'm Foxi! I translate Telegram group chats, so everyone can write in their own language.\n\n" +
+    "To start:\n" +
+    `1. Tap this link and pick your group: ${addToGroupLink(botUsername)}\n` +
+    "2. Chat as usual\n\n" +
+    "In the group, type /lang en zh to choose languages. Free for 50 translations a day. Type /help for all commands.\n\n" +
+    "สวัสดี ฉันคือ Foxi! ฉันช่วยแปลแชทกลุ่มใน Telegram ให้ทุกคนพิมพ์ภาษาของตัวเองได้\n" +
+    "เริ่มใช้: แตะลิงก์ด้านบนแล้วเลือกกลุ่ม ฟรีวันละ 50 ข้อความ\n\n" +
+    "Foxi က Telegram group chat တွေကို ဘာသာပြန်ပေးပါတယ်။ အပေါ်က link ကိုနှိပ်ပြီး group ကို ရွေးပါ။"
+  );
+}
+
+/** Any other message sent to Foxi one-to-one on Telegram: Foxi translates only in groups. */
+export function tgOneToOne(botUsername: string): string {
+  return (
+    `Foxi translates in groups, not in this chat. To use it, add Foxi to a group: ${addToGroupLink(botUsername)}\n` +
+    "Type /help for the commands. Questions about plans or anything else: contact@foxitranslate.com\n\n" +
+    "Foxi แปลในกลุ่มเท่านั้น เพิ่ม Foxi เข้ากลุ่มเพื่อเริ่มใช้งาน\n\n" +
+    "Foxi က group ထဲမှာပဲ ဘာသာပြန်ပါတယ်။ Foxi ကို group ထဲ ထည့်ပါ။"
+  );
+}
+
 /* Answers to rich menu taps (1:1 chat with Foxi). */
 
 export const MENU_ADD_TO_GROUP =

@@ -82,6 +82,8 @@ export interface CoreDeps {
   alertOwner?: AlertOwner;
   /** Delivers /feedback notes to the owner. */
   feedback?: FeedbackSender;
+  /** The platform's own wording where LINE's doesn't fit (how to add Foxi to a group). */
+  texts?: { greeting?: string; oneToOne?: string };
 }
 
 /** Counting must never break the bot: failures are logged, alerted and ignored. */
@@ -118,7 +120,7 @@ export async function handleIncoming(input: Incoming, chat: Chat, reply: Reply, 
   if (!reply) return;
 
   if (input.type === "followed") {
-    await reply([{ text: say.GREETING }]);
+    await reply([{ text: deps.texts?.greeting ?? say.GREETING }]);
     await menuFor(chat.userId, deps);
     await store.expireSettings(chatId, null);
     await track(stats.joined(chatId, kind), deps.alerts);
@@ -158,7 +160,7 @@ export async function handleIncoming(input: Incoming, chat: Chat, reply: Reply, 
   // The one-to-one chat is for the menu, help and sales, never translation. Nobody types replies there,
   // so every message gets this answer.
   if (kind === "user") {
-    await reply([{ text: say.ONE_TO_ONE }]);
+    await reply([{ text: deps.texts?.oneToOne ?? say.ONE_TO_ONE }]);
     return;
   }
 

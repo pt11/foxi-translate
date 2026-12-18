@@ -21,6 +21,8 @@ import richMenuEn from "../assets/line/richmenu-en.png";
 import richMenuTh from "../assets/line/richmenu-th.png";
 import richMenuMy from "../assets/line/richmenu-my.png";
 import { WorkersAiTranslator } from "./translate";
+import { handleUpdate, type TelegramDeps } from "./telegramBot";
+import { sendBody, TG_COMMANDS, tgCall, verifyWebhook, webhookSecret, type TgUpdate } from "./telegram";
 
 type AppEnv = { Bindings: Env; Variables: { rawBody: string } };
 
@@ -59,7 +61,30 @@ for (const page of ["/privacy", "/terms", "/how-it-works", "/features", "/use-ca
   for (const prefix of ["", "/th", "/my"]) app.get(prefix + page, landing);
 }
 
-app.get("/health", (c) => c.text("Foxi Translate is running."));
+app.get("/health", (c) => {
+  c.executionCtx.waitUntil(ensureTelegram(c.env));
+  return c.text("Foxi Translate is running.");
+});
+
+/** Telegram updates. Telegram sends back the secret Foxi gave it in setWebhook; anything else is refused. */
+app.post("/telegram/webhook", async (c) => {
+  const env = c.env;
+  const token = env.TELEGRAM_BOT_TOKEN;
+  if (!token || !env.TELEGRAM_BOT_USERNAME) return c.text("Not found", 404);
+  if (!(await verifyWebhook(token, c.req.header("X-Telegram-Bot-Api-Secret-Token")))) return c.text("Forbidden", 403);
+  const update = (await c.req.json().catch(() => null)) as TgUpdate | null;
+  if (!update || typeof update.update_id !== "number") return c.text("Bad request", 400);
+  const alerts = lineAlerts(env);
+  // Answer Telegram right away (it retries slow webhooks); handle the update in the background.
+  c.executionCtx.waitUntil(
+    handleUpdate(update, telegramDeps(env, token, env.TELEGRAM_BOT_USERNAME, alerts)).catch(async (err: unknown) => {
+      const message = err instanceof Error ? `${err.name}: ${err.message}` : "unknown error";
+      console.error(`Telegram update failed: ${message}`);
+      await alerts.notify("crash", `telegram update · ${message}`);
+    }),
+  );
+  return c.text("OK");
+});
 
 /**
  * Group settings (LIFF page in public/liff/): a group's settings, for a member of that group.
@@ -176,6 +201,8 @@ app.post("/webhook", (c) => {
     }),
   );
 
+  c.executionCtx.waitUntil(ensureTelegram(env));
+
   // Answer LINE right away; translate in the background and answer with the
   // (free) reply token, which stays valid for about a minute.
   for (const event of body.events ?? []) {
@@ -235,6 +262,7 @@ export default {
   fetch: app.fetch,
   /** Daily clean-up (cron in wrangler.jsonc): deletes old usage counts, as the privacy policy says. */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(ensureTelegram(env));
     if (!env.STATS) return;
     ctx.waitUntil(
       cleanUpStats(env.STATS, bangkokDay()).catch(async (err: unknown) => {
@@ -254,15 +282,77 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-/** Everything the bot needs, shared by the webhook and Group settings applied from the menu. */
-function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
+/** What LINE and Telegram share: storage, translation, stats, alerts and feedback. */
+function sharedDeps(env: Env, alerts: ReturnType<typeof lineAlerts>) {
   const stats = env.STATS ? new D1Stats(env.STATS, env.LINE_CHANNEL_SECRET, () => bangkokDay()) : undefined;
+  return {
+    store: new KvStore(env.FOXI_KV),
+    translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
+    stats,
+    alerts,
+    alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
+    feedback: {
+      async send(note: FeedbackNote) {
+        const owner = await alertOwner(env.FOXI_KV);
+        if (!owner) return false;
+        const code = groupCode(await chatHash(note.chatId, env.LINE_CHANNEL_SECRET));
+        return pushText(env.LINE_CHANNEL_ACCESS_TOKEN, owner, feedbackText(note, code, new Date()));
+      },
+    },
+    memberships: new KvMemberships(env.FOXI_KV),
+  };
+}
+
+/** The Telegram bot's dependencies. /alerts links the owner's LINE, so it's left out here. */
+function telegramDeps(env: Env, token: string, botUsername: string, alerts: ReturnType<typeof lineAlerts>): TelegramDeps {
+  const { alertOwner: _lineOnly, ...shared } = sharedDeps(env, alerts);
+  return {
+    ...shared,
+    botUsername,
+    send: async (chatId, message) => {
+      const res = await tgCall(token, "sendMessage", sendBody(chatId, message));
+      // 403: Foxi was removed from the group or blocked; Telegram tells Foxi separately (my_chat_member).
+      if (!res.ok && res.error !== 403) await alerts.notify("telegram_reply_failed", `Telegram status ${res.error}`);
+    },
+  };
+}
+
+/** Bump when the webhook or command list changes, so ensureTelegram sends them again. */
+const TELEGRAM_SETUP = "tg-setup:2026-12-18a";
+
+/**
+ * Points Telegram at Foxi's webhook and sets the command list. Runs from /health, the LINE webhook and the
+ * daily cron; does nothing once this version is in place (a KV flag), or when there's no bot token.
+ */
+async function ensureTelegram(env: Env): Promise<void> {
+  const token = env.TELEGRAM_BOT_TOKEN;
+  if (!token || !env.TELEGRAM_BOT_USERNAME) return;
+  try {
+    if ((await env.FOXI_KV.get(TELEGRAM_SETUP)) === "1") return;
+    const hook = await tgCall(token, "setWebhook", {
+      url: "https://foxitranslate.com/telegram/webhook",
+      secret_token: await webhookSecret(token),
+      allowed_updates: ["message", "my_chat_member"],
+    });
+    const commands = await tgCall(token, "setMyCommands", { commands: TG_COMMANDS });
+    if (!hook.ok || !commands.ok) throw new Error(`setWebhook ${hook.status}, setMyCommands ${commands.status}`);
+    await env.FOXI_KV.put(TELEGRAM_SETUP, "1");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "unknown error";
+    console.error(`Telegram setup failed: ${message}`);
+    await lineAlerts(env).notify("telegram_setup", message);
+  }
+}
+
+/** Everything the LINE bot needs, shared by the webhook and Group settings applied from the menu. */
+function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
+  const shared = sharedDeps(env, alerts);
+  const stats = shared.stats;
   // Counts what LINE accepted, for the monthly Reply API allowance. A counting failure never blocks a reply.
   const count = (api: "reply" | "push", n: number) =>
     stats?.sent(api, n).catch((err: unknown) => alerts.notify("stats", err instanceof Error ? err.message : "unknown error"));
   return {
-    store: new KvStore(env.FOXI_KV),
-    translator: new WorkersAiTranslator(env.AI, env.FOXI_MODEL, (kind, detail) => alerts.notify(kind, detail)),
+    ...shared,
     reply: async (token: string, messages: OutgoingMessage[]) => {
       let status = await replyText(env.LINE_CHANNEL_ACCESS_TOKEN, token, messages);
       // LINE refused a card (400 = invalid message; the reply token is still unused): send the plain text instead.
@@ -278,18 +368,6 @@ function botDeps(env: Env, alerts: ReturnType<typeof lineAlerts>): BotDeps {
       linkMenu(userId, await profileLanguage(env.LINE_CHANNEL_ACCESS_TOKEN, userId).catch(() => null), { kv: env.FOXI_KV, token: env.LINE_CHANNEL_ACCESS_TOKEN }),
     liffId: env.LIFF_ID || undefined,
     settingsUrl: env.LIFF_ID ? async (chatId: string) => settingsUrl(env.LIFF_ID!, await signGroup(chatId, env.LINE_CHANNEL_SECRET)) : undefined,
-    stats,
-    alerts,
-    alertOwner: kvAlertOwner(env.FOXI_KV, alerts),
-    feedback: {
-      async send(note: FeedbackNote) {
-        const owner = await alertOwner(env.FOXI_KV);
-        if (!owner) return false;
-        const code = groupCode(await chatHash(note.chatId, env.LINE_CHANNEL_SECRET));
-        return pushText(env.LINE_CHANNEL_ACCESS_TOKEN, owner, feedbackText(note, code, new Date()));
-      },
-    },
-    memberships: new KvMemberships(env.FOXI_KV),
     push: async (to: string, messages: OutgoingMessage[]) => {
       let status = await pushMessages(env.LINE_CHANNEL_ACCESS_TOKEN, to, messages);
       if (status === 400 && messages.some((m) => m.flex)) {

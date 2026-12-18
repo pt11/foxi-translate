@@ -14,6 +14,11 @@ export interface Stats {
 
 export type ChatKind = "group" | "room" | "user";
 
+/** The app a chat is on, from Foxi's storage id: Telegram ids start with "tg:". */
+export function platformOf(chatId: string): "line" | "telegram" {
+  return chatId.startsWith("tg:") ? "telegram" : "line";
+}
+
 /** Used where no database is bound (tests, local runs without D1). */
 export const noStats: Stats = {
   async joined() {},
@@ -65,10 +70,10 @@ export class D1Stats implements Stats {
     private today: () => string,
   ) {}
 
-  private async upsertChat(hash: string, kind: ChatKind, day: string): Promise<D1PreparedStatement> {
+  private async upsertChat(hash: string, kind: ChatKind, day: string, chatId: string): Promise<D1PreparedStatement> {
     return this.db
-      .prepare("INSERT INTO chats (hash, kind, first_seen) VALUES (?1, ?2, ?3) ON CONFLICT(hash) DO NOTHING")
-      .bind(hash, kind, day);
+      .prepare("INSERT INTO chats (hash, kind, first_seen, platform) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(hash) DO NOTHING")
+      .bind(hash, kind, day, platformOf(chatId));
   }
 
   private event(day: string, name: string, n = 1): D1PreparedStatement {
@@ -80,7 +85,7 @@ export class D1Stats implements Stats {
   async joined(chatId: string, kind: ChatKind): Promise<void> {
     const [hash, day] = [await chatHash(chatId, this.key), this.today()];
     await this.db.batch([
-      await this.upsertChat(hash, kind, day),
+      await this.upsertChat(hash, kind, day, chatId),
       this.db.prepare("UPDATE chats SET joined_day = ?2, left_day = NULL WHERE hash = ?1").bind(hash, day),
       this.event(day, kind === "user" ? "follow" : "join"),
     ]);
@@ -89,7 +94,7 @@ export class D1Stats implements Stats {
   async left(chatId: string, kind: ChatKind): Promise<void> {
     const [hash, day] = [await chatHash(chatId, this.key), this.today()];
     await this.db.batch([
-      await this.upsertChat(hash, kind, day),
+      await this.upsertChat(hash, kind, day, chatId),
       this.db.prepare("UPDATE chats SET left_day = ?2 WHERE hash = ?1").bind(hash, day),
       this.event(day, kind === "user" ? "unfollow" : "leave"),
     ]);
@@ -98,7 +103,7 @@ export class D1Stats implements Stats {
   async translated(chatId: string, kind: ChatKind, t: { source: string; targets: string[]; langs: string[]; plan: Plan; ms: number }): Promise<void> {
     const [hash, day] = [await chatHash(chatId, this.key), this.today()];
     await this.db.batch([
-      await this.upsertChat(hash, kind, day),
+      await this.upsertChat(hash, kind, day, chatId),
       this.db
         .prepare("UPDATE chats SET last_active = ?2, langs = ?3, plan = ?4, left_day = NULL WHERE hash = ?1")
         .bind(hash, Date.now(), t.langs.join(","), t.plan),
@@ -116,7 +121,7 @@ export class D1Stats implements Stats {
   async limitHit(chatId: string, kind: ChatKind): Promise<void> {
     const [hash, day] = [await chatHash(chatId, this.key), this.today()];
     await this.db.batch([
-      await this.upsertChat(hash, kind, day),
+      await this.upsertChat(hash, kind, day, chatId),
       this.db
         .prepare("INSERT INTO chat_days (day, hash, limit_hit) VALUES (?1, ?2, 1) ON CONFLICT(day, hash) DO UPDATE SET limit_hit = 1")
         .bind(day, hash),
@@ -125,7 +130,7 @@ export class D1Stats implements Stats {
 
   async settings(chatId: string, kind: ChatKind, s: { type?: GroupType | null; langs?: string[] }): Promise<void> {
     const [hash, day] = [await chatHash(chatId, this.key), this.today()];
-    const updates: D1PreparedStatement[] = [await this.upsertChat(hash, kind, day)];
+    const updates: D1PreparedStatement[] = [await this.upsertChat(hash, kind, day, chatId)];
     if (s.type !== undefined) updates.push(this.db.prepare("UPDATE chats SET type = ?2 WHERE hash = ?1").bind(hash, s.type));
     if (s.langs) updates.push(this.db.prepare("UPDATE chats SET langs = ?2 WHERE hash = ?1").bind(hash, s.langs.join(",")));
     await this.db.batch(updates);

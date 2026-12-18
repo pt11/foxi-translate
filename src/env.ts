@@ -25,6 +25,10 @@ export interface Env {
   LIFF_ID?: string;
   /** Channel ID of the LINE Login channel that holds the LIFF app (public; wrangler var). */
   LIFF_CHANNEL_ID?: string;
+  /** Telegram bot token from @BotFather (secret). Unset: the Telegram webhook is off. */
+  TELEGRAM_BOT_TOKEN?: string;
+  /** Foxi's Telegram bot username without "@", e.g. "FoxiTranslateBot" (public; wrangler var). */
+  TELEGRAM_BOT_USERNAME?: string;
   /** "1" turns on /dev routes. Only ever set in .dev.vars for local testing. */
   DEV_ROUTES?: string;
 }
