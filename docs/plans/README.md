@@ -9,6 +9,7 @@ Updated 13 December 2026. One page per area; this page says what's done, what co
 | LIFF app and rich menus | Designed, not built | [liff.md](liff.md) |
 | Plans and pricing | Free live; paid Pro designed, not built | [plan.md](plan.md) |
 | AI assistant | Designed, not built | [ai-assistant.md](ai-assistant.md) |
+| Telegram bot and Mini App | Planned 18 Dec 2026, not built | [telegram.md](telegram.md) |
 
 All screens and cards are on the canvas "Foxi Translate brand kit": https://claude.ai/artifact/UUwH4T4A3NYzXYDVw9PM36
 
